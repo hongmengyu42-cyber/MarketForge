@@ -28,7 +28,7 @@ public class OrderDelivery {
     @Column(name = "source_url")
     private String sourceUrl;
 
-    @Column(columnDefinition = "JSON")
+    @Column(columnDefinition = "TEXT")
     private String attachments; // JSON array of attachment URLs
 
     @Column(name = "created_at", updatable = false)

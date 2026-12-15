@@ -161,7 +161,7 @@ CREATE TABLE order_deliveries (
     seller_id BIGINT NOT NULL REFERENCES users(id),
     notes TEXT,
     source_url VARCHAR(255),
-    attachments JSONB,
+    attachments TEXT,
     created_at TIMESTAMPTZ,
     updated_at TIMESTAMPTZ
 );
@@ -216,7 +216,7 @@ CREATE TABLE financial_ledger_entries (
     entry_type VARCHAR(255) NOT NULL,
     amount BIGINT NOT NULL,
     description VARCHAR(255) NOT NULL,
-    metadata JSONB,
+    metadata TEXT,
     created_at TIMESTAMPTZ,
     updated_at TIMESTAMPTZ
 );
@@ -440,7 +440,7 @@ CREATE TABLE skill_assessments (
     skill_id BIGINT REFERENCES skills(id),
     title VARCHAR(255) NOT NULL,
     description TEXT,
-    questions JSONB,
+    questions TEXT,
     passing_score INTEGER DEFAULT 70,
     time_limit_minutes INTEGER DEFAULT 30,
     created_at TIMESTAMPTZ,

@@ -30,7 +30,7 @@ public class EmailLog {
     @Column(name = "template_type", length = 64)
     private String templateType;
 
-    @Column(name = "html_body", columnDefinition = "LONGTEXT")
+    @Column(name = "html_body", columnDefinition = "TEXT")
     private String htmlBody;
 
     @Column(length = 32)

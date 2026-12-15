@@ -20,7 +20,7 @@ public class WebhookDeadLetterEvent {
     @Column(name = "event_type", nullable = false)
     private String eventType;
 
-    @Column(name = "payload", columnDefinition = "LONGTEXT")
+    @Column(name = "payload", columnDefinition = "TEXT")
     private String payload;
 
     @Column(name = "error_message", columnDefinition = "TEXT")
