@@ -10,6 +10,8 @@ import com.marketforge.dto.response.OrderResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
+import com.marketforge.money.OrderCreationPolicy;
 import com.marketforge.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +38,7 @@ public class JobService {
     private final ConversationRepository conversationRepository;
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
+    private final OrderCreationPolicy orderCreationPolicy;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Value("${stripe.platform-fee-percent:10}")
@@ -85,8 +88,9 @@ public class JobService {
         String baseSlug = slugify(req.getTitle());
         String slug = baseSlug + "-" + UUID.randomUUID().toString().substring(0, 6);
 
-        long budgetCents = (long) (req.getBudgetAmount() * 100);
-        Long budgetMaxCents = req.getBudgetMax() != null ? (long) (req.getBudgetMax() * 100) : null;
+        long budgetCents = req.getBudgetAmount();
+        Long budgetMaxCents = req.getBudgetMax();
+        String currency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
 
         String skillsString = req.getSkills() != null && !req.getSkills().isEmpty()
                 ? String.join(", ", req.getSkills()) : null;
@@ -100,6 +104,7 @@ public class JobService {
                 .budgetType(req.getBudgetType() != null ? req.getBudgetType().toUpperCase() : "FIXED_PRICE")
                 .budgetAmount(budgetCents)
                 .budgetMax(budgetMaxCents)
+                .currency(currency)
                 .experienceLevel(req.getExperienceLevel() != null ? req.getExperienceLevel().toUpperCase() : "INTERMEDIATE")
                 .duration(req.getDuration() != null ? req.getDuration() : "1 to 3 months")
                 .status("OPEN")
@@ -127,8 +132,9 @@ public class JobService {
         if (req.getTitle() != null && !req.getTitle().isBlank()) job.setTitle(req.getTitle().trim());
         if (req.getDescription() != null && !req.getDescription().isBlank()) job.setDescription(req.getDescription().trim());
         if (req.getBudgetType() != null) job.setBudgetType(req.getBudgetType().toUpperCase());
-        if (req.getBudgetAmount() != null) job.setBudgetAmount((long) (req.getBudgetAmount() * 100));
-        if (req.getBudgetMax() != null) job.setBudgetMax((long) (req.getBudgetMax() * 100));
+        if (req.getBudgetAmount() != null) job.setBudgetAmount(req.getBudgetAmount());
+        if (req.getBudgetMax() != null) job.setBudgetMax(req.getBudgetMax());
+        if (req.getCurrency() != null) job.setCurrency(MoneyMath.normalizeAndValidateUsd(req.getCurrency()));
         if (req.getExperienceLevel() != null) job.setExperienceLevel(req.getExperienceLevel().toUpperCase());
         if (req.getDuration() != null) job.setDuration(req.getDuration());
         if (req.getStatus() != null) job.setStatus(req.getStatus().toUpperCase());
@@ -190,12 +196,14 @@ public class JobService {
             }
         }
 
-        long bidCents = (long) (req.getBidAmount() * 100);
+        long bidCents = req.getBidAmount();
+        String currency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
 
         JobProposal proposal = JobProposal.builder()
                 .job(job)
                 .freelancer(freelancer)
                 .bidAmount(bidCents)
+                .currency(currency)
                 .deliveryDays(req.getDeliveryDays())
                 .coverLetter(req.getCoverLetter().trim())
                 .attachments(attachmentsJson)
@@ -209,7 +217,7 @@ public class JobService {
         jobPostRepository.save(job);
 
         notificationService.send(job.getClient(), "job", "New Proposal Received",
-                freelancer.getName() + " submitted a $" + req.getBidAmount() + " proposal for '" + job.getTitle() + "'",
+                freelancer.getName() + " submitted a $" + MoneyMath.formatMinorUnitsAsUsdString(bidCents) + " proposal for '" + job.getTitle() + "'",
                 "/jobs/" + job.getSlug());
 
         return JobProposalResponse.from(proposal);
@@ -272,8 +280,9 @@ public class JobService {
         User freelancer = proposal.getFreelancer();
 
         long totalCents = proposal.getBidAmount();
-        long feeCents = (totalCents * platformFeePercent) / 100;
-        long payoutCents = totalCents - feeCents;
+        String currency = orderCreationPolicy.validateNewOrder(totalCents, proposal.getCurrency());
+        int rateBps = MoneyMath.percentToBps(platformFeePercent);
+        MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(totalCents, rateBps);
 
         Order order = Order.builder()
                 .orderNumber("MF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
@@ -281,10 +290,13 @@ public class JobService {
                 .buyer(client)
                 .seller(freelancer)
                 .status(Order.OrderStatus.AUTHORIZED)
-                .amountTotal(totalCents)
-                .platformFeeAmount(feeCents)
-                .sellerPayoutAmount(payoutCents)
-                .currency("usd")
+                .amountTotal(split.amountMinor())
+                .platformFeeAmount(split.feeMinor())
+                .sellerPayoutAmount(split.sellerMinor())
+                .platformFeeRateBps(rateBps)
+                .cumulativeRefundedAmount(0L)
+                .feeReversedAmount(0L)
+                .currency(currency)
                 .expectedDeliveryAt(LocalDateTime.now().plusDays(proposal.getDeliveryDays()))
                 .requirements(job.getDescription())
                 .requirementsSubmittedAt(LocalDateTime.now())

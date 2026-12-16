@@ -13,7 +13,8 @@ public class PayoutRequestResponse {
     private Long userId;
     private String userName;
     private String userEmail;
-    private Double amount;
+    private Long amount;
+    private String currency;
     private String payoutMethod;
     private String destinationDetails;
     private String status;
@@ -28,7 +29,8 @@ public class PayoutRequestResponse {
                 .userId(p.getUser() != null ? p.getUser().getId() : null)
                 .userName(p.getUser() != null ? p.getUser().getName() : null)
                 .userEmail(p.getUser() != null ? p.getUser().getEmail() : null)
-                .amount(p.getAmount() != null ? p.getAmount() / 100.0 : 0)
+                .amount(p.getAmount() != null ? p.getAmount() : 0L)
+                .currency(p.getCurrency())
                 .payoutMethod(p.getPayoutMethod())
                 .destinationDetails(p.getDestinationDetails())
                 .status(p.getStatus())

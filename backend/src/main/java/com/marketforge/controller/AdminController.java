@@ -4,6 +4,7 @@ import com.marketforge.dto.response.ApiResponse;
 import com.marketforge.dto.response.PayoutRequestResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.*;
 import com.marketforge.service.EmailService;
 import com.marketforge.service.NotificationService;
@@ -46,7 +47,7 @@ public class AdminController {
         stats.put("openDisputes", disputeRepository.countOpenDisputes());
 
         Long totalRevenue = orderRepository.sumCompletedOrdersRevenue();
-        stats.put("totalRevenue", totalRevenue != null ? totalRevenue / 100.0 : 0);
+        stats.put("totalRevenue", totalRevenue != null ? totalRevenue : 0L);
 
         // Ledger account balances
         List<FinancialLedgerAccount> accounts = ledgerAccountRepository.findAll();
@@ -55,7 +56,7 @@ public class AdminController {
             m.put("code", a.getCode());
             m.put("name", a.getName());
             m.put("type", a.getType());
-            m.put("balance", a.getBalance() / 100.0);
+            m.put("balance", a.getBalance());
             return m;
         }).toList();
         stats.put("ledgerAccounts", ledgerBalances);
@@ -67,7 +68,7 @@ public class AdminController {
             m.put("id", e.getId());
             m.put("accountCode", e.getAccount().getCode());
             m.put("entryType", e.getEntryType());
-            m.put("amount", e.getAmount() / 100.0);
+            m.put("amount", e.getAmount());
             m.put("description", e.getDescription());
             m.put("createdAt", e.getCreatedAt());
             return m;
@@ -247,7 +248,7 @@ public class AdminController {
         stats.put("cancelled", orderRepository.countByStatus(Order.OrderStatus.CANCELLED));
         stats.put("disputed", orderRepository.countByStatus(Order.OrderStatus.DISPUTED));
         Long revenue = orderRepository.sumCompletedOrdersRevenue();
-        stats.put("totalRevenue", revenue != null ? revenue / 100.0 : 0.0);
+        stats.put("totalRevenue", revenue != null ? revenue : 0L);
         return ResponseEntity.ok(ApiResponse.success(stats));
     }
 
@@ -278,7 +279,7 @@ public class AdminController {
             payoutRequestRepository.save(payout);
 
             notificationService.send(payout.getUser(), "wallet", "Payout Approved",
-                    "Your payout request for $" + String.format("%.2f", payout.getAmount() / 100.0) + " has been approved and disbursed.",
+                    "Your payout request for $" + MoneyMath.formatMinorUnitsAsUsdString(payout.getAmount()) + " has been approved and disbursed.",
                     "/wallet");
         } else if ("reject".equalsIgnoreCase(action)) {
             payout.setStatus("REJECTED");
@@ -287,7 +288,7 @@ public class AdminController {
             payoutRequestRepository.save(payout);
 
             notificationService.send(payout.getUser(), "wallet", "Payout Rejected",
-                    "Your payout request for $" + String.format("%.2f", payout.getAmount() / 100.0) + " was rejected" +
+                    "Your payout request for $" + MoneyMath.formatMinorUnitsAsUsdString(payout.getAmount()) + " was rejected" +
                             (notes != null && !notes.isBlank() ? ": " + notes : "."),
                     "/wallet");
         } else {
@@ -306,20 +307,22 @@ public class AdminController {
         long activeOrders = orderRepository.countActiveOrders();
         long completedOrders = orderRepository.countByStatus(Order.OrderStatus.RELEASED);
         long disputedOrders = orderRepository.countByStatus(Order.OrderStatus.DISPUTED);
-        Long gmvCents = orderRepository.sumCompletedOrdersRevenue();
-        double gmv = gmvCents != null ? gmvCents / 100.0 : 0.0;
-        double netRevenue = gmv * 0.10;
+        Long gmvCentsObj = orderRepository.sumCompletedOrdersRevenue();
+        long gmvCents = gmvCentsObj != null ? gmvCentsObj : 0L;
+        long netRevenueCents = MoneyMath.calculateFeeAndSeller(gmvCents, MoneyMath.DEFAULT_RATE_BPS).feeMinor();
 
         LocalDateTime now = LocalDateTime.now();
         java.time.format.DateTimeFormatter monthFmt = java.time.format.DateTimeFormatter.ofPattern("MMM yyyy");
 
-        Map<String, Double> monthlyGmvMap = new LinkedHashMap<>();
+        Map<String, Long> monthlyGmvMap = new LinkedHashMap<>();
+        Map<String, Long> monthlyRevenueMap = new LinkedHashMap<>();
         Map<String, Integer> monthlyOrderCountMap = new LinkedHashMap<>();
         Map<String, Integer> monthlyUsersMap = new LinkedHashMap<>();
 
         for (int i = 5; i >= 0; i--) {
             String mKey = now.minusMonths(i).format(monthFmt);
-            monthlyGmvMap.put(mKey, 0.0);
+            monthlyGmvMap.put(mKey, 0L);
+            monthlyRevenueMap.put(mKey, 0L);
             monthlyOrderCountMap.put(mKey, 0);
             monthlyUsersMap.put(mKey, 0);
         }
@@ -330,7 +333,11 @@ public class AdminController {
                 String mKey = o.getCreatedAt().format(monthFmt);
                 if (monthlyGmvMap.containsKey(mKey)) {
                     if (o.getStatus() == Order.OrderStatus.RELEASED || o.getStatus() == Order.OrderStatus.CONFIRMED || o.getStatus() == Order.OrderStatus.PAID_OUT) {
-                        monthlyGmvMap.put(mKey, monthlyGmvMap.get(mKey) + (o.getAmountTotal() != null ? o.getAmountTotal() / 100.0 : 0.0));
+                        long amt = o.getAmountTotal() != null ? o.getAmountTotal() : 0L;
+                        long fee = o.getPlatformFeeAmount() != null ? o.getPlatformFeeAmount()
+                                : MoneyMath.calculateFeeAndSeller(amt, MoneyMath.DEFAULT_RATE_BPS).feeMinor();
+                        monthlyGmvMap.put(mKey, monthlyGmvMap.get(mKey) + amt);
+                        monthlyRevenueMap.put(mKey, monthlyRevenueMap.get(mKey) + fee);
                     }
                     monthlyOrderCountMap.put(mKey, monthlyOrderCountMap.get(mKey) + 1);
                 }
@@ -350,10 +357,9 @@ public class AdminController {
         List<Map<String, Object>> monthlyTrend = new ArrayList<>();
         for (String mKey : monthlyGmvMap.keySet()) {
             Map<String, Object> item = new LinkedHashMap<>();
-            double mGmv = monthlyGmvMap.get(mKey);
             item.put("month", mKey);
-            item.put("gmv", Math.round(mGmv * 100.0) / 100.0);
-            item.put("revenue", Math.round((mGmv * 0.10) * 100.0) / 100.0);
+            item.put("gmv", monthlyGmvMap.get(mKey));
+            item.put("revenue", monthlyRevenueMap.get(mKey));
             item.put("orderCount", monthlyOrderCountMap.get(mKey));
             item.put("newUsers", monthlyUsersMap.get(mKey));
             monthlyTrend.add(item);
@@ -364,8 +370,8 @@ public class AdminController {
         response.put("activeOrders", activeOrders);
         response.put("completedOrders", completedOrders);
         response.put("disputedOrders", disputedOrders);
-        response.put("gmv", Math.round(gmv * 100.0) / 100.0);
-        response.put("netRevenue", Math.round(netRevenue * 100.0) / 100.0);
+        response.put("gmv", gmvCents);
+        response.put("netRevenue", netRevenueCents);
         response.put("completionRate", totalOrders > 0 ? Math.round(((double) completedOrders / totalOrders * 100.0) * 10.0) / 10.0 : 100.0);
         response.put("disputeRate", totalOrders > 0 ? Math.round(((double) disputedOrders / totalOrders * 100.0) * 10.0) / 10.0 : 0.0);
         response.put("monthlyTrend", monthlyTrend);

@@ -10,6 +10,8 @@ import com.marketforge.dto.response.OrderResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
+import com.marketforge.money.OrderCreationPolicy;
 import com.marketforge.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +40,7 @@ public class OrderService {
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
     private final EmailService emailService;
+    private final OrderCreationPolicy orderCreationPolicy;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Value("${stripe.platform-fee-percent:10}")
@@ -107,15 +110,21 @@ public class OrderService {
         }
 
         long totalCents = listing.getPriceAmount();
-        long feeCents = (totalCents * platformFeePercent) / 100;
-        long payoutCents = totalCents - feeCents;
+        String currency = orderCreationPolicy.validateNewOrder(totalCents, listing.getCurrency());
+        int rateBps = MoneyMath.percentToBps(platformFeePercent);
+        MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(totalCents, rateBps);
 
         Order order = Order.builder()
                 .orderNumber("MF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
                 .listing(listing).buyer(buyer).seller(seller)
                 .status(Order.OrderStatus.AUTHORIZED)
-                .amountTotal(totalCents).platformFeeAmount(feeCents).sellerPayoutAmount(payoutCents)
-                .currency(listing.getCurrency())
+                .amountTotal(split.amountMinor())
+                .platformFeeAmount(split.feeMinor())
+                .sellerPayoutAmount(split.sellerMinor())
+                .platformFeeRateBps(rateBps)
+                .cumulativeRefundedAmount(0L)
+                .feeReversedAmount(0L)
+                .currency(currency)
                 .expectedDeliveryAt(LocalDateTime.now().plusDays(listing.getDeliveryDays()))
                 .build();
 
@@ -289,18 +298,22 @@ public class OrderService {
         List<OrderMilestone> existing = milestoneRepository.findByOrderIdOrderByMilestoneIndexAsc(orderId);
         int nextIndex = req.getMilestoneIndex() != null ? req.getMilestoneIndex() : existing.size() + 1;
 
-        long amountCents = (long) (req.getAmount() * 100);
-        long feeCents = (amountCents * platformFeePercent) / 100;
-        long payoutCents = amountCents - feeCents;
+        long amountCents = req.getAmount();
+        String msCurrency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
+        int rateBps = order.getPlatformFeeRateBps() != null
+                ? order.getPlatformFeeRateBps()
+                : MoneyMath.percentToBps(platformFeePercent);
+        MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(amountCents, rateBps);
 
         OrderMilestone milestone = OrderMilestone.builder()
                 .order(order)
                 .milestoneIndex(nextIndex)
                 .title(req.getTitle())
                 .description(req.getDescription())
-                .amountTotal(amountCents)
-                .platformFeeAmount(feeCents)
-                .sellerPayoutAmount(payoutCents)
+                .amountTotal(split.amountMinor())
+                .platformFeeAmount(split.feeMinor())
+                .sellerPayoutAmount(split.sellerMinor())
+                .currency(msCurrency)
                 .status("funded_in_escrow")
                 .build();
 
@@ -443,6 +456,19 @@ public class OrderService {
         }
 
         Order.OrderStatus prev = order.getStatus();
+        long remainingRefund = Math.max(0L, order.getAmountTotal() - (order.getCumulativeRefundedAmount() != null ? order.getCumulativeRefundedAmount() : 0L));
+        if (remainingRefund > 0L) {
+            int rateBps = order.getPlatformFeeRateBps() != null ? order.getPlatformFeeRateBps() : MoneyMath.percentToBps(platformFeePercent);
+            MoneyMath.RefundFeeReversal rev = MoneyMath.computeCumulativeRefundDelta(
+                    order.getAmountTotal(),
+                    rateBps,
+                    order.getPlatformFeeAmount(),
+                    order.getCumulativeRefundedAmount() != null ? order.getCumulativeRefundedAmount() : 0L,
+                    remainingRefund,
+                    order.getFeeReversedAmount() != null ? order.getFeeReversedAmount() : 0L);
+            order.setCumulativeRefundedAmount(rev.cumulativeRefundMinor());
+            order.setFeeReversedAmount(rev.totalFeeReversedMinor());
+        }
         order.setStatus(Order.OrderStatus.CANCELLED);
         orderRepository.save(order);
         recordTransition(order, prev, Order.OrderStatus.CANCELLED, user, "Order cancelled");

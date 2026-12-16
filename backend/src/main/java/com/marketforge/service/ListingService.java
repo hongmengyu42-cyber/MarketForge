@@ -6,6 +6,7 @@ import com.marketforge.dto.response.ListingResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -37,9 +38,7 @@ public class ListingService {
             default -> Sort.by("createdAt").descending();
         };
         Pageable pageable = PageRequest.of(page, size, sortObj);
-        Long minCents = minPrice != null ? minPrice * 100 : null;
-        Long maxCents = maxPrice != null ? maxPrice * 100 : null;
-        return listingRepository.findPublicWithFilters(categorySlug, minCents, maxCents, maxDeliveryDays, minRating, search, pageable)
+        return listingRepository.findPublicWithFilters(categorySlug, minPrice, maxPrice, maxDeliveryDays, minRating, search, pageable)
                 .map(ListingResponse::fromPublic);
     }
 
@@ -66,10 +65,11 @@ public class ListingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Category", req.getCategoryId()));
         List<Skill> skills = req.getSkillIds() != null ? skillRepository.findAllById(req.getSkillIds()) : List.of();
 
+        String currency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
         Listing listing = Listing.builder()
                 .sellerProfile(sp).category(category).title(req.getTitle())
                 .slug(generateSlug(req.getTitle())).description(req.getDescription())
-                .priceAmount((long) (req.getPriceAmount() * 100)).currency("usd")
+                .priceAmount(req.getPriceAmount()).currency(currency)
                 .deliveryDays(req.getDeliveryDays())
                 .revisionsIncluded(req.getRevisionsIncluded() != null ? req.getRevisionsIncluded() : 1)
                 .status(Listing.ListingStatus.DRAFT).skills(skills).build();
@@ -81,7 +81,8 @@ public class ListingService {
         Listing listing = getOwnedListing(currentUser, id);
         if (req.getTitle() != null) { listing.setTitle(req.getTitle()); listing.setSlug(generateSlug(req.getTitle())); }
         if (req.getDescription() != null) listing.setDescription(req.getDescription());
-        if (req.getPriceAmount() != null) listing.setPriceAmount((long)(req.getPriceAmount() * 100));
+        if (req.getPriceAmount() != null) listing.setPriceAmount(req.getPriceAmount());
+        if (req.getCurrency() != null) listing.setCurrency(MoneyMath.normalizeAndValidateUsd(req.getCurrency()));
         if (req.getDeliveryDays() != null) listing.setDeliveryDays(req.getDeliveryDays());
         if (req.getRevisionsIncluded() != null) listing.setRevisionsIncluded(req.getRevisionsIncluded());
         if (req.getCategoryId() != null) {

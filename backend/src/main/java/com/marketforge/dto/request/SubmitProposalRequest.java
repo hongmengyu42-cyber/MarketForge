@@ -1,5 +1,7 @@
 package com.marketforge.dto.request;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.marketforge.money.StrictMinorUnitsDeserializer;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,8 +14,11 @@ import java.util.List;
 public class SubmitProposalRequest {
 
     @NotNull(message = "Bid amount is required")
-    @Min(value = 5, message = "Bid must be at least $5")
-    private Double bidAmount; // in dollars
+    @Min(value = 500, message = "Bid must be at least 500 cents ($5.00)")
+    @JsonDeserialize(using = StrictMinorUnitsDeserializer.class)
+    private Long bidAmount; // integer minor units (USD cents)
+
+    private String currency;
 
     @NotNull(message = "Estimated turnaround days is required")
     @Min(value = 1, message = "Estimated turnaround must be at least 1 day")

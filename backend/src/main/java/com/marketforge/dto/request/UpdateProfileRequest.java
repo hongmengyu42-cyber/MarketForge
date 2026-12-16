@@ -1,5 +1,8 @@
 package com.marketforge.dto.request;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.marketforge.money.StrictMinorUnitsDeserializer;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -19,5 +22,7 @@ public class UpdateProfileRequest {
 
     private String avatarUrl;
 
-    private Integer hourlyRate; // dollars (will be converted to cents)
+    @Min(value = 0, message = "Hourly rate must be non-negative")
+    @JsonDeserialize(using = StrictMinorUnitsDeserializer.class)
+    private Long hourlyRate; // integer minor units (USD cents per hour)
 }

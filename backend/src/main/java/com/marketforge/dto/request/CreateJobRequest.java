@@ -1,5 +1,7 @@
 package com.marketforge.dto.request;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.marketforge.money.StrictMinorUnitsDeserializer;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,10 +26,15 @@ public class CreateJobRequest {
     private String budgetType = "FIXED_PRICE"; // FIXED_PRICE, HOURLY
 
     @NotNull(message = "Budget amount is required")
-    @Min(value = 5, message = "Budget must be at least $5")
-    private Double budgetAmount; // In dollars (e.g. 250.00)
+    @Min(value = 500, message = "Budget must be at least 500 cents ($5.00)")
+    @JsonDeserialize(using = StrictMinorUnitsDeserializer.class)
+    private Long budgetAmount; // integer minor units (USD cents)
 
-    private Double budgetMax;
+    @Min(value = 500, message = "Max budget must be at least 500 cents ($5.00)")
+    @JsonDeserialize(using = StrictMinorUnitsDeserializer.class)
+    private Long budgetMax;
+
+    private String currency;
 
     private String experienceLevel = "INTERMEDIATE"; // ENTRY, INTERMEDIATE, EXPERT
 

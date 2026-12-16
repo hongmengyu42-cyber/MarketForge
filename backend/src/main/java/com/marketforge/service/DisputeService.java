@@ -5,6 +5,7 @@ import com.marketforge.dto.response.*;
 import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -269,6 +270,7 @@ public class DisputeService {
             if (releaseAmt == 0) {
                 dispute.setStatus("resolved_refund");
                 order.setStatus(Order.OrderStatus.REFUNDED);
+                recordCumulativeRefundSnapshot(order, order.getAmountTotal());
                 ledgerService.recordRefund(order, order.getAmountTotal());
             } else if (refundAmt == 0) {
                 dispute.setStatus("resolved_release");
@@ -279,6 +281,7 @@ public class DisputeService {
                 dispute.setStatus("resolved_partial");
                 order.setStatus(Order.OrderStatus.RELEASED);
                 order.setReleasedAt(now);
+                recordCumulativeRefundSnapshot(order, refundAmt);
                 ledgerService.recordRefund(order, refundAmt);
             }
 
@@ -383,6 +386,7 @@ public class DisputeService {
                 buyerRefund = total;
                 dispute.setStatus("resolved_refund");
                 order.setStatus(Order.OrderStatus.REFUNDED);
+                recordCumulativeRefundSnapshot(order, total);
                 ledgerService.recordRefund(order, total);
             }
             case "payout_seller" -> {
@@ -398,13 +402,16 @@ public class DisputeService {
                 dispute.setStatus("resolved_partial");
                 order.setStatus(Order.OrderStatus.RELEASED);
                 order.setReleasedAt(LocalDateTime.now());
-                ledgerService.recordRefund(order, buyerRefund);
+                if (buyerRefund > 0) {
+                    recordCumulativeRefundSnapshot(order, buyerRefund);
+                    ledgerService.recordRefund(order, buyerRefund);
+                }
             }
             case "custom_split" -> {
                 buyerRefund = req.getCustomBuyerRefundAmount() != null ? req.getCustomBuyerRefundAmount() : 0L;
                 sellerPayout = req.getCustomSellerPayoutAmount() != null ? req.getCustomSellerPayoutAmount() : 0L;
                 if (buyerRefund + sellerPayout > total) {
-                    throw new BusinessException("INVALID_AMOUNT", "Total split amount exceeds order escrow amount ($" + (total / 100.0) + ")");
+                    throw new BusinessException("INVALID_AMOUNT", "Total split amount exceeds order escrow amount (" + total + " cents)");
                 }
                 dispute.setStatus("resolved_partial");
                 order.setStatus(sellerPayout > 0 ? Order.OrderStatus.RELEASED : Order.OrderStatus.REFUNDED);
@@ -412,6 +419,7 @@ public class DisputeService {
                     order.setReleasedAt(LocalDateTime.now());
                 }
                 if (buyerRefund > 0) {
+                    recordCumulativeRefundSnapshot(order, buyerRefund);
                     ledgerService.recordRefund(order, buyerRefund);
                 }
             }
@@ -462,6 +470,19 @@ public class DisputeService {
 
         log.info("Dispute {} arbitrated by admin {} with verdict {}", disputeId, admin.getId(), req.getVerdict());
         return DisputeResponse.from(disputeRepository.findById(disputeId).orElse(dispute));
+    }
+
+    private void recordCumulativeRefundSnapshot(Order order, long refundDeltaMinor) {
+        if (refundDeltaMinor <= 0 || order.getAmountTotal() == null) {
+            return;
+        }
+        int rateBps = order.getPlatformFeeRateBps() != null ? order.getPlatformFeeRateBps() : MoneyMath.DEFAULT_RATE_BPS;
+        long cumBefore = order.getCumulativeRefundedAmount() != null ? order.getCumulativeRefundedAmount() : 0L;
+        long reversedBefore = order.getFeeReversedAmount() != null ? order.getFeeReversedAmount() : 0L;
+        MoneyMath.RefundFeeReversal rev = MoneyMath.computeCumulativeRefundDelta(
+                order.getAmountTotal(), rateBps, order.getPlatformFeeAmount(), cumBefore, refundDeltaMinor, reversedBefore);
+        order.setCumulativeRefundedAmount(rev.cumulativeRefundMinor());
+        order.setFeeReversedAmount(rev.totalFeeReversedMinor());
     }
 
     private void validateAccess(User user, Dispute dispute) {

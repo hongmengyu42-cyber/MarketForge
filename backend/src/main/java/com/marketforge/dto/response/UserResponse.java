@@ -35,7 +35,7 @@ public class UserResponse {
         private Double averageRating;
         private Integer reviewCount;
         private Integer completedOrdersCount;
-        private Integer hourlyRate;
+        private Long hourlyRate;
     }
 
     public static UserResponse from(User user) {
@@ -69,7 +69,7 @@ public class UserResponse {
                     .averageRating(sp.getAverageRating())
                     .reviewCount(sp.getReviewCount())
                     .completedOrdersCount(sp.getCompletedOrdersCount())
-                    .hourlyRate(sp.getHourlyRate() != null ? sp.getHourlyRate() / 100 : null)
+                    .hourlyRate(sp.getHourlyRate())
                     .build());
         }
 

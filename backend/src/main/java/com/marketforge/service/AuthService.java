@@ -213,7 +213,7 @@ public class AuthService {
                 String trimmed = request.getAvatarUrl().trim();
                 sp.setAvatarUrl(trimmed.isEmpty() ? null : trimmed);
             }
-            if (request.getHourlyRate() != null) sp.setHourlyRate(request.getHourlyRate() * 100); // dollars→cents
+            if (request.getHourlyRate() != null) sp.setHourlyRate(request.getHourlyRate()); // minor units (cents)
         }
 
         userRepository.save(user);

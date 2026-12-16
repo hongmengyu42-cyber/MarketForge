@@ -12,6 +12,7 @@ import com.marketforge.entity.SellerProfile;
 import com.marketforge.entity.User;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.OrderMilestoneRepository;
 import com.marketforge.repository.OrderRepository;
 import com.marketforge.repository.PayoutRequestRepository;
@@ -85,7 +86,7 @@ public class WalletService {
                         .id("TXN-" + o.getOrderNumber() + "-EARN")
                         .type("ESCROW_RELEASE")
                         .title("Earnings Released: " + (o.getListing() != null ? o.getListing().getTitle() : "Custom Order"))
-                        .amount(o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() / 100.0 : 0)
+                        .amount(o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() : 0L)
                         .status("COMPLETED")
                         .orderNumber(o.getOrderNumber())
                         .orderId(o.getId())
@@ -96,7 +97,7 @@ public class WalletService {
                         .id("TXN-" + o.getOrderNumber() + "-ESCROW")
                         .type("HELD_IN_ESCROW")
                         .title("Active Escrow: " + (o.getListing() != null ? o.getListing().getTitle() : "Custom Order"))
-                        .amount(o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() / 100.0 : 0)
+                        .amount(o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() : 0L)
                         .status("HELD_IN_ESCROW")
                         .orderNumber(o.getOrderNumber())
                         .orderId(o.getId())
@@ -112,7 +113,7 @@ public class WalletService {
                     .id("MS-" + m.getId() + "-EARN")
                     .type("MILESTONE_RELEASE")
                     .title("Milestone #" + m.getMilestoneIndex() + " Released: " + m.getTitle())
-                    .amount(m.getSellerPayoutAmount() != null ? m.getSellerPayoutAmount() / 100.0 : 0)
+                    .amount(m.getSellerPayoutAmount() != null ? m.getSellerPayoutAmount() : 0L)
                     .status("COMPLETED")
                     .orderNumber(m.getOrder().getOrderNumber())
                     .orderId(m.getOrder().getId())
@@ -127,7 +128,7 @@ public class WalletService {
                     .id("TXN-" + o.getOrderNumber() + "-PAY")
                     .type("ESCROW_CAPTURE")
                     .title("Escrow Funded: " + (o.getListing() != null ? o.getListing().getTitle() : "Custom Order"))
-                    .amount(o.getAmountTotal() != null ? - (o.getAmountTotal() / 100.0) : 0)
+                    .amount(o.getAmountTotal() != null ? -o.getAmountTotal() : 0L)
                     .status(o.getStatus() != null ? o.getStatus().name() : "PAID")
                     .orderNumber(o.getOrderNumber())
                     .orderId(o.getId())
@@ -141,7 +142,7 @@ public class WalletService {
                     .id("PAYOUT-" + p.getId())
                     .type("WITHDRAWAL")
                     .title("Payout Withdrawal (" + p.getPayoutMethod().replace('_', ' ') + ")")
-                    .amount(p.getAmount() != null ? - (p.getAmount() / 100.0) : 0)
+                    .amount(p.getAmount() != null ? -p.getAmount() : 0L)
                     .status(p.getStatus())
                     .orderNumber(p.getTransactionReference())
                     .date(p.getCreatedAt())
@@ -152,12 +153,13 @@ public class WalletService {
         transactions.sort(Comparator.comparing(WalletTransactionResponse::getDate, Comparator.nullsLast(Comparator.reverseOrder())));
 
         return WalletResponse.builder()
-                .availableBalance(availableCents / 100.0)
-                .pendingClearance(pendingClearanceCents / 100.0)
-                .inEscrow(((sellerEscrowCents != null ? sellerEscrowCents : 0) + (buyerEscrowCents != null ? buyerEscrowCents : 0)) / 100.0)
-                .lifetimeEarnings((sellerEarnedCents != null ? sellerEarnedCents : 0) / 100.0)
-                .totalWithdrawn((totalWithdrawnCents != null ? totalWithdrawnCents : 0) / 100.0)
-                .totalSpent((buyerSpentCents != null ? buyerSpentCents : 0) / 100.0)
+                .availableBalance(availableCents)
+                .pendingClearance(pendingClearanceCents)
+                .inEscrow((sellerEscrowCents != null ? sellerEscrowCents : 0L) + (buyerEscrowCents != null ? buyerEscrowCents : 0L))
+                .lifetimeEarnings(sellerEarnedCents != null ? sellerEarnedCents : 0L)
+                .totalWithdrawn(totalWithdrawnCents != null ? totalWithdrawnCents : 0L)
+                .totalSpent(buyerSpentCents != null ? buyerSpentCents : 0L)
+                .currency(MoneyMath.LAUNCH_CURRENCY)
                 .stripeConnected(stripeConnected)
                 .stripeAccountId(stripeAccountId)
                 .defaultPayoutMethod(stripeConnected ? "STRIPE_CONNECT" : "BANK_TRANSFER")
@@ -175,11 +177,13 @@ public class WalletService {
         Long totalWithdrawnCents = payoutRequestRepository.sumTotalWithdrawnByUserId(user.getId());
         long availableCents = Math.max(0, totalEarnedCents - (totalWithdrawnCents != null ? totalWithdrawnCents : 0));
 
-        long requestedCents = (long) (req.getAmount() * 100);
+        long requestedCents = req.getAmount();
+        String currency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
 
         if (requestedCents > availableCents) {
             throw new BusinessException("INSUFFICIENT_FUNDS",
-                    "Requested withdrawal of $" + req.getAmount() + " exceeds your available balance of $" + String.format("%.2f", availableCents / 100.0));
+                    "Requested withdrawal of $" + MoneyMath.formatMinorUnitsAsUsdString(requestedCents)
+                            + " exceeds your available balance of $" + MoneyMath.formatMinorUnitsAsUsdString(availableCents));
         }
 
         String txnRef = "tr_mf_" + UUID.randomUUID().toString().substring(0, 12);
@@ -193,6 +197,7 @@ public class WalletService {
         PayoutRequest payout = PayoutRequest.builder()
                 .user(user)
                 .amount(requestedCents)
+                .currency(currency)
                 .payoutMethod(req.getPayoutMethod().toUpperCase())
                 .destinationDetails(destination)
                 .status("COMPLETED")
@@ -203,7 +208,8 @@ public class WalletService {
         payoutRequestRepository.save(payout);
 
         notificationService.send(user, "wallet", "Payout Processed Successfully",
-                "Your withdrawal request for $" + req.getAmount() + " has been sent to " + destination + " (Ref: " + txnRef + ").",
+                "Your withdrawal request for $" + MoneyMath.formatMinorUnitsAsUsdString(requestedCents)
+                        + " has been sent to " + destination + " (Ref: " + txnRef + ").",
                 "/wallet");
 
         emailService.sendPayoutCompleted(user, payout);
@@ -293,10 +299,10 @@ public class WalletService {
                 .sellerDisplayName(sellerDisplay)
                 .sellerEmail(order.getSeller().getEmail())
                 .serviceTitle(title)
-                .subtotal(order.getAmountTotal() != null ? order.getAmountTotal() / 100.0 : 0)
-                .platformFee(order.getPlatformFeeAmount() != null ? order.getPlatformFeeAmount() / 100.0 : 0)
-                .totalAmount(order.getAmountTotal() != null ? order.getAmountTotal() / 100.0 : 0)
-                .sellerPayoutAmount(order.getSellerPayoutAmount() != null ? order.getSellerPayoutAmount() / 100.0 : 0)
+                .subtotal(order.getAmountTotal() != null ? order.getAmountTotal() : 0L)
+                .platformFee(order.getPlatformFeeAmount() != null ? order.getPlatformFeeAmount() : 0L)
+                .totalAmount(order.getAmountTotal() != null ? order.getAmountTotal() : 0L)
+                .sellerPayoutAmount(order.getSellerPayoutAmount() != null ? order.getSellerPayoutAmount() : 0L)
                 .status(order.getStatus() != null ? order.getStatus().name() : "IN_PROGRESS")
                 .escrowStatus(order.getStatus() == Order.OrderStatus.RELEASED || order.getStatus() == Order.OrderStatus.CONFIRMED
                         ? "SETTLED_AND_RELEASED" : "FUNDS_SECURED_IN_ESCROW")

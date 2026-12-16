@@ -4,6 +4,7 @@ import com.marketforge.dto.response.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
@@ -28,6 +29,48 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidMoneyInputException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleInvalidMoneyInput(InvalidMoneyInputException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message(ex.getMessage())
+                        .data(Map.of("error", ex.getCode()))
+                        .build());
+    }
+
+    @ExceptionHandler(MinimumOrderAmountException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleMinimumOrderAmount(MinimumOrderAmountException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message(ex.getMessage())
+                        .data(Map.of(
+                                "error", "MIN_ORDER_AMOUNT",
+                                "minAmountCents", ex.getMinAmountCents(),
+                                "actualAmountCents", ex.getActualAmountCents(),
+                                "currency", ex.getCurrency()
+                        ))
+                        .build());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleUnreadableJson(HttpMessageNotReadableException ex) {
+        Throwable cause = ex.getCause();
+        while (cause != null) {
+            if (cause instanceof InvalidMoneyInputException moneyEx) {
+                return handleInvalidMoneyInput(moneyEx);
+            }
+            cause = cause.getCause();
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message("Malformed JSON request payload")
+                        .data(Map.of("error", "INVALID_REQUEST_BODY"))
+                        .build());
     }
 
     @ExceptionHandler(BadCredentialsException.class)

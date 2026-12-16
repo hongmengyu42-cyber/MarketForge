@@ -61,6 +61,10 @@ stripe:
   webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_placeholder}
   platform-fee-percent: 10
 
+marketforge:
+  orders:
+    min-amount-cents: ${MIN_ORDER_AMOUNT_CENTS:1000}
+
 # Google OAuth
 google:
   client-id: ${GOOGLE_CLIENT_ID:811314370925-8a6ft9l13fde6q6vooddsvfihadi6csg.apps.googleusercontent.com}

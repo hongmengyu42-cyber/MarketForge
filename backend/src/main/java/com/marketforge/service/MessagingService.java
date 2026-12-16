@@ -9,6 +9,8 @@ import com.marketforge.dto.response.MessageResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
+import com.marketforge.money.OrderCreationPolicy;
 import com.marketforge.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +34,7 @@ public class MessagingService {
     private final UserRepository userRepository;
     private final CustomOfferRepository customOfferRepository;
     private final OrderRepository orderRepository;
+    private final OrderCreationPolicy orderCreationPolicy;
     private final org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
 
     @Value("${stripe.platform-fee-percent:10}")
@@ -162,7 +165,8 @@ public class MessagingService {
             throw new BusinessException("FORBIDDEN", "Only the freelancer can create a custom offer in this conversation");
         }
 
-        long priceCents = req.getPriceAmount() * 100L;
+        long priceCents = req.getPriceAmount();
+        String currency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
 
         CustomOffer offer = CustomOffer.builder()
                 .conversation(conv)
@@ -172,6 +176,7 @@ public class MessagingService {
                 .title(req.getTitle().trim())
                 .description(req.getDescription() != null ? req.getDescription().trim() : null)
                 .priceAmount(priceCents)
+                .currency(currency)
                 .deliveryDays(req.getDeliveryDays())
                 .status("pending")
                 .build();
@@ -179,8 +184,8 @@ public class MessagingService {
         offer = customOfferRepository.save(offer);
 
         // Automated notification message in chat
-        String offerSummary = String.format("📄 Sent a custom offer: \"%s\" for $%.2f (%d days delivery).",
-                offer.getTitle(), offer.getPriceAmount() / 100.0, offer.getDeliveryDays());
+        String offerSummary = String.format("📄 Sent a custom offer: \"%s\" for $%s (%d days delivery).",
+                offer.getTitle(), MoneyMath.formatMinorUnitsAsUsdString(offer.getPriceAmount()), offer.getDeliveryDays());
         Message autoMsg = messageRepository.save(Message.builder()
                 .conversation(conv)
                 .sender(seller)
@@ -231,8 +236,9 @@ public class MessagingService {
 
         // Calculate fees
         long totalCents = offer.getPriceAmount();
-        long feeCents = (totalCents * platformFeePercent) / 100L;
-        long payoutCents = totalCents - feeCents;
+        String currency = orderCreationPolicy.validateNewOrder(totalCents, offer.getCurrency());
+        int rateBps = MoneyMath.percentToBps(platformFeePercent);
+        MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(totalCents, rateBps);
 
         // Auto-create order from custom offer
         Order order = Order.builder()
@@ -241,10 +247,13 @@ public class MessagingService {
                 .buyer(offer.getBuyer())
                 .seller(offer.getSeller())
                 .status(Order.OrderStatus.IN_PROGRESS)
-                .amountTotal(totalCents)
-                .platformFeeAmount(feeCents)
-                .sellerPayoutAmount(payoutCents)
-                .currency("usd")
+                .amountTotal(split.amountMinor())
+                .platformFeeAmount(split.feeMinor())
+                .sellerPayoutAmount(split.sellerMinor())
+                .platformFeeRateBps(rateBps)
+                .cumulativeRefundedAmount(0L)
+                .feeReversedAmount(0L)
+                .currency(currency)
                 .autoReleaseAt(LocalDateTime.now().plusDays(offer.getDeliveryDays() + 3))
                 .build();
 

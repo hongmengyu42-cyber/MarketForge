@@ -11,6 +11,7 @@ import com.marketforge.entity.OrderMilestone;
 import com.marketforge.entity.User;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.ListingRepository;
 import com.marketforge.repository.OrderMilestoneRepository;
 import com.marketforge.repository.OrderRepository;
@@ -53,14 +54,15 @@ public class PaymentService {
     @Transactional
     public PaymentIntentResponse createPaymentIntent(User buyer, CreatePaymentIntentRequest req) {
         if (req.getAmount() == null || req.getAmount() <= 0) {
-            throw new BusinessException("INVALID_AMOUNT", "Amount must be greater than $0");
+            throw new BusinessException("INVALID_AMOUNT", "Amount must be greater than 0 cents");
         }
 
-        long amountCents = Math.round(req.getAmount() * 100);
-        // FIX #7: Fee now reads from stripe.platform-fee-percent config (default 10%).
-        long platformFeeCents = Math.round(amountCents * platformFeePercent / 100.0);
-        long totalCents = amountCents + platformFeeCents;
-        String currency = req.getCurrency() != null ? req.getCurrency().toLowerCase() : "usd";
+        long amountCents = req.getAmount();
+        String currency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
+        int rateBps = MoneyMath.percentToBps(platformFeePercent);
+        MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(amountCents, rateBps);
+        long platformFeeCents = split.feeMinor();
+        long totalCents = split.amountMinor(); // Buyer pays listed amount; fee is deducted from order amount (no buyer surcharge)
 
         boolean isMock = stripeApiKey == null || stripeApiKey.isBlank() || stripeApiKey.contains("placeholder");
         String paymentIntentId;
@@ -102,10 +104,10 @@ public class PaymentService {
         return PaymentIntentResponse.builder()
                 .paymentIntentId(paymentIntentId)
                 .clientSecret(clientSecret)
-                .amount(amountCents / 100.0)
-                .platformFee(platformFeeCents / 100.0)
-                .totalAmount(totalCents / 100.0)
-                .currency(currency.toUpperCase())
+                .amount(amountCents)
+                .platformFee(platformFeeCents)
+                .totalAmount(totalCents)
+                .currency(currency)
                 .status("requires_payment_method")
                 .publishableKey(stripePublishableKey)
                 .isMockMode(isMock)

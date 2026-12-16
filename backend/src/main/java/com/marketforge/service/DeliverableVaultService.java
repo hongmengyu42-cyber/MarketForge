@@ -7,6 +7,7 @@ import com.marketforge.entity.OrderMilestone;
 import com.marketforge.entity.User;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.OrderDeliveryRepository;
 import com.marketforge.repository.OrderMilestoneRepository;
 import com.marketforge.repository.OrderRepository;
@@ -85,7 +86,7 @@ public class DeliverableVaultService {
                 sha256.substring(8, 12).toUpperCase();
 
         String projectTitle = order.getListing() != null ? order.getListing().getTitle() : "Custom Contract Project Delivery";
-        double totalPaid = (order.getAmountTotal() != null ? order.getAmountTotal() : 0) / 100.0;
+        long totalPaidCents = order.getAmountTotal() != null ? order.getAmountTotal() : 0L;
         String escrowRef = order.getStripePaymentIntentId() != null
                 ? order.getStripePaymentIntentId()
                 : "escrow_tr_" + order.getOrderNumber();
@@ -93,7 +94,7 @@ public class DeliverableVaultService {
         String legalTerms = "DEED OF INTELLECTUAL PROPERTY ASSIGNMENT AND COPYRIGHT GRANT:\n\n" +
                 "1. PARTIES: Made and entered into by and between " + order.getSeller().getName() + " ('Assignor / Creator') " +
                 "and " + order.getBuyer().getName() + " ('Assignee / Client'), facilitated by the MarketForge Smart Escrow Platform.\n\n" +
-                "2. ASSIGNMENT: In full consideration of the escrow settlement payment of " + String.format("%.2f", totalPaid) + " " +
+                "2. ASSIGNMENT: In full consideration of the escrow settlement payment of " + MoneyMath.formatMinorUnitsAsUsdString(totalPaidCents) + " " +
                 (order.getCurrency() != null ? order.getCurrency().toUpperCase() : "USD") + " (Escrow Ref: " + escrowRef + "), " +
                 "Assignor hereby irrevocably assigns, transfers, and conveys to Assignee all worldwide right, title, and interest in and to the Deliverables, " +
                 "including all copyrights, patent rights, trade secret rights, and all other proprietary rights therein.\n\n" +
@@ -112,7 +113,7 @@ public class DeliverableVaultService {
                 .licenseeEmail(order.getBuyer().getEmail())
                 .licenseeId(order.getBuyer().getId())
                 .projectTitle(projectTitle)
-                .contractAmount(totalPaid)
+                .contractAmount(totalPaidCents)
                 .currency(order.getCurrency() != null ? order.getCurrency().toUpperCase() : "USD")
                 .escrowSettlementReference(escrowRef)
                 .deliverableArtifacts(artifacts)
