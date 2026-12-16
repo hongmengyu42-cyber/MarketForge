@@ -47,7 +47,14 @@ class PostgresMigrationIntegrationTest extends PostgresIntegrationTestBase {
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = true", Integer.class);
         assertThat(flywayApplied).isGreaterThanOrEqualTo(2);
 
-        assertThat(ledgerAccountRepository.count()).isEqualTo(5);
+        assertThat(ledgerAccountRepository.count()).isEqualTo(7);
+        assertThat(ledgerAccountRepository.findByCode("1010_ESCROW_HOLDING")).isPresent();
+        assertThat(ledgerAccountRepository.findByCode("1020_BANK_SETTLEMENT")).isPresent();
+        assertThat(ledgerAccountRepository.findByCode("2005_ESCROW_LIABILITY")).isPresent();
+        assertThat(ledgerAccountRepository.findByCode("2010_SELLER_PAYOUTS_PENDING")).isPresent();
+        assertThat(ledgerAccountRepository.findByCode("4010_PLATFORM_REVENUE")).isPresent();
+        assertThat(ledgerAccountRepository.findByCode("5010_BUYER_REFUND_EXPENSE")).isPresent();
+        assertThat(ledgerAccountRepository.findByCode("6020_CHARGEBACK_LOSS")).isPresent();
         assertThat(assessmentRepository.count()).isGreaterThanOrEqualTo(3);
         assertThat(listingRepository.countActive()).isGreaterThan(0);
     }

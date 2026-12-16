@@ -75,18 +75,15 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(order.getPlatformFeeAmount()).isEqualTo(1_000L);
         assertThat(order.getSellerPayoutAmount()).isEqualTo(9_000L);
 
-        // OrderService.createOrder + PaymentService.confirmPayment both call ledgerService.recordEscrowCapture
+        // Slice 1b-3: OrderService.createOrder + PaymentService.confirmPayment deduplicate capture via idempotency key (order:{id}:capture)
         List<FinancialLedgerEntry> entries = ledgerEntryRepository.findByOrderId(orderId);
         assertThat(entries).hasSize(2);
-        assertThat(entries).allSatisfy(e -> {
-            assertThat(e.getEntryType()).isEqualTo(FinancialLedgerEntry.EntryType.DEBIT);
-            assertThat(e.getAmount()).isEqualTo(10_000L);
-            assertThat(e.getAccount().getCode()).isEqualTo("1010_ESCROW_HOLDING");
-        });
+        assertThat(entries).allSatisfy(e -> assertThat(e.getAmount()).isEqualTo(10_000L));
 
         Map<String, Long> afterBalances = snapshotAccountBalances();
         assertLedgerDelta(beforeBalances, afterBalances, Map.of(
-                "1010_ESCROW_HOLDING", 20_000L // double-captured on single-sided DEBIT
+                "1010_ESCROW_HOLDING", 10_000L,
+                "2005_ESCROW_LIABILITY", 10_000L
         ));
     }
 
@@ -145,12 +142,13 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(released.getReleasedAt()).isNotNull();
 
         List<FinancialLedgerEntry> entries = ledgerEntryRepository.findByOrderId(orderId);
-        // 1 single-sided DEBIT on capture + 4 entries on release (seller DR/CR, fee DR/CR) = 5 entries
+        // Slice 1b-3: balanced capture (DR 1010 / CR 2005 = 2 entries) + balanced release (DR 2005 / CR 2010 / CR 4010 = 3 entries) = 5 entries
         assertThat(entries).hasSize(5);
 
         Map<String, Long> endBalances = snapshotAccountBalances();
         assertLedgerDelta(startBalances, endBalances, Map.of(
-                "1010_ESCROW_HOLDING", 0L, // +1055 capture - 949 seller - 106 fee
+                "1010_ESCROW_HOLDING", 1_055L,
+                "2005_ESCROW_LIABILITY", 0L,
                 "2010_SELLER_PAYOUTS_PENDING", 949L,
                 "4010_PLATFORM_REVENUE", 106L
         ));
@@ -181,8 +179,8 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
 
         Map<String, Long> afterCancel = snapshotAccountBalances();
         assertLedgerDelta(beforeCancel, afterCancel, Map.of(
-                "1010_ESCROW_HOLDING", -10_000L,
-                "5010_BUYER_REFUND_EXPENSE", 10_000L
+                "2005_ESCROW_LIABILITY", -10_000L,
+                "1010_ESCROW_HOLDING", -10_000L
         ));
     }
 
@@ -213,7 +211,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
 
         Map<String, Long> afterBalances = snapshotAccountBalances();
         assertLedgerDelta(beforeBalances, afterBalances, Map.of(
-                "1010_ESCROW_HOLDING", -10_000L,
+                "2005_ESCROW_LIABILITY", -10_000L,
                 "2010_SELLER_PAYOUTS_PENDING", 9_000L,
                 "4010_PLATFORM_REVENUE", 1_000L
         ));
@@ -250,14 +248,17 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         Order funded = orderRepository.findById(pendingOrder.getId()).orElseThrow();
         assertThat(funded.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
         assertThat(funded.getStripePaymentIntentId()).isEqualTo("pi_wh_1");
-        assertThat(ledgerEntryRepository.findByOrderId(pendingOrder.getId())).hasSize(1);
+        assertThat(ledgerEntryRepository.findByOrderId(pendingOrder.getId())).hasSize(2);
 
-        // Duplicate delivery is currently guarded by order.status check (no processed-events table yet)
+        // Duplicate delivery is guarded by order.status check and ledger idempotency key (processed-events table in 1b-6)
         String duplicateDeliverySig = StripeBoundaryStub.signWebhookPayload(succeededPayload, TEST_WEBHOOK_SECRET);
         ResponseEntity<String> duplicateDelivery = postStripeWebhook(succeededPayload, duplicateDeliverySig);
         assertThat(duplicateDelivery.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(ledgerEntryRepository.findByOrderId(pendingOrder.getId())).hasSize(1);
-        assertLedgerDelta(beforeBalances, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 8_000L));
+        assertThat(ledgerEntryRepository.findByOrderId(pendingOrder.getId())).hasSize(2);
+        assertLedgerDelta(beforeBalances, snapshotAccountBalances(), Map.of(
+                "1010_ESCROW_HOLDING", 8_000L,
+                "2005_ESCROW_LIABILITY", 8_000L
+        ));
 
         // Bad signature rejected with 400
         ResponseEntity<String> badSig = postStripeWebhook(succeededPayload, "t=12345,v1=deadbeef");
@@ -311,7 +312,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(r1.getBody().get("data").get("refundAmount").asLong()).isEqualTo(1_001L);
         assertThat(r1.getBody().get("data").get("releaseAmount").asLong()).isEqualTo(0L);
         assertLedgerDelta(b1, snapshotAccountBalances(), Map.of(
-                "5010_BUYER_REFUND_EXPENSE", 1_001L,
+                "2005_ESCROW_LIABILITY", -1_001L,
                 "1010_ESCROW_HOLDING", -1_001L
         ));
 
@@ -329,12 +330,12 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(r2.getBody().get("data").get("refundAmount").asLong()).isEqualTo(0L);
         assertThat(r2.getBody().get("data").get("releaseAmount").asLong()).isEqualTo(orderPayoutBefore.getSellerPayoutAmount());
         assertLedgerDelta(b2, snapshotAccountBalances(), Map.of(
+                "2005_ESCROW_LIABILITY", -1_001L,
                 "2010_SELLER_PAYOUTS_PENDING", 901L, // 1001 - (1001*10)/100 = 901
-                "4010_PLATFORM_REVENUE", 100L,
-                "1010_ESCROW_HOLDING", -1_001L
+                "4010_PLATFORM_REVENUE", 100L
         ));
 
-        // 3. Admin verdict: split_50_50 (odd 1001 cents -> buyer=500, seller=501, NO fee, NO seller ledger posting!)
+        // 3. Admin verdict: split_50_50 (odd 1001 cents -> buyer=500, seller=501; Slice 1b-3 clears full escrow liability symmetrically)
         long orderSplitId = createAndDeliverOrder(buyer, seller, listingOdd);
         long disputeSplitId = openDispute(buyer, orderSplitId);
         Map<String, Long> b3 = snapshotAccountBalances();
@@ -346,15 +347,13 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(r3.getBody().get("data").get("refundAmount").asLong()).isEqualTo(500L);
         assertThat(r3.getBody().get("data").get("releaseAmount").asLong()).isEqualTo(501L);
         assertThat(orderRepository.findById(orderSplitId).orElseThrow().getStatus()).isEqualTo(Order.OrderStatus.RELEASED);
-        // Bug characterized: only buyerRefund posted; seller payout (501) is never credited to 2010_SELLER_PAYOUTS_PENDING
-        // and 501 remains stranded in 1010_ESCROW_HOLDING!
         assertLedgerDelta(b3, snapshotAccountBalances(), Map.of(
-                "5010_BUYER_REFUND_EXPENSE", 500L,
-                "2010_SELLER_PAYOUTS_PENDING", 0L,
+                "2005_ESCROW_LIABILITY", -1_001L,
+                "2010_SELLER_PAYOUTS_PENDING", 501L,
                 "1010_ESCROW_HOLDING", -500L
         ));
 
-        // 4. Admin verdict: custom_split (300 buyer / 600 seller on 1001 total -> leaves 101 unaccounted!)
+        // 4. Admin verdict: custom_split (300 buyer / 600 seller on 1001 total -> residual 101 credited to platform revenue in 1b-3)
         long orderCustomId = createAndDeliverOrder(buyer, seller, listingOdd);
         long disputeCustomId = openDispute(buyer, orderCustomId);
         Map<String, Long> b4 = snapshotAccountBalances();
@@ -368,12 +367,13 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(r4.getBody().get("data").get("refundAmount").asLong()).isEqualTo(300L);
         assertThat(r4.getBody().get("data").get("releaseAmount").asLong()).isEqualTo(600L);
         assertLedgerDelta(b4, snapshotAccountBalances(), Map.of(
-                "5010_BUYER_REFUND_EXPENSE", 300L,
-                "2010_SELLER_PAYOUTS_PENDING", 0L,
+                "2005_ESCROW_LIABILITY", -1_001L,
+                "2010_SELLER_PAYOUTS_PENDING", 600L,
+                "4010_PLATFORM_REVENUE", 101L,
                 "1010_ESCROW_HOLDING", -300L
         ));
 
-        // 5. Mutual settlement ACCEPT (partial split 400 buyer / 601 seller -> also skips seller ledger!)
+        // 5. Mutual settlement ACCEPT (partial split 400 buyer / 601 seller -> balanced escrow clearing in 1b-3)
         long orderOfferId = createAndDeliverOrder(buyer, seller, listingOdd);
         long disputeOfferId = openDispute(buyer, orderOfferId);
         ResponseEntity<JsonNode> offerResp = postJson("/api/v1/disputes/" + disputeOfferId + "/offers", buyer, Map.of(
@@ -394,8 +394,8 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(acceptResp.getBody().get("data").get("status").asText()).isEqualTo("resolved_partial");
         assertThat(orderRepository.findById(orderOfferId).orElseThrow().getStatus()).isEqualTo(Order.OrderStatus.RELEASED);
         assertLedgerDelta(b5, snapshotAccountBalances(), Map.of(
-                "5010_BUYER_REFUND_EXPENSE", 400L,
-                "2010_SELLER_PAYOUTS_PENDING", 0L,
+                "2005_ESCROW_LIABILITY", -1_001L,
+                "2010_SELLER_PAYOUTS_PENDING", 601L,
                 "1010_ESCROW_HOLDING", -400L
         ));
     }
@@ -434,14 +434,14 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(postJson("/api/v1/orders/" + orderA + "/cancel", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
 
-        // Order B: DELIVERED -> cancel rejected 400, re-deliver allowed 200, and double-approve milestone double-posts ledger!
+        // Order B: DELIVERED -> cancel rejected 400, re-deliver allowed 200, and double-approve milestone is deduplicated by ledger idempotency!
         long orderB = createAndDeliverOrder(buyer, seller, listing);
         assertThat(postJson("/api/v1/orders/" + orderB + "/cancel", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(postJson("/api/v1/orders/" + orderB + "/deliver", seller, Map.of("notes", "Re-deliver")).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
 
-        // Double-approve milestone posts milestone release twice!
+        // Slice 1b-3: Double-approve milestone returns 200 (state guard in 1b-4) but ledger idempotency prevents double posting!
         ResponseEntity<JsonNode> withMs = postJson("/api/v1/orders/" + orderB + "/milestones", buyer, Map.of(
                 "title", "Phase 1", "amount", 2000));
         long msId = withMs.getBody().get("data").get("milestones").get(0).get("id").asLong();
@@ -451,7 +451,9 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(postJson("/api/v1/orders/" + orderB + "/milestones/" + msId + "/approve", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
         assertLedgerDelta(beforeDoubleApprove, snapshotAccountBalances(), Map.of(
-                "2010_SELLER_PAYOUTS_PENDING", 3_600L // 1800 * 2 double-credited!
+                "2005_ESCROW_LIABILITY", -2_000L,
+                "2010_SELLER_PAYOUTS_PENDING", 1_800L,
+                "4010_PLATFORM_REVENUE", 200L
         ));
 
         // Order C: PENDING_PAYMENT cancel rejected 400

@@ -164,7 +164,7 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         assertThat(approveResp.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         assertLedgerDelta(beforeMs, snapshotAccountBalances(), Map.of(
-                "1010_ESCROW_HOLDING", -50_000L,
+                "2005_ESCROW_LIABILITY", -50_000L,
                 "2010_SELLER_PAYOUTS_PENDING", 45_000L,
                 "4010_PLATFORM_REVENUE", 5_000L
         ));
@@ -194,8 +194,11 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         assertThat(order.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
         assertThat(order.getStripePaymentIntentId()).isEqualTo("pi_completely_fabricated_by_client");
         assertThat(stripeStub.getRequests()).isEmpty();
-        // Double-captured 12,000 * 2 = 24,000 cents for a fabricated PaymentIntent ID!
-        assertLedgerDelta(before, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 24_000L));
+        // 1b-3 ledger idempotency key (order:{id}:capture) deduplicates duplicate capture to 12,000 cents once
+        assertLedgerDelta(before, snapshotAccountBalances(), Map.of(
+                "1010_ESCROW_HOLDING", 12_000L,
+                "2005_ESCROW_LIABILITY", 12_000L
+        ));
     }
 
     @Test
