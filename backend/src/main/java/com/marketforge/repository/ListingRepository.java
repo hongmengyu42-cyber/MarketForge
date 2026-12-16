@@ -42,8 +42,8 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
            "AND (:maxPrice IS NULL OR l.priceAmount <= :maxPrice) " +
            "AND (:maxDeliveryDays IS NULL OR l.deliveryDays <= :maxDeliveryDays) " +
            "AND (:minRating IS NULL OR l.averageRating >= :minRating) " +
-           "AND (:search IS NULL OR LOWER(l.title) LIKE LOWER(CONCAT('%', :search, '%')) " +
-           "     OR LOWER(l.description) LIKE LOWER(CONCAT('%', :search, '%')))",
+           "AND (:search IS NULL OR LOWER(l.title) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) " +
+           "     OR LOWER(l.description) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))",
            countQuery = "SELECT COUNT(DISTINCT l) FROM Listing l " +
            "WHERE l.status = 'ACTIVE' " +
            "AND (:categorySlug IS NULL OR l.category.slug = :categorySlug) " +
@@ -51,8 +51,8 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
            "AND (:maxPrice IS NULL OR l.priceAmount <= :maxPrice) " +
            "AND (:maxDeliveryDays IS NULL OR l.deliveryDays <= :maxDeliveryDays) " +
            "AND (:minRating IS NULL OR l.averageRating >= :minRating) " +
-           "AND (:search IS NULL OR LOWER(l.title) LIKE LOWER(CONCAT('%', :search, '%')) " +
-           "     OR LOWER(l.description) LIKE LOWER(CONCAT('%', :search, '%')))")
+           "AND (:search IS NULL OR LOWER(l.title) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) " +
+           "     OR LOWER(l.description) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))")
     Page<Listing> findPublicWithFilters(
             @Param("categorySlug") String categorySlug,
             @Param("minPrice") Long minPrice,

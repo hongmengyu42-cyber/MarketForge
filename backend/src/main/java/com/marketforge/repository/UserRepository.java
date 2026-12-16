@@ -30,7 +30,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByIdWithProfiles(@Param("id") Long id);
 
     @Query("SELECT u FROM User u WHERE " +
-           "(:search IS NULL OR LOWER(u.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))) " +
+           "(:search IS NULL OR LOWER(u.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))) " +
            "AND (:isAdmin IS NULL OR u.isAdmin = :isAdmin) " +
            "AND (:flagged IS NULL OR u.isFlaggedForReview = :flagged)")
     Page<User> findUsersWithFilters(

@@ -84,12 +84,18 @@ class PostgresMigrationIntegrationTest extends PostgresIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("Repository JPQL queries execute cleanly against PostgreSQL")
+    @DisplayName("Repository JPQL queries execute cleanly against PostgreSQL (with null and non-null filters)")
     void repositoryQueriesWorkOnPostgres() {
+        assertThat(listingRepository.findPublicWithFilters(null, null, null, null, null, null, PageRequest.of(0, 10)))
+                .isNotEmpty();
         assertThat(listingRepository.findPublicWithFilters(null, null, null, null, null, "react", PageRequest.of(0, 10)))
+                .isNotNull();
+        assertThat(jobPostRepository.searchJobs("OPEN", null, null, null, null, PageRequest.of(0, 10)))
                 .isNotNull();
         assertThat(jobPostRepository.searchJobs("OPEN", null, null, null, "python", PageRequest.of(0, 10)))
                 .isNotNull();
+        assertThat(userRepository.findUsersWithFilters(null, null, null, PageRequest.of(0, 10)))
+                .isNotEmpty();
         assertThat(userRepository.findUsersWithFilters("admin", null, null, PageRequest.of(0, 10)))
                 .isNotEmpty();
         assertThat(orderRepository.findDeliveredOrdersReadyForAutoRelease(LocalDateTime.now()))
