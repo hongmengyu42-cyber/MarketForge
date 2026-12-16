@@ -25,7 +25,7 @@ public class SkillAssessment {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(columnDefinition = "JSON")
+    @Column(columnDefinition = "TEXT")
     private String questions; // JSON array of questions with options
 
     @Column(name = "passing_score")

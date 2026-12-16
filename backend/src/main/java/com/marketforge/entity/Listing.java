@@ -60,7 +60,7 @@ public class Listing {
     private ListingStatus status = ListingStatus.DRAFT;
 
     // Denormalized stats
-    @Column(name = "average_rating", columnDefinition = "DECIMAL(3,2)")
+    @Column(name = "average_rating")
     private Double averageRating;
 
     @Column(name = "review_count")

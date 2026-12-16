@@ -26,7 +26,8 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, unique = true)
+    // Case-insensitive uniqueness enforced by Flyway V2 partial unique index uq_users_email_lower
+    @Column(nullable = false)
     private String email;
 
     @com.fasterxml.jackson.annotation.JsonIgnore

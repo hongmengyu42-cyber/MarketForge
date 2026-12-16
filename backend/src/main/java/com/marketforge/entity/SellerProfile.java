@@ -39,19 +39,19 @@ public class SellerProfile {
     @Column(name = "hourly_rate")
     private Integer hourlyRate; // cents
 
-    @Column(name = "average_rating", columnDefinition = "DECIMAL(3,2)")
+    @Column(name = "average_rating")
     private Double averageRating;
 
-    @Column(name = "avg_quality_rating", columnDefinition = "DECIMAL(3,2)")
+    @Column(name = "avg_quality_rating")
     private Double avgQualityRating;
 
-    @Column(name = "avg_communication_rating", columnDefinition = "DECIMAL(3,2)")
+    @Column(name = "avg_communication_rating")
     private Double avgCommunicationRating;
 
-    @Column(name = "avg_deadline_rating", columnDefinition = "DECIMAL(3,2)")
+    @Column(name = "avg_deadline_rating")
     private Double avgDeadlineRating;
 
-    @Column(name = "recommendation_rate", columnDefinition = "DECIMAL(5,2)")
+    @Column(name = "recommendation_rate")
     private Double recommendationRate;
 
     @Column(name = "is_top_rated")

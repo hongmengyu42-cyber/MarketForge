@@ -40,7 +40,7 @@ public class FinancialLedgerEntry {
     @Column(nullable = false, length = 255)
     private String description;
 
-    @Column(columnDefinition = "JSON")
+    @Column(columnDefinition = "TEXT")
     private String metadata;
 
     @Column(name = "created_at", updatable = false)

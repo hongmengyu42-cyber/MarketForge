@@ -22,9 +22,9 @@ public interface JobPostRepository extends JpaRepository<JobPost, Long> {
            "AND (:categoryId IS NULL OR j.category.id = :categoryId) " +
            "AND (:budgetType IS NULL OR j.budgetType = :budgetType) " +
            "AND (:experienceLevel IS NULL OR j.experienceLevel = :experienceLevel) " +
-           "AND (:keyword IS NULL OR LOWER(j.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-           "     OR LOWER(j.description) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-           "     OR LOWER(j.skills) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+           "AND (:keyword IS NULL OR LOWER(j.title) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')) " +
+           "     OR LOWER(j.description) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')) " +
+           "     OR LOWER(j.skills) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')))")
     Page<JobPost> searchJobs(
             @Param("status") String status,
             @Param("categoryId") Long categoryId,

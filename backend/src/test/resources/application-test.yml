@@ -1,0 +1,22 @@
+spring:
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+jwt:
+  secret: testcontainers-postgres-integration-secret-key-min-32-chars
+  expiration-ms: 3600000
+  refresh-expiration-ms: 86400000
+
+app:
+  security:
+    strict: false
+
+logging:
+  level:
+    org.flywaydb: INFO
+    org.hibernate.SQL: WARN
