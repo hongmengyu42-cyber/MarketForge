@@ -271,7 +271,8 @@ public class DisputeService {
                 dispute.setStatus("resolved_refund");
                 order.setStatus(Order.OrderStatus.REFUNDED);
                 recordCumulativeRefundSnapshot(order, order.getAmountTotal());
-                ledgerService.recordRefund(order, order.getAmountTotal());
+                ledgerService.recordRefund(order, order.getAmountTotal(),
+                        "order:" + order.getId() + ":dispute:" + dispute.getId() + ":refund");
             } else if (refundAmt == 0) {
                 dispute.setStatus("resolved_release");
                 order.setStatus(Order.OrderStatus.RELEASED);
@@ -282,7 +283,7 @@ public class DisputeService {
                 order.setStatus(Order.OrderStatus.RELEASED);
                 order.setReleasedAt(now);
                 recordCumulativeRefundSnapshot(order, refundAmt);
-                ledgerService.recordRefund(order, refundAmt);
+                ledgerService.recordDisputeSettlement(order, dispute.getId(), refundAmt, releaseAmt);
             }
 
             dispute.setStage("RESOLVED");
@@ -387,7 +388,8 @@ public class DisputeService {
                 dispute.setStatus("resolved_refund");
                 order.setStatus(Order.OrderStatus.REFUNDED);
                 recordCumulativeRefundSnapshot(order, total);
-                ledgerService.recordRefund(order, total);
+                ledgerService.recordRefund(order, total,
+                        "order:" + order.getId() + ":dispute:" + dispute.getId() + ":refund");
             }
             case "payout_seller" -> {
                 sellerPayout = order.getSellerPayoutAmount();
@@ -404,8 +406,8 @@ public class DisputeService {
                 order.setReleasedAt(LocalDateTime.now());
                 if (buyerRefund > 0) {
                     recordCumulativeRefundSnapshot(order, buyerRefund);
-                    ledgerService.recordRefund(order, buyerRefund);
                 }
+                ledgerService.recordDisputeSettlement(order, dispute.getId(), buyerRefund, sellerPayout);
             }
             case "custom_split" -> {
                 buyerRefund = req.getCustomBuyerRefundAmount() != null ? req.getCustomBuyerRefundAmount() : 0L;
@@ -420,8 +422,8 @@ public class DisputeService {
                 }
                 if (buyerRefund > 0) {
                     recordCumulativeRefundSnapshot(order, buyerRefund);
-                    ledgerService.recordRefund(order, buyerRefund);
                 }
+                ledgerService.recordDisputeSettlement(order, dispute.getId(), buyerRefund, sellerPayout);
             }
             default -> throw new BusinessException("INVALID_VERDICT", "Unknown verdict: " + req.getVerdict());
         }

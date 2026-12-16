@@ -473,7 +473,7 @@ public class OrderService {
         orderRepository.save(order);
         recordTransition(order, prev, Order.OrderStatus.CANCELLED, user, "Order cancelled");
 
-        ledgerService.recordRefund(order, order.getAmountTotal());
+        ledgerService.recordRefund(order, order.getAmountTotal(), "order:" + order.getId() + ":refund:full");
 
         return getOrder(user, orderId);
     }
