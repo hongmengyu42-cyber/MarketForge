@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { listingsApi, metadataApi, favoritesApi } from '@/api';
-import { formatPrice, getInitials } from '@/utils';
+import { formatPrice, getInitials, parseUsdInputToCentsStrict } from '@/utils';
 import { useAuthStore, useUIStore } from '@/store';
 import {
   Search,
@@ -54,8 +54,8 @@ export default function ExplorePage() {
         search: search || undefined,
         category: selectedCategory || undefined,
         sort: sortBy,
-        minPrice: minPrice !== '' ? minPrice : undefined,
-        maxPrice: maxPrice !== '' ? maxPrice : undefined,
+        minPrice: minPrice !== '' ? (() => { try { return parseUsdInputToCentsStrict(minPrice); } catch { return undefined; } })() : undefined,
+        maxPrice: maxPrice !== '' ? (() => { try { return parseUsdInputToCentsStrict(maxPrice); } catch { return undefined; } })() : undefined,
         deliveryDays: deliveryDays !== '' ? deliveryDays : undefined,
         minRating: minRating !== '' ? minRating : undefined,
         size: 32,

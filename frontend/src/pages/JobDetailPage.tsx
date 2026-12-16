@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { jobsApi, messagingApi } from '@/api';
 import { useAuthStore, useUIStore } from '@/store';
-import { formatPrice, formatDate, getInitials, getMediaUrl } from '@/utils';
+import { formatPrice, formatDate, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
 import type { JobPost, JobProposal } from '@/types';
 import {
   Briefcase,
@@ -141,15 +141,22 @@ export default function JobDetailPage() {
       return;
     }
     if (job?.budgetAmount) {
-      setBidAmount(job.budgetAmount);
+      setBidAmount(job.budgetAmount / 100);
     }
     setIsProposalModalOpen(true);
   };
 
   const handleSubmitProposal = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!bidAmount || Number(bidAmount) < 5) {
-      toast.error('Bid amount must be at least $5');
+    let bidCents: number;
+    try {
+      bidCents = parseUsdInputToCentsStrict(bidAmount);
+    } catch (err) {
+      toast.error((err as Error).message);
+      return;
+    }
+    if (bidCents < 500) {
+      toast.error('Bid amount must be at least $5.00');
       return;
     }
     if (!deliveryDays || Number(deliveryDays) < 1) {
@@ -162,7 +169,7 @@ export default function JobDetailPage() {
     }
 
     submitProposalMutation.mutate({
-      bidAmount: Number(bidAmount),
+      bidAmount: bidCents,
       deliveryDays: Number(deliveryDays),
       coverLetter: coverLetter.trim(),
     });
@@ -638,7 +645,7 @@ export default function JobDetailPage() {
                     required
                   />
                   <span className="text-[10px] text-gray-400">
-                    Net: {formatPrice(Number(bidAmount) * 0.9)} after 10% fee
+                    Net: {formatPrice(Math.round(Number(bidAmount || 0) * 90))} after 10% fee
                   </span>
                 </div>
 

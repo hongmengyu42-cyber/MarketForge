@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { sellerApi, listingsApi, metadataApi } from '@/api';
 import { useAuthStore } from '@/store';
-import { formatPrice, getInitials } from '@/utils';
+import { formatPrice, getInitials, parseUsdInputToCentsStrict } from '@/utils';
 import {
   Palette,
   Plus,
@@ -149,11 +149,19 @@ export default function SellerStudioPage() {
       .map((s) => s.trim())
       .filter(Boolean);
 
+    let priceCents: number;
+    try {
+      priceCents = parseUsdInputToCentsStrict(priceAmount);
+    } catch (err) {
+      toast.error((err as Error).message);
+      return;
+    }
+
     createListingMutation.mutate({
       title: title.trim(),
       description: description.trim(),
       categoryId: Number(categoryId),
-      priceAmount: Number(priceAmount) * 100, // stored in cents
+      priceAmount: priceCents, // integer minor units (cents)
       currency: 'usd',
       deliveryDays: Number(deliveryDays),
       revisionsIncluded: Number(revisionsIncluded),

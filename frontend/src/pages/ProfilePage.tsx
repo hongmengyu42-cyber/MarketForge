@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { authApi, listingsApi, uploadApi, portfolioApi, assessmentsApi } from '@/api';
 import { useAuthStore } from '@/store';
-import { formatDate, formatPrice, getInitials, getMediaUrl } from '@/utils';
+import { formatDate, formatPrice, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
 import {
   User as UserIcon,
   Mail,
@@ -115,7 +115,9 @@ export default function ProfilePage() {
   const [displayName, setDisplayName] = useState(profileUser?.sellerProfile?.displayName || '');
   const [phone, setPhone] = useState(profileUser?.phone || '');
   const [bio, setBio] = useState(profileUser?.sellerProfile?.bio || '');
-  const [hourlyRate, setHourlyRate] = useState<number | ''>(profileUser?.sellerProfile?.hourlyRate || '');
+  const [hourlyRate, setHourlyRate] = useState<number | ''>(
+    profileUser?.sellerProfile?.hourlyRate != null ? profileUser.sellerProfile.hourlyRate / 100 : ''
+  );
   const currentAvatar = profileUser?.avatarUrl || profileUser?.sellerProfile?.avatarUrl || '';
   const [avatarUrl, setAvatarUrl] = useState(currentAvatar);
   const [avatarLoadError, setAvatarLoadError] = useState(false);
@@ -187,7 +189,7 @@ export default function ProfilePage() {
       if (profileUser.sellerProfile) {
         setDisplayName(profileUser.sellerProfile.displayName || '');
         setBio(profileUser.sellerProfile.bio || '');
-        setHourlyRate(profileUser.sellerProfile.hourlyRate || '');
+        setHourlyRate(profileUser.sellerProfile.hourlyRate != null ? profileUser.sellerProfile.hourlyRate / 100 : '');
       }
     }
   }, [profileUser]);
@@ -469,13 +471,22 @@ export default function ProfilePage() {
 
   const handleProfileSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    let hourlyRateCents: number | null = null;
+    if (hourlyRate !== '') {
+      try {
+        hourlyRateCents = parseUsdInputToCentsStrict(hourlyRate);
+      } catch (err) {
+        toast.error((err as Error).message);
+        return;
+      }
+    }
     updateProfileMutation.mutate({
       name: name.trim(),
       phone: phone.trim() || null,
       displayName: displayName.trim() || name.trim(),
       bio: bio.trim(),
       avatarUrl: avatarUrl.trim() || null,
-      hourlyRate: hourlyRate ? Number(hourlyRate) : null,
+      hourlyRate: hourlyRateCents,
     });
   };
 

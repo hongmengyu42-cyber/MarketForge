@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ordersApi, reviewsApi, disputesApi, vaultApi } from '@/api';
 import { useAuthStore } from '@/store';
-import { formatPrice, formatDate, getStatusColor, getInitials, getMediaUrl } from '@/utils';
+import { formatPrice, formatDate, getStatusColor, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
 import type { Order, OrderMilestone, OrderReviewStatus, CreateReviewData } from '@/types';
 import IpCertificateModal from '@/components/modals/IpCertificateModal';
 import {
@@ -2282,13 +2282,18 @@ export default function OrderWorkspacePage() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  addMilestoneMutation.mutate({
-                    title: milestoneTitle,
-                    description: milestoneDesc || undefined,
-                    amount: Number(milestoneAmount) || 10,
-                  })
-                }
+                onClick={() => {
+                  try {
+                    const cents = parseUsdInputToCentsStrict(milestoneAmount);
+                    addMilestoneMutation.mutate({
+                      title: milestoneTitle,
+                      description: milestoneDesc || undefined,
+                      amount: cents,
+                    });
+                  } catch (err) {
+                    toast.error((err as Error).message);
+                  }
+                }}
                 disabled={addMilestoneMutation.isPending || !milestoneTitle.trim() || !milestoneAmount}
                 className="btn-primary btn-sm flex items-center gap-1.5"
               >

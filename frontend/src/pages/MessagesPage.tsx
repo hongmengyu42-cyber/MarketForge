@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams, Link } from 'react-router-dom';
 import { messagingApi } from '@/api';
 import { useAuthStore } from '@/store';
-import { formatPrice, getInitials, formatDate } from '@/utils';
+import { formatPrice, getInitials, formatDate, parseUsdInputToCentsStrict } from '@/utils';
 import type { Conversation, Message, CustomOffer } from '@/types';
 import { wsService } from '@/services/websocket';
 import {
@@ -243,14 +243,21 @@ export default function MessagesPage() {
       toast.error('Offer title is required');
       return;
     }
-    if (!offerPrice || Number(offerPrice) < 5) {
-      toast.error('Minimum offer price is $5');
+    let priceCents: number;
+    try {
+      priceCents = parseUsdInputToCentsStrict(offerPrice);
+    } catch (err) {
+      toast.error((err as Error).message);
+      return;
+    }
+    if (priceCents < 500) {
+      toast.error('Minimum offer price is $5.00');
       return;
     }
     createOfferMutation.mutate({
       title: offerTitle.trim(),
       description: offerDescription.trim() || undefined,
-      priceAmount: Number(offerPrice),
+      priceAmount: priceCents,
       deliveryDays: Number(offerDays) || 3,
     });
   };

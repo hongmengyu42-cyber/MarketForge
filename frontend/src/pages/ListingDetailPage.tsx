@@ -418,7 +418,7 @@ export default function ListingDetailPage() {
           onClose={() => setIsCheckoutOpen(false)}
           listingId={listing.id}
           title={listing.title}
-          amount={listing.priceAmount / 100}
+          amount={listing.priceAmount}
           currency={listing.currency}
         />
       )}

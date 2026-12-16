@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { jobsApi, metadataApi } from '@/api';
+import { parseUsdInputToCentsStrict } from '@/utils';
 import type { Category } from '@/types';
 import {
   DollarSign,
@@ -89,8 +90,17 @@ export default function PostJobPage() {
       toast.error('Please write a detailed job description (minimum 20 characters)');
       return;
     }
-    if (!budgetAmount || Number(budgetAmount) < 5) {
-      toast.error('Please enter a valid budget of at least $5');
+    let budgetCents: number;
+    let budgetMaxCents: number | undefined;
+    try {
+      budgetCents = parseUsdInputToCentsStrict(budgetAmount);
+      budgetMaxCents = budgetMax !== '' ? parseUsdInputToCentsStrict(budgetMax) : undefined;
+    } catch (err) {
+      toast.error((err as Error).message);
+      return;
+    }
+    if (budgetCents < 500) {
+      toast.error('Please enter a valid budget of at least $5.00');
       return;
     }
 
@@ -99,8 +109,8 @@ export default function PostJobPage() {
       description: description.trim(),
       categoryId: categoryId ? Number(categoryId) : undefined,
       budgetType,
-      budgetAmount: Number(budgetAmount),
-      budgetMax: budgetMax ? Number(budgetMax) : undefined,
+      budgetAmount: budgetCents,
+      budgetMax: budgetMaxCents,
       experienceLevel,
       duration,
       skills,

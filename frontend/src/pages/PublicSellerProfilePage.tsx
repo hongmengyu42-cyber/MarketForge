@@ -255,10 +255,10 @@ export default function PublicSellerProfilePage() {
                 <span className="font-bold text-gray-900">{seller.completedOrdersCount || 0}</span> orders completed
               </div>
 
-              {seller.hourlyRate && (
+              {seller.hourlyRate != null && (
                 <div className="flex items-center gap-1">
                   <span className="text-gray-400">Rate:</span>
-                  <span className="font-bold text-gray-900">${seller.hourlyRate}/hr</span>
+                  <span className="font-bold text-gray-900">{formatPrice(seller.hourlyRate)}/hr</span>
                 </div>
               )}
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { walletApi } from '@/api';
+import { parseUsdInputToCentsStrict } from '@/utils';
 import type { WalletData, WalletTransaction, PayoutRequest, InvoiceData } from '@/types';
 import {
   Wallet,
@@ -22,12 +23,12 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-function formatCurrency(amount?: number): string {
-  if (amount == null) return '$0.00';
+function formatCurrency(cents?: number): string {
+  if (cents == null) return '$0.00';
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-  }).format(amount);
+  }).format(cents / 100);
 }
 
 function formatDate(dateStr?: string): string {
@@ -117,29 +118,35 @@ export default function WalletPage() {
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const amountNum = parseFloat(withdrawAmount);
-    if (isNaN(amountNum) || amountNum <= 0) {
+    let amountCents: number;
+    try {
+      amountCents = parseUsdInputToCentsStrict(withdrawAmount);
+    } catch (err) {
+      toast.error((err as Error).message);
+      return;
+    }
+    if (amountCents <= 0) {
       toast.error('Please enter a valid amount.');
       return;
     }
-    if (amountNum < 10) {
+    if (amountCents < 1000) {
       toast.error('Minimum withdrawal is $10.00');
       return;
     }
-    if (amountNum > wallet.availableBalance) {
+    if (amountCents > wallet.availableBalance) {
       toast.error(`Amount exceeds your available balance of ${formatCurrency(wallet.availableBalance)}`);
       return;
     }
     payoutMutation.mutate({
-      amount: amountNum,
+      amount: amountCents,
       payoutMethod: withdrawMethod,
       destinationDetails: destinationDetails || (withdrawMethod === 'STRIPE_CONNECT' ? wallet.stripeAccountId : undefined),
     });
   };
 
   const handleSetQuickPercentage = (percent: number) => {
-    const calculated = (wallet.availableBalance * percent) / 100;
-    setWithdrawAmount(calculated.toFixed(2));
+    const calculatedCents = Math.floor((wallet.availableBalance * percent) / 100);
+    setWithdrawAmount((calculatedCents / 100).toFixed(2));
   };
 
   // Filtered transactions
@@ -608,7 +615,7 @@ export default function WalletPage() {
                     type="number"
                     step="0.01"
                     min="10"
-                    max={wallet.availableBalance}
+                    max={wallet.availableBalance / 100}
                     placeholder="0.00"
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(e.target.value)}
