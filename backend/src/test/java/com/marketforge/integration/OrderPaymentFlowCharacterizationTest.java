@@ -36,10 +36,10 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         User seller = createSeller("pay");
         Listing listing = createActiveListing(seller, 10_000L, 5); // $100.00 listed (10,000 minor units)
 
-        // 1. Initialize PaymentIntent ($105.00 requested -> PaymentService adds 10% surcharge ON TOP)
+        // 1. Initialize PaymentIntent (10500 cents requested -> 1b-2 removes buyer surcharge; fee is deducted from order amount)
         ResponseEntity<JsonNode> intentResp = postJson("/api/v1/payments/create-intent", buyer, Map.of(
                 "listingId", listing.getId(),
-                "amount", 105.0,
+                "amount", 10500,
                 "currency", "usd"
         ));
         assertThat(intentResp.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -47,14 +47,14 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         String piId = intentData.get("paymentIntentId").asText();
         assertThat(piId).startsWith("pi_stub_");
         assertThat(intentData.get("mockMode").asBoolean()).isFalse();
-        assertThat(intentData.get("amount").asDouble()).isEqualTo(105.0);
-        assertThat(intentData.get("platformFee").asDouble()).isEqualTo(10.5);
-        assertThat(intentData.get("totalAmount").asDouble()).isEqualTo(115.5);
+        assertThat(intentData.get("amount").asLong()).isEqualTo(10_500L);
+        assertThat(intentData.get("platformFee").asLong()).isEqualTo(1_050L);
+        assertThat(intentData.get("totalAmount").asLong()).isEqualTo(10_500L);
 
         // Verify exact minor units sent across HTTP boundary to Stripe /v1/payment_intents
         assertThat(stripeStub.getRequests()).hasSize(1);
         StripeBoundaryStub.RecordedRequest stripeReq = stripeStub.getRequests().get(0);
-        assertThat(stripeReq.formParams().get("amount")).isEqualTo("11550"); // 10500 + 1050 buyer surcharge
+        assertThat(stripeReq.formParams().get("amount")).isEqualTo("10500"); // exact order amount, no buyer surcharge
         assertThat(stripeReq.formParams().get("currency")).isEqualTo("usd");
         assertThat(stripeReq.formParams().get("metadata[listing_id]")).isEqualTo(String.valueOf(listing.getId()));
 
@@ -70,7 +70,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         Order order = orderRepository.findById(orderId).orElseThrow();
         assertThat(order.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
         assertThat(order.getStripePaymentIntentId()).isEqualTo(piId);
-        // Order uses listing price (10000 cents), NOT the 11550 cents sent to Stripe!
+        // Order uses listing price (10000 cents), distinct from 10500 sent to create-intent
         assertThat(order.getAmountTotal()).isEqualTo(10_000L);
         assertThat(order.getPlatformFeeAmount()).isEqualTo(1_000L);
         assertThat(order.getSellerPayoutAmount()).isEqualTo(9_000L);
@@ -95,7 +95,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
     void deliverRevisionAndApproveLifecycle_characterizesMinorUnitsAndLedger() {
         User buyer = createBuyer("life");
         User seller = createSeller("life");
-        // $10.55 = 1055 cents: current code uses integer truncation (1055 * 10) / 100 = 105 cents (HALF_UP will be 106)
+        // $10.55 = 1055 cents: 1b-2 uses HALF_UP -> fee 106 cents, seller 949 cents
         Listing listing = createActiveListing(seller, 1_055L, 3);
 
         Map<String, Long> startBalances = snapshotAccountBalances();
@@ -107,8 +107,8 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         Order created = orderRepository.findById(orderId).orElseThrow();
         assertThat(created.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
         assertThat(created.getAmountTotal()).isEqualTo(1_055L);
-        assertThat(created.getPlatformFeeAmount()).isEqualTo(105L);
-        assertThat(created.getSellerPayoutAmount()).isEqualTo(950L);
+        assertThat(created.getPlatformFeeAmount()).isEqualTo(106L);
+        assertThat(created.getSellerPayoutAmount()).isEqualTo(949L);
 
         // Deliver v1
         ResponseEntity<JsonNode> deliver1 = postJson("/api/v1/orders/" + orderId + "/deliver", seller, Map.of(
@@ -150,15 +150,15 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
 
         Map<String, Long> endBalances = snapshotAccountBalances();
         assertLedgerDelta(startBalances, endBalances, Map.of(
-                "1010_ESCROW_HOLDING", 0L, // +1055 capture - 950 seller - 105 fee
-                "2010_SELLER_PAYOUTS_PENDING", 950L,
-                "4010_PLATFORM_REVENUE", 105L
+                "1010_ESCROW_HOLDING", 0L, // +1055 capture - 949 seller - 106 fee
+                "2010_SELLER_PAYOUTS_PENDING", 949L,
+                "4010_PLATFORM_REVENUE", 106L
         ));
 
-        // Verify seller wallet reflects $9.50 available balance
+        // Verify seller wallet reflects 949 cents available balance (integer minor units)
         ResponseEntity<JsonNode> walletResp = getJson("/api/v1/wallet", seller);
         assertThat(walletResp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(walletResp.getBody().get("data").get("availableBalance").asDouble()).isEqualTo(9.5);
+        assertThat(walletResp.getBody().get("data").get("availableBalance").asLong()).isEqualTo(949L);
     }
 
     @Test
@@ -443,7 +443,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
 
         // Double-approve milestone posts milestone release twice!
         ResponseEntity<JsonNode> withMs = postJson("/api/v1/orders/" + orderB + "/milestones", buyer, Map.of(
-                "title", "Phase 1", "amount", 20.0));
+                "title", "Phase 1", "amount", 2000));
         long msId = withMs.getBody().get("data").get("milestones").get(0).get("id").asLong();
         Map<String, Long> beforeDoubleApprove = snapshotAccountBalances();
         assertThat(postJson("/api/v1/orders/" + orderB + "/milestones/" + msId + "/approve", buyer, null).getStatusCode())

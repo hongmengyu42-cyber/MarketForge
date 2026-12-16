@@ -72,7 +72,7 @@ class WalletServiceTest {
         when(payoutRequestRepository.sumTotalWithdrawnByUserId(10L)).thenReturn(8000L);
 
         CreatePayoutRequest req = new CreatePayoutRequest();
-        req.setAmount(50.0); // requesting $50 > available $20
+        req.setAmount(5000L); // requesting $50.00 (5000 cents) > available $20.00
         req.setPayoutMethod("STRIPE_CONNECT");
 
         assertThatThrownBy(() -> walletService.requestPayout(testUser, req))
@@ -100,7 +100,7 @@ class WalletServiceTest {
         when(payoutRequestRepository.findByUserIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
 
         CreatePayoutRequest req = new CreatePayoutRequest();
-        req.setAmount(200.0); // $200 <= $400 available
+        req.setAmount(20000L); // $200.00 (20000 cents) <= $400.00 available
         req.setPayoutMethod("STRIPE_CONNECT");
         req.setDestinationDetails("Stripe Express (acct_test123)");
 

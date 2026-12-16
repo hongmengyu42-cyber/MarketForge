@@ -46,8 +46,8 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
                 .isEqualTo(HttpStatus.OK);
         assertThat(postJson("/api/v1/orders/" + orderId + "/confirm", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
-        assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asDouble())
-                .isEqualTo(135.0);
+        assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
+                .isEqualTo(13_500L);
     }
 
     @Test
@@ -61,13 +61,13 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         ResponseEntity<JsonNode> jobResp = postJson("/api/v1/jobs", buyer, Map.of(
                 "title", "Build secure payment integration backend",
                 "description", "Full Spring Boot escrow integration task with tests and documentation.",
-                "budgetAmount", 250.0
+                "budgetAmount", 25000
         ));
         assertThat(jobResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         long jobId = jobResp.getBody().get("data").get("id").asLong();
 
         ResponseEntity<JsonNode> propResp = postJson("/api/v1/jobs/" + jobId + "/proposals", seller, Map.of(
-                "bidAmount", 200.0,
+                "bidAmount", 20000,
                 "deliveryDays", 7,
                 "coverLetter", "Experienced Java backend engineer ready to deliver this week."
         ));
@@ -105,7 +105,7 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         ResponseEntity<JsonNode> offerResp = postJson("/api/v1/messaging/conversations/" + convId + "/offers", seller, Map.of(
                 "title", "Custom REST API Package",
                 "description", "Spring Boot REST API with tests",
-                "priceAmount", 300,
+                "priceAmount", 30000,
                 "deliveryDays", 5
         ));
         assertThat(offerResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -143,22 +143,22 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         // Seller (or buyer) can create two arbitrary milestones directly funded_in_escrow with NO Stripe charge!
         ResponseEntity<JsonNode> msResp1 = postJson("/api/v1/orders/" + orderId + "/milestones", seller, Map.of(
                 "title", "Free $500 Milestone 1",
-                "amount", 500.0
+                "amount", 50000
         ));
         assertThat(msResp1.getStatusCode()).isEqualTo(HttpStatus.OK);
         postJson("/api/v1/orders/" + orderId + "/milestones", seller, Map.of(
                 "title", "Free $100 Milestone 2",
-                "amount", 100.0
+                "amount", 10000
         ));
         JsonNode msNode = msResp1.getBody().get("data").get("milestones").get(0);
         long milestoneId = msNode.get("id").asLong();
         assertThat(msNode.get("status").asText()).isEqualTo("funded_in_escrow");
-        assertThat(msNode.get("amount").asDouble()).isEqualTo(500.0);
+        assertThat(msNode.get("amount").asLong()).isEqualTo(50_000L);
         // Zero Stripe calls & zero ledger escrow capture for the added $600!
         assertThat(stripeStub.getRequests()).isEmpty();
         assertLedgerDelta(beforeMs, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 0L));
 
-        // Buyer approves unfunded milestone #1 while #2 keeps order active -> Seller gains $450.00 in wallet!
+        // Buyer approves unfunded milestone #1 while #2 keeps order active -> Seller gains 45000 cents ($450.00) in wallet!
         ResponseEntity<JsonNode> approveResp = postJson(
                 "/api/v1/orders/" + orderId + "/milestones/" + milestoneId + "/approve", buyer, null);
         assertThat(approveResp.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -168,8 +168,8 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
                 "2010_SELLER_PAYOUTS_PENDING", 45_000L,
                 "4010_PLATFORM_REVENUE", 5_000L
         ));
-        assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asDouble())
-                .isEqualTo(450.0);
+        assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
+                .isEqualTo(45_000L);
     }
 
     @Test
@@ -211,7 +211,7 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
 
         ResponseEntity<JsonNode> resp = postJson("/api/v1/payments/create-intent", buyer, Map.of(
                 "listingId", listing.getId(),
-                "amount", 100.0
+                "amount", 10000
         ));
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -255,7 +255,7 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         // No ledger entries written, yet WalletService considers RELEASED orders as $90.00 earned!
         assertThat(ledgerEntryRepository.findByOrderId(unpaidOrder.getId())).isEmpty();
         assertLedgerDelta(before, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 0L));
-        assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asDouble())
-                .isEqualTo(90.0);
+        assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
+                .isEqualTo(9_000L);
     }
 }
