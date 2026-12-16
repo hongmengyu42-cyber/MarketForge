@@ -18,6 +18,10 @@ public interface FinancialLedgerEntryRepository extends JpaRepository<FinancialL
     List<FinancialLedgerEntry> findByOrderId(@Param("orderId") Long orderId);
 
     @Query("SELECT e FROM FinancialLedgerEntry e LEFT JOIN FETCH e.account " +
+           "WHERE e.transaction.id = :transactionId ORDER BY e.id ASC")
+    List<FinancialLedgerEntry> findByTransactionId(@Param("transactionId") Long transactionId);
+
+    @Query("SELECT e FROM FinancialLedgerEntry e LEFT JOIN FETCH e.account " +
            "ORDER BY e.createdAt DESC")
     Page<FinancialLedgerEntry> findRecentEntries(Pageable pageable);
 

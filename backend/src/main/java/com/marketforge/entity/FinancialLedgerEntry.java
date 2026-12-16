@@ -23,6 +23,10 @@ public class FinancialLedgerEntry {
     private UUID transactionGroupId;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "transaction_id", nullable = false)
+    private FinancialLedgerTransaction transaction;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "account_id", nullable = false)
     private FinancialLedgerAccount account;
 
