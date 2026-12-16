@@ -130,7 +130,7 @@ public class DataSeeder implements ApplicationRunner {
                 .averageRating(5.0)
                 .reviewCount(14)
                 .completedOrdersCount(18)
-                .hourlyRate(7500)
+                .hourlyRate(7500L)
                 .build()));
 
         // Seller 2: Sarah Chen
@@ -151,7 +151,7 @@ public class DataSeeder implements ApplicationRunner {
                 .averageRating(4.9)
                 .reviewCount(21)
                 .completedOrdersCount(27)
-                .hourlyRate(8500)
+                .hourlyRate(8500L)
                 .build()));
 
         // Seller 3: Marcus Vance
@@ -172,7 +172,7 @@ public class DataSeeder implements ApplicationRunner {
                 .averageRating(5.0)
                 .reviewCount(32)
                 .completedOrdersCount(45)
-                .hourlyRate(6000)
+                .hourlyRate(6000L)
                 .build()));
 
         // Seller 4: Elena Rostova
@@ -193,7 +193,7 @@ public class DataSeeder implements ApplicationRunner {
                 .averageRating(4.8)
                 .reviewCount(12)
                 .completedOrdersCount(15)
-                .hourlyRate(9000)
+                .hourlyRate(9000L)
                 .build()));
 
         // Lookup Categories

@@ -39,6 +39,10 @@ public class OrderMilestone {
     @Builder.Default
     private Long sellerPayoutAmount = 0L;
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(nullable = false, length = 32)
     @Builder.Default
     private String status = "funded_in_escrow"; // funded_in_escrow, in_progress, delivered, approved

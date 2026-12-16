@@ -24,6 +24,10 @@ public class PayoutRequest {
     @Column(nullable = false)
     private Long amount; // in cents
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(name = "payout_method", nullable = false, length = 32)
     @Builder.Default
     private String payoutMethod = "STRIPE_CONNECT"; // STRIPE_CONNECT, BANK_TRANSFER, PAYPAL

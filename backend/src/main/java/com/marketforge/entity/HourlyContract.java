@@ -48,6 +48,10 @@ public class HourlyContract {
     @Builder.Default
     private Long totalAmountBilled = 0L; // cents
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

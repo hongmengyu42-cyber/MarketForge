@@ -24,7 +24,7 @@ public class FinancialLedgerAccount {
     @Enumerated(EnumType.STRING)
     private AccountType type;
 
-    @Column(nullable = false, length = 8)
+    @Column(nullable = false, length = 3)
     @Builder.Default
     private String currency = "usd";
 

@@ -50,6 +50,18 @@ public class Order {
     @Column(name = "seller_payout_amount", nullable = false)
     private Long sellerPayoutAmount;
 
+    @Column(name = "platform_fee_rate_bps", nullable = false)
+    @Builder.Default
+    private Integer platformFeeRateBps = 1000;
+
+    @Column(name = "cumulative_refunded_amount", nullable = false)
+    @Builder.Default
+    private Long cumulativeRefundedAmount = 0L;
+
+    @Column(name = "fee_reversed_amount", nullable = false)
+    @Builder.Default
+    private Long feeReversedAmount = 0L;
+
     @Column(nullable = false, length = 3)
     @Builder.Default
     private String currency = "usd";

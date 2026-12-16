@@ -28,6 +28,10 @@ public class DisputeSettlementOffer {
     @Column(name = "release_amount", nullable = false)
     private Long releaseAmount; // cents to seller
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(columnDefinition = "TEXT")
     private String message;
 

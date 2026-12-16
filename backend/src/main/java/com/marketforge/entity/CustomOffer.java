@@ -40,6 +40,10 @@ public class CustomOffer {
     @Column(name = "price_amount", nullable = false)
     private Long priceAmount; // cents
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(name = "delivery_days", nullable = false)
     @Builder.Default
     private Integer deliveryDays = 3;

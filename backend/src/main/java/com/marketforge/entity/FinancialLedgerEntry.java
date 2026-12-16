@@ -37,6 +37,10 @@ public class FinancialLedgerEntry {
     @Column(nullable = false)
     private Long amount; // cents, strictly positive
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(nullable = false, length = 255)
     private String description;
 

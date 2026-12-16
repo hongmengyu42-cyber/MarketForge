@@ -36,6 +36,10 @@ public class DisputeResolution {
     @Builder.Default
     private Long sellerPayoutAmount = 0L;
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

@@ -49,6 +49,10 @@ public class Dispute {
     @Builder.Default
     private Long releaseAmount = 0L;
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
 
