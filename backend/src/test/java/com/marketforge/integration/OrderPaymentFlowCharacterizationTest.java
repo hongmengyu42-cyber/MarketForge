@@ -99,9 +99,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
 
         Map<String, Long> startBalances = snapshotAccountBalances();
 
-        ResponseEntity<JsonNode> createResp = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()));
-        assertThat(createResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        long orderId = createResp.getBody().get("data").get("id").asLong();
+        long orderId = createFundedOrder(buyer, listing);
 
         Order created = orderRepository.findById(orderId).orElseThrow();
         assertThat(created.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
@@ -168,8 +166,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         User seller = createSeller("cancel");
         Listing listing = createActiveListing(seller, 10_000L, 4);
 
-        long orderId = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()))
-                .getBody().get("data").get("id").asLong();
+        long orderId = createFundedOrder(buyer, listing);
 
         Map<String, Long> beforeCancel = snapshotAccountBalances();
         ResponseEntity<JsonNode> cancelResp = postJson("/api/v1/orders/" + orderId + "/cancel", buyer, null);
@@ -193,8 +190,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         User seller = createSeller("sched");
         Listing listing = createActiveListing(seller, 10_000L, 2);
 
-        long orderId = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()))
-                .getBody().get("data").get("id").asLong();
+        long orderId = createFundedOrder(buyer, listing);
         postJson("/api/v1/orders/" + orderId + "/deliver", seller, Map.of("notes", "Delivered work"));
 
         // Age auto_release_at in PostgreSQL past deadline
@@ -415,8 +411,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         Listing listing = createActiveListing(seller, 10_000L, 3);
 
         // Order A: IN_PROGRESS quirks
-        long orderA = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()))
-                .getBody().get("data").get("id").asLong();
+        long orderA = createFundedOrder(buyer, listing);
 
         // Request revision before delivery -> 400 INVALID_STATE
         ResponseEntity<JsonNode> revBeforeDeliver = postJson("/api/v1/orders/" + orderA + "/revision", buyer, Map.of(
@@ -488,8 +483,7 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
     }
 
     private long createAndDeliverOrder(User buyer, User seller, Listing listing) {
-        long orderId = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()))
-                .getBody().get("data").get("id").asLong();
+        long orderId = createFundedOrder(buyer, listing);
         ResponseEntity<JsonNode> del = postJson("/api/v1/orders/" + orderId + "/deliver", seller, Map.of(
                 "notes", "Completed work"));
         assertThat(del.getStatusCode()).isEqualTo(HttpStatus.OK);

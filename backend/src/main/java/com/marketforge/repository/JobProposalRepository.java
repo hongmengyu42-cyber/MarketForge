@@ -16,6 +16,9 @@ import java.util.Optional;
 @Repository
 public interface JobProposalRepository extends JpaRepository<JobProposal, Long> {
 
+    @Query("SELECT p.job.id FROM JobProposal p WHERE p.id = :id")
+    Optional<Long> findJobIdById(@Param("id") Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM JobProposal p WHERE p.id = :id")
     Optional<JobProposal> findByIdForUpdate(@Param("id") Long id);

@@ -50,7 +50,7 @@ public class StripeBoundaryStub implements AutoCloseable {
 
     private final HttpServer server;
     private final int port;
-    private final AtomicInteger sequence = new AtomicInteger(1);
+    private static final AtomicInteger SEQUENCE = new AtomicInteger(1);
     private final AtomicBoolean failNextRequest = new AtomicBoolean(false);
     private final List<RecordedRequest> requests = new CopyOnWriteArrayList<>();
     private final Map<String, StubIntent> intents = new java.util.concurrent.ConcurrentHashMap<>();
@@ -152,7 +152,7 @@ public class StripeBoundaryStub implements AutoCloseable {
         Map<String, String> params = parseFormParams(rawBody);
         long amount = Long.parseLong(params.getOrDefault("amount", "0"));
         String currency = params.getOrDefault("currency", "usd");
-        String id = "pi_stub_" + sequence.getAndIncrement();
+        String id = "pi_stub_" + SEQUENCE.getAndIncrement();
         StubIntent created = new StubIntent(
                 id,
                 amount,

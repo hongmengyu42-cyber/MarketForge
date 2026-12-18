@@ -180,6 +180,31 @@ public abstract class CharacterizationHttpTestSupport extends PostgresIntegratio
         return headers;
     }
 
+    protected long createFundedOrder(User buyer, Listing listing) {
+        ResponseEntity<JsonNode> createResp = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()));
+        assertThat(createResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        long orderId = createResp.getBody().get("data").get("id").asLong();
+        payForPendingOrder(buyer, orderId, listing.getPriceAmount());
+        return orderId;
+    }
+
+    protected String payForPendingOrder(User buyer, long orderId, long amountCents) {
+        ResponseEntity<JsonNode> intentResp = postJson("/api/v1/payments/create-intent", buyer, Map.of(
+                "orderId", orderId,
+                "amount", amountCents,
+                "currency", "usd"
+        ));
+        assertThat(intentResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        String piId = intentResp.getBody().get("data").get("paymentIntentId").asText();
+
+        ResponseEntity<JsonNode> confirmResp = postJson("/api/v1/payments/confirm", buyer, Map.of(
+                "paymentIntentId", piId,
+                "orderId", orderId
+        ));
+        assertThat(confirmResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return piId;
+    }
+
     protected Map<String, Long> snapshotAccountBalances() {
         Map<String, Long> snapshot = new LinkedHashMap<>();
         for (FinancialLedgerAccount acct : ledgerAccountRepository.findAll()) {

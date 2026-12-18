@@ -21,10 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSupport {
 
     @Test
-    @DisplayName("KNOWN_BUG_BYPASS_01: POST /api/v1/orders creates IN_PROGRESS funded order with zero Stripe payment (Prod reachable)")
+    @DisplayName("BYPASS_01_FIXED: POST /api/v1/orders creates PENDING_PAYMENT with zero ledger capture until Stripe PaymentIntent confirms")
     void KNOWN_BUG_BYPASS_01_createOrderCreatesInProgressOrderWithoutStripePayment() {
-        // Fixed in: Slice 1b-4 (Order state machine + Stripe payment enforcement)
-        // Reachable in production: YES (any authenticated buyer via ListingDetailPage.tsx or direct HTTP POST)
         User buyer = createBuyer("bp1");
         User seller = createSeller("bp1");
         Listing listing = createActiveListing(seller, 15_000L, 5);
@@ -35,13 +33,34 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         long orderId = resp.getBody().get("data").get("id").asLong();
 
-        Order order = orderRepository.findById(orderId).orElseThrow();
-        assertThat(order.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
-        assertThat(order.getStripePaymentIntentId()).isNull();
-        assertThat(stripeStub.getRequests()).isEmpty();
-        assertLedgerDelta(before, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 15_000L));
+        Order unpaid = orderRepository.findById(orderId).orElseThrow();
+        assertThat(unpaid.getStatus()).isEqualTo(Order.OrderStatus.PENDING_PAYMENT);
+        assertThat(unpaid.getStripePaymentIntentId()).isNull();
+        assertThat(unpaid.getPaymentExpiresAt()).isNotNull();
+        assertThat(ledgerEntryRepository.findByOrderId(orderId)).isEmpty();
+        assertLedgerDelta(before, snapshotAccountBalances(), Map.of(
+                "1010_ESCROW_HOLDING", 0L,
+                "2005_ESCROW_LIABILITY", 0L
+        ));
 
-        // Seller delivers and buyer approves -> seller gains $135 withdrawable without buyer ever paying Stripe!
+        // Seller cannot deliver and buyer cannot confirm while PENDING_PAYMENT
+        assertThat(postJson("/api/v1/orders/" + orderId + "/deliver", seller, Map.of("notes", "unpaid")).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(postJson("/api/v1/orders/" + orderId + "/confirm", buyer, null).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
+                .isEqualTo(0L);
+
+        // Once paid via verified Stripe PaymentIntent, order moves to IN_PROGRESS & captures once
+        String piId = payForPendingOrder(buyer, orderId, 15_000L);
+        Order paid = orderRepository.findById(orderId).orElseThrow();
+        assertThat(paid.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
+        assertThat(paid.getStripePaymentIntentId()).isEqualTo(piId);
+        assertLedgerDelta(before, snapshotAccountBalances(), Map.of(
+                "1010_ESCROW_HOLDING", 15_000L,
+                "2005_ESCROW_LIABILITY", 15_000L
+        ));
+
         assertThat(postJson("/api/v1/orders/" + orderId + "/deliver", seller, Map.of("notes", "done")).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
         assertThat(postJson("/api/v1/orders/" + orderId + "/confirm", buyer, null).getStatusCode())
@@ -51,10 +70,8 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
     }
 
     @Test
-    @DisplayName("KNOWN_BUG_BYPASS_02: POST /api/v1/jobs/proposals/{id}/hire creates IN_PROGRESS order without Stripe payment (Prod reachable)")
+    @DisplayName("BYPASS_02_FIXED: POST /api/v1/jobs/proposals/{id}/hire creates PENDING_PAYMENT order until Stripe payment confirms")
     void KNOWN_BUG_BYPASS_02_hireFreelancerCreatesInProgressOrderWithoutStripePayment() {
-        // Fixed in: Slice 1b-4 (Order state machine + Stripe payment enforcement)
-        // Reachable in production: YES (any authenticated buyer via JobDetailPage.tsx or direct HTTP POST)
         User buyer = createBuyer("bp2");
         User seller = createSeller("bp2");
 
@@ -80,18 +97,28 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         assertThat(hireResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         long orderId = hireResp.getBody().get("data").get("id").asLong();
         Order order = orderRepository.findById(orderId).orElseThrow();
-        assertThat(order.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
+        assertThat(order.getStatus()).isEqualTo(Order.OrderStatus.PENDING_PAYMENT);
         assertThat(order.getAmountTotal()).isEqualTo(20_000L);
         assertThat(order.getStripePaymentIntentId()).isNull();
-        assertThat(stripeStub.getRequests()).isEmpty();
-        assertLedgerDelta(before, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 20_000L));
+        assertThat(ledgerEntryRepository.findByOrderId(orderId)).isEmpty();
+        assertLedgerDelta(before, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 0L));
+
+        // Second hire while PAYMENT_PENDING is rejected with 409 Conflict
+        assertThat(postJson("/api/v1/jobs/proposals/" + proposalId + "/hire", buyer, null).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        payForPendingOrder(buyer, orderId, 20_000L);
+        Order paid = orderRepository.findById(orderId).orElseThrow();
+        assertThat(paid.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
+        assertLedgerDelta(before, snapshotAccountBalances(), Map.of(
+                "1010_ESCROW_HOLDING", 20_000L,
+                "2005_ESCROW_LIABILITY", 20_000L
+        ));
     }
 
     @Test
-    @DisplayName("KNOWN_BUG_BYPASS_03: POST /api/v1/messaging/offers/{id}/accept creates IN_PROGRESS order with zero Stripe AND zero ledger capture (Prod reachable)")
+    @DisplayName("BYPASS_03_FIXED: POST /api/v1/messaging/offers/{id}/accept creates PENDING_PAYMENT order until Stripe payment confirms")
     void KNOWN_BUG_BYPASS_03_acceptCustomOfferCreatesInProgressOrderWithoutPaymentOrLedger() {
-        // Fixed in: Slices 1b-3 (ledger) & 1b-4 (order state machine + payment gate)
-        // Reachable in production: YES (any authenticated recipient via MessagesPage.tsx or direct HTTP POST)
         User buyer = createBuyer("bp3");
         User seller = createSeller("bp3");
 
@@ -115,16 +142,23 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         ResponseEntity<JsonNode> acceptResp = postJson("/api/v1/messaging/offers/" + offerId + "/accept", buyer, null);
 
         assertThat(acceptResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(acceptResp.getBody().get("data").get("status").asText()).isEqualTo("awaiting_payment");
         long orderId = acceptResp.getBody().get("data").get("orderId").asLong();
 
         Order order = orderRepository.findById(orderId).orElseThrow();
-        assertThat(order.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
+        assertThat(order.getStatus()).isEqualTo(Order.OrderStatus.PENDING_PAYMENT);
         assertThat(order.getAmountTotal()).isEqualTo(30_000L);
         assertThat(order.getStripePaymentIntentId()).isNull();
-        assertThat(stripeStub.getRequests()).isEmpty();
-        // Neither Stripe NOR financial_ledger_entries recorded the $300 order!
         assertThat(ledgerEntryRepository.findByOrderId(orderId)).isEmpty();
         assertLedgerDelta(before, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 0L));
+
+        payForPendingOrder(buyer, orderId, 30_000L);
+        Order paid = orderRepository.findById(orderId).orElseThrow();
+        assertThat(paid.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
+        assertLedgerDelta(before, snapshotAccountBalances(), Map.of(
+                "1010_ESCROW_HOLDING", 30_000L,
+                "2005_ESCROW_LIABILITY", 30_000L
+        ));
     }
 
     @Test
@@ -136,8 +170,8 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
         User seller = createSeller("bp4");
         Listing listing = createActiveListing(seller, 5_000L, 5); // $50 initial order
 
-        long orderId = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()))
-                .getBody().get("data").get("id").asLong();
+        long orderId = createFundedOrder(buyer, listing);
+        stripeStub.clearRequests();
 
         Map<String, Long> beforeMs = snapshotAccountBalances();
         // Seller (or buyer) can create two arbitrary milestones directly funded_in_escrow with NO Stripe charge!
@@ -254,8 +288,7 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
                 .isEqualTo(0L);
 
         // Valid admin force_refund on funded IN_PROGRESS order marks PENDING_STRIPE_REFUND & records ADMIN:{id}
-        long fundedOrderId = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()))
-                .getBody().get("data").get("id").asLong();
+        long fundedOrderId = createFundedOrder(buyer, listing);
         ResponseEntity<JsonNode> refundResp = postJson("/api/v1/admin/orders/" + fundedOrderId + "/action", admin, Map.of(
                 "action", "force_refund",
                 "reason", "Seller unresponsive"

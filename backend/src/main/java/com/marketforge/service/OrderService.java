@@ -49,6 +49,9 @@ public class OrderService {
     @Value("${stripe.platform-fee-percent:10}")
     private int platformFeePercent;
 
+    @Value("${marketforge.orders.pending-payment-expiry-hours:24}")
+    private long pendingPaymentExpiryHours;
+
     @Transactional(readOnly = true)
     public Page<OrderResponse> getOrders(User user, String role, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
@@ -116,11 +119,14 @@ public class OrderService {
         String currency = orderCreationPolicy.validateNewOrder(totalCents, listing.getCurrency());
         int rateBps = MoneyMath.percentToBps(platformFeePercent);
         MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(totalCents, rateBps);
+        LocalDateTime now = LocalDateTime.now();
 
         Order order = Order.builder()
                 .orderNumber("MF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
                 .listing(listing).buyer(buyer).seller(seller)
-                .status(Order.OrderStatus.IN_PROGRESS)
+                .status(Order.OrderStatus.PENDING_PAYMENT)
+                .refundStatus(Order.RefundStatus.NONE)
+                .paymentExpiresAt(now.plusHours(pendingPaymentExpiryHours))
                 .amountTotal(split.amountMinor())
                 .platformFeeAmount(split.feeMinor())
                 .sellerPayoutAmount(split.sellerMinor())
@@ -128,16 +134,12 @@ public class OrderService {
                 .cumulativeRefundedAmount(0L)
                 .feeReversedAmount(0L)
                 .currency(currency)
-                .expectedDeliveryAt(LocalDateTime.now().plusDays(listing.getDeliveryDays()))
+                .expectedDeliveryAt(now.plusDays(listing.getDeliveryDays()))
                 .build();
 
         order = orderRepository.save(order);
-        recordTransition(order, null, Order.OrderStatus.IN_PROGRESS, OrderStateMachine.ActorType.BUYER, buyer, "Order created and placed in escrow");
-
-        ledgerService.recordEscrowCapture(order);
-
-        notificationService.send(seller, "order", "New Order Received",
-                "You received a new order #" + order.getOrderNumber() + " for " + listing.getTitle(), "/orders/" + order.getId());
+        recordTransition(order, null, Order.OrderStatus.PENDING_PAYMENT, OrderStateMachine.ActorType.BUYER, buyer,
+                "Order created; awaiting Stripe escrow payment");
 
         return getOrder(buyer, order.getId());
     }

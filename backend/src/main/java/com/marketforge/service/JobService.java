@@ -9,6 +9,7 @@ import com.marketforge.dto.response.JobResponse;
 import com.marketforge.dto.response.OrderResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
+import com.marketforge.exception.ConflictException;
 import com.marketforge.exception.ResourceNotFoundException;
 import com.marketforge.money.MoneyMath;
 import com.marketforge.money.OrderCreationPolicy;
@@ -36,13 +37,17 @@ public class JobService {
     private final OrderRepository orderRepository;
     private final OrderStatusTransitionRepository transitionRepository;
     private final ConversationRepository conversationRepository;
-    private final LedgerService ledgerService;
+    private final LockTimeoutService lockTimeoutService;
+    private final OrderStateMachine orderStateMachine;
     private final NotificationService notificationService;
     private final OrderCreationPolicy orderCreationPolicy;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Value("${stripe.platform-fee-percent:10}")
     private int platformFeePercent;
+
+    @Value("${marketforge.orders.pending-payment-expiry-hours:24}")
+    private long pendingPaymentExpiryHours;
 
     @Transactional(readOnly = true)
     public Page<JobResponse> getPublicJobs(
@@ -264,17 +269,24 @@ public class JobService {
 
     @Transactional
     public OrderResponse hireFreelancer(User client, Long proposalId) {
-        JobProposal proposal = jobProposalRepository.findById(proposalId)
+        Long jobId = jobProposalRepository.findJobIdById(proposalId)
                 .orElseThrow(() -> new ResourceNotFoundException("Proposal", proposalId));
 
-        JobPost job = proposal.getJob();
+        lockTimeoutService.applyLockTimeout();
+        JobPost job = jobPostRepository.findByIdForUpdate(jobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Job", jobId));
+        JobProposal proposal = jobProposalRepository.findByIdForUpdate(proposalId)
+                .orElseThrow(() -> new ResourceNotFoundException("Proposal", proposalId));
 
         if (!job.getClient().getId().equals(client.getId()) && !Boolean.TRUE.equals(client.getIsAdmin())) {
             throw new BusinessException("FORBIDDEN", "Only the client can accept a proposal and hire");
         }
 
-        if ("HIRED".equalsIgnoreCase(job.getStatus())) {
-            throw new BusinessException("ALREADY_HIRED", "A freelancer has already been hired for this project");
+        if ("HIRED".equalsIgnoreCase(job.getStatus()) || "PAYMENT_PENDING".equalsIgnoreCase(job.getStatus())) {
+            throw new ConflictException("ALREADY_HIRED", "A freelancer hire is already in progress or completed for this project");
+        }
+        if ("ACCEPTED".equalsIgnoreCase(proposal.getStatus()) || "PAYMENT_PENDING".equalsIgnoreCase(proposal.getStatus())) {
+            throw new ConflictException("INVALID_PROPOSAL_STATE", "This proposal is no longer available to hire");
         }
 
         User freelancer = proposal.getFreelancer();
@@ -283,13 +295,16 @@ public class JobService {
         String currency = orderCreationPolicy.validateNewOrder(totalCents, proposal.getCurrency());
         int rateBps = MoneyMath.percentToBps(platformFeePercent);
         MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(totalCents, rateBps);
+        LocalDateTime now = LocalDateTime.now();
 
         Order order = Order.builder()
                 .orderNumber("MF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
                 .listing(null) // Custom contract from Job Board
                 .buyer(client)
                 .seller(freelancer)
-                .status(Order.OrderStatus.IN_PROGRESS)
+                .status(Order.OrderStatus.PENDING_PAYMENT)
+                .refundStatus(Order.RefundStatus.NONE)
+                .paymentExpiresAt(now.plusHours(pendingPaymentExpiryHours))
                 .amountTotal(split.amountMinor())
                 .platformFeeAmount(split.feeMinor())
                 .sellerPayoutAmount(split.sellerMinor())
@@ -297,30 +312,31 @@ public class JobService {
                 .cumulativeRefundedAmount(0L)
                 .feeReversedAmount(0L)
                 .currency(currency)
-                .expectedDeliveryAt(LocalDateTime.now().plusDays(proposal.getDeliveryDays()))
+                .expectedDeliveryAt(now.plusDays(proposal.getDeliveryDays()))
                 .requirements(job.getDescription())
-                .requirementsSubmittedAt(LocalDateTime.now())
+                .requirementsSubmittedAt(now)
                 .build();
 
         order = orderRepository.save(order);
 
+        OrderStateMachine.ActorType actorType = Boolean.TRUE.equals(client.getIsAdmin()) && !job.getClient().getId().equals(client.getId())
+                ? OrderStateMachine.ActorType.ADMIN
+                : OrderStateMachine.ActorType.BUYER;
         transitionRepository.save(OrderStatusTransition.builder()
                 .order(order)
                 .fromStatus(null)
-                .toStatus("in_progress")
+                .toStatus(Order.OrderStatus.PENDING_PAYMENT.name().toLowerCase())
                 .triggeredBy(client)
-                .reason("Hired from Job Post: " + job.getTitle())
+                .actor(orderStateMachine.formatActor(actorType, client))
+                .reason("Proposal accepted for Job Post '" + job.getTitle() + "'; awaiting escrow payment")
                 .build());
 
-        ledgerService.recordEscrowCapture(order);
-
-        // Update Job and Proposal
-        job.setStatus("HIRED");
-        job.setHiredFreelancer(freelancer);
+        // Lock Job & Proposal while payment is pending (released automatically if unpaid order expires or cancels)
+        job.setStatus("PAYMENT_PENDING");
         job.setOrder(order);
         jobPostRepository.save(job);
 
-        proposal.setStatus("ACCEPTED");
+        proposal.setStatus("PAYMENT_PENDING");
         jobProposalRepository.save(proposal);
 
         // Link or create conversation for easy communication
@@ -336,10 +352,6 @@ public class JobService {
                     .build();
             convId = conversationRepository.save(conv).getId();
         }
-
-        notificationService.send(freelancer, "order", "🎉 You Have Been Hired!",
-                "Client " + client.getName() + " accepted your proposal for '" + job.getTitle() + "'! Escrow is funded.",
-                "/orders/" + order.getId());
 
         return OrderResponse.from(order, null, null, null, null, convId);
     }

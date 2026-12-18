@@ -8,6 +8,7 @@ import com.marketforge.dto.response.CustomOfferResponse;
 import com.marketforge.dto.response.MessageResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
+import com.marketforge.exception.ConflictException;
 import com.marketforge.exception.ResourceNotFoundException;
 import com.marketforge.money.MoneyMath;
 import com.marketforge.money.OrderCreationPolicy;
@@ -34,11 +35,17 @@ public class MessagingService {
     private final UserRepository userRepository;
     private final CustomOfferRepository customOfferRepository;
     private final OrderRepository orderRepository;
+    private final OrderStatusTransitionRepository transitionRepository;
+    private final LockTimeoutService lockTimeoutService;
+    private final OrderStateMachine orderStateMachine;
     private final OrderCreationPolicy orderCreationPolicy;
     private final org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
 
     @Value("${stripe.platform-fee-percent:10}")
     private int platformFeePercent;
+
+    @Value("${marketforge.orders.pending-payment-expiry-hours:24}")
+    private long pendingPaymentExpiryHours;
 
     @Transactional(readOnly = true)
     public List<ConversationResponse> getConversations(User currentUser) {
@@ -224,14 +231,16 @@ public class MessagingService {
 
     @Transactional
     public CustomOfferResponse acceptCustomOffer(User buyer, Long offerId) {
-        CustomOffer offer = customOfferRepository.findById(offerId)
+        lockTimeoutService.applyLockTimeout();
+        CustomOffer offer = customOfferRepository.findByIdForUpdate(offerId)
                 .orElseThrow(() -> new ResourceNotFoundException("CustomOffer", offerId));
 
         if (!offer.getBuyer().getId().equals(buyer.getId())) {
             throw new BusinessException("FORBIDDEN", "Only the buyer can accept this offer");
         }
         if (!"pending".equalsIgnoreCase(offer.getStatus())) {
-            throw new BusinessException("INVALID_STATUS", "This offer is no longer pending");
+            throw new ConflictException("OFFER_NOT_PENDING",
+                    "This offer is no longer pending (current status: " + offer.getStatus() + ")");
         }
 
         // Calculate fees
@@ -239,14 +248,17 @@ public class MessagingService {
         String currency = orderCreationPolicy.validateNewOrder(totalCents, offer.getCurrency());
         int rateBps = MoneyMath.percentToBps(platformFeePercent);
         MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(totalCents, rateBps);
+        LocalDateTime now = LocalDateTime.now();
 
-        // Auto-create order from custom offer
+        // Create order in PENDING_PAYMENT; escrow capture occurs only after Stripe verification
         Order order = Order.builder()
                 .orderNumber("ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
                 .listing(offer.getListing())
                 .buyer(offer.getBuyer())
                 .seller(offer.getSeller())
-                .status(Order.OrderStatus.IN_PROGRESS)
+                .status(Order.OrderStatus.PENDING_PAYMENT)
+                .refundStatus(Order.RefundStatus.NONE)
+                .paymentExpiresAt(now.plusHours(pendingPaymentExpiryHours))
                 .amountTotal(split.amountMinor())
                 .platformFeeAmount(split.feeMinor())
                 .sellerPayoutAmount(split.sellerMinor())
@@ -254,17 +266,25 @@ public class MessagingService {
                 .cumulativeRefundedAmount(0L)
                 .feeReversedAmount(0L)
                 .currency(currency)
-                .autoReleaseAt(LocalDateTime.now().plusDays(offer.getDeliveryDays() + 3))
+                .expectedDeliveryAt(now.plusDays(offer.getDeliveryDays()))
                 .build();
 
         order = orderRepository.save(order);
+        transitionRepository.save(OrderStatusTransition.builder()
+                .order(order)
+                .fromStatus(null)
+                .toStatus(Order.OrderStatus.PENDING_PAYMENT.name().toLowerCase())
+                .triggeredBy(buyer)
+                .actor(orderStateMachine.formatActor(OrderStateMachine.ActorType.BUYER, buyer))
+                .reason("Custom offer #" + offerId + " accepted; awaiting escrow payment")
+                .build());
 
-        offer.setStatus("accepted");
+        offer.setStatus("awaiting_payment");
         offer.setOrder(order);
         offer = customOfferRepository.save(offer);
 
         // System message in chat
-        String acceptedNotice = String.format("🎉 Custom offer \"%s\" was accepted! Order #%s is now IN PROGRESS.",
+        String acceptedNotice = String.format("💳 Custom offer \"%s\" accepted! Order #%s created — awaiting escrow checkout payment.",
                 offer.getTitle(), order.getOrderNumber());
         messageRepository.save(Message.builder()
                 .conversation(offer.getConversation())
@@ -272,7 +292,7 @@ public class MessagingService {
                 .body(acceptedNotice)
                 .build());
 
-        offer.getConversation().setLastMessageAt(LocalDateTime.now());
+        offer.getConversation().setLastMessageAt(now);
         conversationRepository.save(offer.getConversation());
 
         return CustomOfferResponse.from(offer);
@@ -280,14 +300,16 @@ public class MessagingService {
 
     @Transactional
     public CustomOfferResponse declineCustomOffer(User user, Long offerId) {
-        CustomOffer offer = customOfferRepository.findById(offerId)
+        lockTimeoutService.applyLockTimeout();
+        CustomOffer offer = customOfferRepository.findByIdForUpdate(offerId)
                 .orElseThrow(() -> new ResourceNotFoundException("CustomOffer", offerId));
 
         if (!offer.getBuyer().getId().equals(user.getId()) && !offer.getSeller().getId().equals(user.getId())) {
             throw new BusinessException("FORBIDDEN", "You do not have access to this offer");
         }
         if (!"pending".equalsIgnoreCase(offer.getStatus())) {
-            throw new BusinessException("INVALID_STATUS", "This offer is no longer pending");
+            throw new ConflictException("OFFER_NOT_PENDING",
+                    "This offer is no longer pending (current status: " + offer.getStatus() + ")");
         }
 
         offer.setStatus("declined");
