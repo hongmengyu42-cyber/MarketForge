@@ -203,40 +203,12 @@ public class AdminController {
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
 
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Order", id));
+        String action = body != null ? body.get("action") : null;
+        String reason = body != null ? body.get("reason") : null;
+        var updated = orderService.adminOrderAction(admin, id, action, reason);
 
-        String action = body.getOrDefault("action", "");
-        String reason = body.getOrDefault("reason", "Admin action");
-
-        switch (action) {
-            case "cancel" -> {
-                order.setStatus(Order.OrderStatus.CANCELLED);
-                orderRepository.save(order);
-                notificationService.send(order.getBuyer(), "order", "Order Cancelled by Admin",
-                        "Order #" + order.getOrderNumber() + " was cancelled by an administrator. Reason: " + reason,
-                        "/orders/" + order.getId());
-                notificationService.send(order.getSeller(), "order", "Order Cancelled by Admin",
-                        "Order #" + order.getOrderNumber() + " was cancelled. Reason: " + reason,
-                        "/orders/" + order.getId());
-            }
-            case "complete" -> {
-                order.setStatus(Order.OrderStatus.RELEASED);
-                orderRepository.save(order);
-            }
-            case "force_refund" -> {
-                order.setStatus(Order.OrderStatus.REFUNDED);
-                orderRepository.save(order);
-                notificationService.send(order.getBuyer(), "payment", "Refund Initiated",
-                        "A refund has been initiated for order #" + order.getOrderNumber() + ".",
-                        "/orders/" + order.getId());
-            }
-            default -> throw new com.marketforge.exception.BusinessException(
-                    "UNKNOWN_ACTION", "Unknown admin action: " + action);
-        }
-
-        return ResponseEntity.ok(ApiResponse.success("Action '" + action + "' applied to order #" + order.getOrderNumber(),
-                Map.of("orderId", order.getId(), "newStatus", order.getStatus())));
+        return ResponseEntity.ok(ApiResponse.success("Action '" + action + "' applied to order #" + updated.getOrderNumber(),
+                Map.of("orderId", updated.getId(), "newStatus", updated.getStatus())));
     }
 
     @GetMapping("/orders/stats")

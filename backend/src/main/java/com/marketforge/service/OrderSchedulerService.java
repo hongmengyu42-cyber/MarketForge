@@ -1,7 +1,10 @@
 package com.marketforge.service;
 
 import com.marketforge.entity.Order;
+import com.marketforge.entity.OrderStatusTransition;
+import com.marketforge.repository.LockTimeoutService;
 import com.marketforge.repository.OrderRepository;
+import com.marketforge.repository.OrderStatusTransitionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -26,6 +29,9 @@ import java.util.List;
 public class OrderSchedulerService {
 
     private final OrderRepository orderRepository;
+    private final OrderStatusTransitionRepository transitionRepository;
+    private final LockTimeoutService lockTimeoutService;
+    private final OrderStateMachine orderStateMachine;
     private final OrderService orderService;
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
@@ -81,12 +87,35 @@ public class OrderSchedulerService {
         }
     }
 
-    private void autoCompleteOrder(Order order) {
+    private void autoCompleteOrder(Order candidate) {
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(candidate.getId()).orElse(null);
+        LocalDateTime now = LocalDateTime.now();
+        if (order == null
+                || order.getStatus() != Order.OrderStatus.DELIVERED
+                || order.getAutoReleaseAt() == null
+                || order.getAutoReleaseAt().isAfter(now)) {
+            return;
+        }
+
+        Order.OrderStatus prev = orderStateMachine.requireTransition(
+                order, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.SYSTEM);
+
         log.info("Auto-completing order #{} (autoReleaseAt={})", order.getOrderNumber(), order.getAutoReleaseAt());
 
         order.setStatus(Order.OrderStatus.RELEASED);
-        order.setAutoReleaseAt(null); // clear the trigger — updatedAt handled by @PreUpdate
+        order.setAutoReleaseAt(null);
+        order.setReleasedAt(now);
         orderRepository.save(order);
+
+        transitionRepository.save(OrderStatusTransition.builder()
+                .order(order)
+                .fromStatus(prev.name().toLowerCase())
+                .toStatus(Order.OrderStatus.RELEASED.name().toLowerCase())
+                .triggeredBy(null)
+                .actor("SYSTEM")
+                .reason("Auto-released after 72-hour review window")
+                .build());
 
         // Release escrow to freelancer via double-entry ledger
         ledgerService.recordOrderCompletion(order);

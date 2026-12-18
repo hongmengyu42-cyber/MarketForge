@@ -36,33 +36,35 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         User seller = createSeller("pay");
         Listing listing = createActiveListing(seller, 10_000L, 5); // $100.00 listed (10,000 minor units)
 
-        // 1. Initialize PaymentIntent (10500 cents requested -> 1b-2 removes buyer surcharge; fee is deducted from order amount)
+        // 1. Initialize PaymentIntent bound to listing price (10000 cents -> fee 1000, seller 9000) & PENDING_PAYMENT order_id metadata
         ResponseEntity<JsonNode> intentResp = postJson("/api/v1/payments/create-intent", buyer, Map.of(
                 "listingId", listing.getId(),
-                "amount", 10500,
+                "amount", 10000,
                 "currency", "usd"
         ));
         assertThat(intentResp.getStatusCode()).isEqualTo(HttpStatus.OK);
         JsonNode intentData = intentResp.getBody().get("data");
         String piId = intentData.get("paymentIntentId").asText();
+        long createdOrderId = intentData.get("orderId").asLong();
         assertThat(piId).startsWith("pi_stub_");
         assertThat(intentData.get("mockMode").asBoolean()).isFalse();
-        assertThat(intentData.get("amount").asLong()).isEqualTo(10_500L);
-        assertThat(intentData.get("platformFee").asLong()).isEqualTo(1_050L);
-        assertThat(intentData.get("totalAmount").asLong()).isEqualTo(10_500L);
+        assertThat(intentData.get("amount").asLong()).isEqualTo(10_000L);
+        assertThat(intentData.get("platformFee").asLong()).isEqualTo(1_000L);
+        assertThat(intentData.get("totalAmount").asLong()).isEqualTo(10_000L);
 
-        // Verify exact minor units sent across HTTP boundary to Stripe /v1/payment_intents
+        // Verify exact minor units & required order_id metadata sent across HTTP boundary to Stripe /v1/payment_intents
         assertThat(stripeStub.getRequests()).hasSize(1);
         StripeBoundaryStub.RecordedRequest stripeReq = stripeStub.getRequests().get(0);
-        assertThat(stripeReq.formParams().get("amount")).isEqualTo("10500"); // exact order amount, no buyer surcharge
+        assertThat(stripeReq.formParams().get("amount")).isEqualTo("10000");
         assertThat(stripeReq.formParams().get("currency")).isEqualTo("usd");
+        assertThat(stripeReq.formParams().get("metadata[order_id]")).isEqualTo(String.valueOf(createdOrderId));
         assertThat(stripeReq.formParams().get("metadata[listing_id]")).isEqualTo(String.valueOf(listing.getId()));
 
-        // 2. Confirm listing payment -> characterizes double capture & listing-price deduction
+        // 2. Confirm listing payment -> verifies Stripe PaymentIntent via GET & captures once in ledger
         Map<String, Long> beforeBalances = snapshotAccountBalances();
         ResponseEntity<JsonNode> confirmResp = postJson("/api/v1/payments/confirm", buyer, Map.of(
                 "paymentIntentId", piId,
-                "listingId", listing.getId()
+                "orderId", createdOrderId
         ));
         assertThat(confirmResp.getStatusCode()).isEqualTo(HttpStatus.OK);
         long orderId = confirmResp.getBody().get("data").get("id").asLong();
@@ -205,9 +207,14 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         Order autoReleased = orderRepository.findById(orderId).orElseThrow();
         assertThat(autoReleased.getStatus()).isEqualTo(Order.OrderStatus.RELEASED);
         assertThat(autoReleased.getAutoReleaseAt()).isNull();
-        // Current quirk: scheduler leaves releasedAt null and skips OrderStatusTransition!
-        assertThat(autoReleased.getReleasedAt()).isNull();
-        assertThat(transitionRepository.findByOrderIdOrderByCreatedAtAsc(orderId)).hasSize(transitionsBefore);
+        // Slice 1b-4: scheduler now sets releasedAt and records SYSTEM transition
+        assertThat(autoReleased.getReleasedAt()).isNotNull();
+        List<OrderStatusTransition> transitionsAfter = transitionRepository.findByOrderIdOrderByCreatedAtAsc(orderId);
+        assertThat(transitionsAfter).hasSize(transitionsBefore + 1);
+        OrderStatusTransition autoTransition = transitionsAfter.get(transitionsAfter.size() - 1);
+        assertThat(autoTransition.getFromStatus()).isEqualTo("delivered");
+        assertThat(autoTransition.getToStatus()).isEqualTo("released");
+        assertThat(autoTransition.getActor()).isEqualTo("SYSTEM");
 
         Map<String, Long> afterBalances = snapshotAccountBalances();
         assertLedgerDelta(beforeBalances, afterBalances, Map.of(
@@ -417,9 +424,16 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         ));
         assertThat(revBeforeDeliver.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
-        // Confirm delivery while still IN_PROGRESS (never delivered!) -> SUCCEEDS 200 today & hardcodes fromStatus=delivered!
+        // Slice 1b-4: Confirm delivery while still IN_PROGRESS (never delivered!) -> rejected 400 INVALID_STATE
         ResponseEntity<JsonNode> confirmWithoutDelivery = postJson("/api/v1/orders/" + orderA + "/confirm", buyer, null);
-        assertThat(confirmWithoutDelivery.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(confirmWithoutDelivery.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(orderRepository.findById(orderA).orElseThrow().getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
+
+        // Deliver first, then confirm -> succeeds 200 & transitions DELIVERED -> RELEASED cleanly
+        assertThat(postJson("/api/v1/orders/" + orderA + "/deliver", seller, Map.of("notes", "Ready")).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        ResponseEntity<JsonNode> confirmDelivered = postJson("/api/v1/orders/" + orderA + "/confirm", buyer, null);
+        assertThat(confirmDelivered.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(orderRepository.findById(orderA).orElseThrow().getStatus()).isEqualTo(Order.OrderStatus.RELEASED);
         assertThat(transitionRepository.findByOrderIdOrderByCreatedAtAsc(orderA))
                 .anySatisfy(t -> assertThat(t.getFromStatus()).isEqualTo("delivered"));
@@ -434,12 +448,12 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(postJson("/api/v1/orders/" + orderA + "/cancel", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
 
-        // Order B: DELIVERED -> cancel rejected 400, re-deliver allowed 200, and double-approve milestone is deduplicated by ledger idempotency!
+        // Order B: DELIVERED -> cancel rejected 400, re-deliver directly from DELIVERED rejected 400!
         long orderB = createAndDeliverOrder(buyer, seller, listing);
         assertThat(postJson("/api/v1/orders/" + orderB + "/cancel", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(postJson("/api/v1/orders/" + orderB + "/deliver", seller, Map.of("notes", "Re-deliver")).getStatusCode())
-                .isEqualTo(HttpStatus.OK);
+                .isEqualTo(HttpStatus.BAD_REQUEST);
 
         // Slice 1b-3: Double-approve milestone returns 200 (state guard in 1b-4) but ledger idempotency prevents double posting!
         ResponseEntity<JsonNode> withMs = postJson("/api/v1/orders/" + orderB + "/milestones", buyer, Map.of(
@@ -456,14 +470,21 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
                 "4010_PLATFORM_REVENUE", 200L
         ));
 
-        // Order C: PENDING_PAYMENT cancel rejected 400
+        // Order C: PENDING_PAYMENT cancel allowed 200 for buyer (with zero ledger refund posting), rejected for seller
         Order pendingOrder = orderRepository.saveAndFlush(Order.builder()
                 .orderNumber("ORD-PEND-" + System.nanoTime())
                 .buyer(buyer).seller(seller).listing(listing)
                 .amountTotal(4_000L).platformFeeAmount(400L).sellerPayoutAmount(3_600L)
                 .currency("usd").status(Order.OrderStatus.PENDING_PAYMENT).build());
-        assertThat(postJson("/api/v1/orders/" + pendingOrder.getId() + "/cancel", buyer, null).getStatusCode())
+        assertThat(postJson("/api/v1/orders/" + pendingOrder.getId() + "/cancel", seller, null).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
+        Map<String, Long> beforePendingCancel = snapshotAccountBalances();
+        ResponseEntity<JsonNode> buyerCancelPending = postJson("/api/v1/orders/" + pendingOrder.getId() + "/cancel", buyer, null);
+        assertThat(buyerCancelPending.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Order cancelledPending = orderRepository.findById(pendingOrder.getId()).orElseThrow();
+        assertThat(cancelledPending.getStatus()).isEqualTo(Order.OrderStatus.CANCELLED);
+        assertThat(cancelledPending.getRefundStatus()).isEqualTo(Order.RefundStatus.NONE);
+        assertLedgerDelta(beforePendingCancel, snapshotAccountBalances(), Map.of("2005_ESCROW_LIABILITY", 0L));
     }
 
     private long createAndDeliverOrder(User buyer, User seller, Listing listing) {

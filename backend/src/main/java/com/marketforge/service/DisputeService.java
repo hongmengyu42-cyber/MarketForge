@@ -25,6 +25,9 @@ public class DisputeService {
 
     private final DisputeRepository disputeRepository;
     private final OrderRepository orderRepository;
+    private final OrderStatusTransitionRepository transitionRepository;
+    private final LockTimeoutService lockTimeoutService;
+    private final OrderStateMachine orderStateMachine;
     private final DisputeResolutionRepository resolutionRepository;
     private final DisputeMessageRepository messageRepository;
     private final DisputeAttachmentRepository attachmentRepository;
@@ -34,7 +37,8 @@ public class DisputeService {
 
     @Transactional
     public DisputeResponse createDispute(User user, CreateDisputeRequest req) {
-        Order order = orderRepository.findById(req.getOrderId())
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(req.getOrderId())
                 .orElseThrow(() -> new ResourceNotFoundException("Order", req.getOrderId()));
 
         boolean isBuyer = order.getBuyer().getId().equals(user.getId());
@@ -44,19 +48,20 @@ public class DisputeService {
             throw new BusinessException("FORBIDDEN", "You are not a party to this order");
         }
 
-        if (disputeRepository.existsByOrderId(order.getId())) {
+        if (disputeRepository.findByOrderIdForUpdate(order.getId()).isPresent()) {
             throw new BusinessException("DISPUTE_EXISTS", "A dispute already exists for this order");
         }
 
-        if (order.getStatus() != Order.OrderStatus.DELIVERED
-                && order.getStatus() != Order.OrderStatus.IN_PROGRESS
-                && order.getStatus() != Order.OrderStatus.REVISION_REQUESTED) {
-            throw new BusinessException("INVALID_STATE", "Order is not in an active or disputable state");
-        }
+        OrderStateMachine.ActorType actorType = isBuyer
+                ? OrderStateMachine.ActorType.BUYER
+                : OrderStateMachine.ActorType.SELLER;
+        Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.DISPUTED, actorType);
 
         // Freeze order status to DISPUTED
         order.setStatus(Order.OrderStatus.DISPUTED);
+        order.setAutoReleaseAt(null);
         orderRepository.save(order);
+        recordTransition(order, prev, Order.OrderStatus.DISPUTED, actorType, user, "Dispute opened: " + req.getReason());
 
         Dispute dispute = Dispute.builder()
                 .order(order)
@@ -117,8 +122,7 @@ public class DisputeService {
 
     @Transactional
     public DisputeMessageDto postMessage(User user, Long disputeId, PostDisputeMessageRequest req) {
-        Dispute dispute = disputeRepository.findById(disputeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Dispute", disputeId));
+        Dispute dispute = lockOrderThenDispute(disputeId);
 
         validateAccess(user, dispute);
 
@@ -168,8 +172,7 @@ public class DisputeService {
 
     @Transactional
     public DisputeSettlementOfferDto createSettlementOffer(User user, Long disputeId, CreateSettlementOfferRequest req) {
-        Dispute dispute = disputeRepository.findById(disputeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Dispute", disputeId));
+        Dispute dispute = lockOrderThenDispute(disputeId);
 
         validateAccess(user, dispute);
 
@@ -231,8 +234,7 @@ public class DisputeService {
 
     @Transactional
     public DisputeResponse respondToSettlementOffer(User user, Long disputeId, Long offerId, RespondSettlementOfferRequest req) {
-        Dispute dispute = disputeRepository.findById(disputeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Dispute", disputeId));
+        Dispute dispute = lockOrderThenDispute(disputeId);
 
         validateAccess(user, dispute);
 
@@ -265,23 +267,34 @@ public class DisputeService {
             Order order = dispute.getOrder();
             long refundAmt = offer.getRefundAmount();
             long releaseAmt = offer.getReleaseAmount();
+            OrderStateMachine.ActorType actorType = order.getBuyer().getId().equals(user.getId())
+                    ? OrderStateMachine.ActorType.BUYER
+                    : OrderStateMachine.ActorType.SELLER;
 
             if (releaseAmt == 0) {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.REFUNDED, actorType);
                 dispute.setStatus("resolved_refund");
                 order.setStatus(Order.OrderStatus.REFUNDED);
+                order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
                 recordCumulativeRefundSnapshot(order, order.getAmountTotal());
+                recordTransition(order, prev, Order.OrderStatus.REFUNDED, actorType, user, "Mutual settlement refund #" + offerId);
                 ledgerService.recordRefund(order, order.getAmountTotal(),
                         "order:" + order.getId() + ":dispute:" + dispute.getId() + ":refund");
             } else if (refundAmt == 0) {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.RELEASED, actorType);
                 dispute.setStatus("resolved_release");
                 order.setStatus(Order.OrderStatus.RELEASED);
                 order.setReleasedAt(now);
+                recordTransition(order, prev, Order.OrderStatus.RELEASED, actorType, user, "Mutual settlement release #" + offerId);
                 ledgerService.recordOrderCompletion(order);
             } else {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.RELEASED, actorType);
                 dispute.setStatus("resolved_partial");
                 order.setStatus(Order.OrderStatus.RELEASED);
                 order.setReleasedAt(now);
+                order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
                 recordCumulativeRefundSnapshot(order, refundAmt);
+                recordTransition(order, prev, Order.OrderStatus.RELEASED, actorType, user, "Mutual partial settlement #" + offerId);
                 ledgerService.recordDisputeSettlement(order, dispute.getId(), refundAmt, releaseAmt);
             }
 
@@ -339,12 +352,10 @@ public class DisputeService {
 
     @Transactional
     public DisputeResponse updateStatus(User admin, Long disputeId, String newStatus) {
-        Dispute dispute = disputeRepository.findById(disputeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Dispute", disputeId));
-
         if (!Boolean.TRUE.equals(admin.getIsAdmin())) {
             throw new BusinessException("FORBIDDEN", "Only platform administrators can update dispute status");
         }
+        Dispute dispute = lockOrderThenDispute(disputeId);
 
         dispute.setStatus(newStatus);
         if ("under_review".equalsIgnoreCase(newStatus) || "evidence_requested".equalsIgnoreCase(newStatus)) {
@@ -365,12 +376,10 @@ public class DisputeService {
 
     @Transactional
     public DisputeResponse resolveDispute(User admin, Long disputeId, ResolveDisputeRequest req) {
-        Dispute dispute = disputeRepository.findById(disputeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Dispute", disputeId));
-
         if (!Boolean.TRUE.equals(admin.getIsAdmin())) {
             throw new BusinessException("FORBIDDEN", "Only platform administrators can issue binding arbitration rulings");
         }
+        Dispute dispute = lockOrderThenDispute(disputeId);
 
         if (isResolved(dispute)) {
             throw new BusinessException("INVALID_STATE", "Dispute is already resolved");
@@ -383,29 +392,37 @@ public class DisputeService {
 
         switch (req.getVerdict()) {
             case "refund_buyer" -> {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.REFUNDED, OrderStateMachine.ActorType.ADMIN);
                 buyerRefund = total;
                 dispute.setStatus("resolved_refund");
                 order.setStatus(Order.OrderStatus.REFUNDED);
+                order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
                 recordCumulativeRefundSnapshot(order, total);
+                recordTransition(order, prev, Order.OrderStatus.REFUNDED, OrderStateMachine.ActorType.ADMIN, admin, req.getRulingNotes());
                 ledgerService.recordRefund(order, total,
                         "order:" + order.getId() + ":dispute:" + dispute.getId() + ":refund");
             }
             case "payout_seller" -> {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.ADMIN);
                 sellerPayout = order.getSellerPayoutAmount();
                 dispute.setStatus("resolved_release");
                 order.setStatus(Order.OrderStatus.RELEASED);
                 order.setReleasedAt(LocalDateTime.now());
+                recordTransition(order, prev, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.ADMIN, admin, req.getRulingNotes());
                 ledgerService.recordOrderCompletion(order);
             }
             case "split_50_50" -> {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.ADMIN);
                 buyerRefund = total / 2;
                 sellerPayout = total - buyerRefund;
                 dispute.setStatus("resolved_partial");
                 order.setStatus(Order.OrderStatus.RELEASED);
                 order.setReleasedAt(LocalDateTime.now());
                 if (buyerRefund > 0) {
+                    order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
                     recordCumulativeRefundSnapshot(order, buyerRefund);
                 }
+                recordTransition(order, prev, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.ADMIN, admin, req.getRulingNotes());
                 ledgerService.recordDisputeSettlement(order, dispute.getId(), buyerRefund, sellerPayout);
             }
             case "custom_split" -> {
@@ -414,14 +431,18 @@ public class DisputeService {
                 if (buyerRefund + sellerPayout > total) {
                     throw new BusinessException("INVALID_AMOUNT", "Total split amount exceeds order escrow amount (" + total + " cents)");
                 }
+                Order.OrderStatus target = sellerPayout > 0 ? Order.OrderStatus.RELEASED : Order.OrderStatus.REFUNDED;
+                Order.OrderStatus prev = orderStateMachine.requireTransition(order, target, OrderStateMachine.ActorType.ADMIN);
                 dispute.setStatus("resolved_partial");
-                order.setStatus(sellerPayout > 0 ? Order.OrderStatus.RELEASED : Order.OrderStatus.REFUNDED);
+                order.setStatus(target);
                 if (sellerPayout > 0) {
                     order.setReleasedAt(LocalDateTime.now());
                 }
                 if (buyerRefund > 0) {
+                    order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
                     recordCumulativeRefundSnapshot(order, buyerRefund);
                 }
+                recordTransition(order, prev, target, OrderStateMachine.ActorType.ADMIN, admin, req.getRulingNotes());
                 ledgerService.recordDisputeSettlement(order, dispute.getId(), buyerRefund, sellerPayout);
             }
             default -> throw new BusinessException("INVALID_VERDICT", "Unknown verdict: " + req.getVerdict());
@@ -495,6 +516,33 @@ public class DisputeService {
         if (!isBuyer && !isSeller && !isAdmin) {
             throw new BusinessException("FORBIDDEN", "You do not have permission to view or manage this dispute");
         }
+    }
+
+    private Dispute lockOrderThenDispute(Long disputeId) {
+        Long orderId = disputeRepository.findOrderIdById(disputeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dispute", disputeId));
+        lockTimeoutService.applyLockTimeout();
+        orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
+        return disputeRepository.findByIdForUpdate(disputeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dispute", disputeId));
+    }
+
+    private void recordTransition(
+            Order order,
+            Order.OrderStatus from,
+            Order.OrderStatus to,
+            OrderStateMachine.ActorType actorType,
+            User by,
+            String reason) {
+        transitionRepository.save(OrderStatusTransition.builder()
+                .order(order)
+                .fromStatus(from != null ? from.name().toLowerCase() : null)
+                .toStatus(to != null ? to.name().toLowerCase() : null)
+                .triggeredBy(by)
+                .actor(orderStateMachine.formatActor(actorType, by))
+                .reason(reason)
+                .build());
     }
 
     private boolean isResolved(Dispute dispute) {

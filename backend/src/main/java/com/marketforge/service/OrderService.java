@@ -37,6 +37,9 @@ public class OrderService {
     private final OrderMilestoneRepository milestoneRepository;
     private final ReviewRepository reviewRepository;
     private final ConversationRepository conversationRepository;
+    private final DisputeRepository disputeRepository;
+    private final LockTimeoutService lockTimeoutService;
+    private final OrderStateMachine orderStateMachine;
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
     private final EmailService emailService;
@@ -129,7 +132,7 @@ public class OrderService {
                 .build();
 
         order = orderRepository.save(order);
-        recordTransition(order, null, Order.OrderStatus.IN_PROGRESS, buyer, "Order created and placed in escrow");
+        recordTransition(order, null, Order.OrderStatus.IN_PROGRESS, OrderStateMachine.ActorType.BUYER, buyer, "Order created and placed in escrow");
 
         ledgerService.recordEscrowCapture(order);
 
@@ -141,7 +144,8 @@ public class OrderService {
 
     @Transactional
     public OrderResponse submitRequirements(User buyer, Long orderId, SubmitRequirementsRequest req) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
         if (!order.getBuyer().getId().equals(buyer.getId())) {
@@ -154,7 +158,8 @@ public class OrderService {
         }
         orderRepository.save(order);
 
-        recordTransition(order, order.getStatus(), order.getStatus(), buyer, "Project requirements submitted by client");
+        recordTransition(order, order.getStatus(), order.getStatus(), OrderStateMachine.ActorType.BUYER, buyer,
+                "Project requirements submitted by client");
 
         notificationService.send(order.getSeller(), "order", "Requirements Submitted",
                 "Client submitted project requirements for order #" + order.getOrderNumber(), "/orders/" + order.getId());
@@ -164,17 +169,15 @@ public class OrderService {
 
     @Transactional
     public OrderResponse deliverOrder(User seller, Long orderId, DeliverOrderRequest req) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
         if (!order.getSeller().getId().equals(seller.getId())) {
             throw new BusinessException("FORBIDDEN", "Only the assigned seller can deliver work for this order");
         }
-        if (order.getStatus() != Order.OrderStatus.IN_PROGRESS &&
-            order.getStatus() != Order.OrderStatus.REVISION_REQUESTED &&
-            order.getStatus() != Order.OrderStatus.DELIVERED) {
-            throw new BusinessException("INVALID_STATE", "Order cannot be delivered in current state: " + order.getStatus());
-        }
+        Order.OrderStatus prev = orderStateMachine.requireTransition(
+                order, Order.OrderStatus.DELIVERED, OrderStateMachine.ActorType.SELLER);
 
         String attachmentsJson = null;
         if (req.getAttachments() != null && !req.getAttachments().isEmpty()) {
@@ -195,13 +198,12 @@ public class OrderService {
                 .attachments(attachmentsJson)
                 .build());
 
-        Order.OrderStatus prev = order.getStatus();
         order.setStatus(Order.OrderStatus.DELIVERED);
         order.setDeliveredAt(LocalDateTime.now());
         order.setAutoReleaseAt(LocalDateTime.now().plusHours(72));
         orderRepository.save(order);
 
-        recordTransition(order, prev, Order.OrderStatus.DELIVERED, seller,
+        recordTransition(order, prev, Order.OrderStatus.DELIVERED, OrderStateMachine.ActorType.SELLER, seller,
                 "Work deliverable submitted: " + (req.getNotes() != null && req.getNotes().length() > 60
                         ? req.getNotes().substring(0, 60) + "..." : req.getNotes()));
 
@@ -213,22 +215,23 @@ public class OrderService {
 
     @Transactional
     public OrderResponse requestRevision(User buyer, Long orderId, RequestRevisionRequest req) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
         if (!order.getBuyer().getId().equals(buyer.getId())) {
             throw new BusinessException("FORBIDDEN", "Only the buyer can request revisions for this order");
         }
-        if (order.getStatus() != Order.OrderStatus.DELIVERED) {
-            throw new BusinessException("INVALID_STATE", "Revisions can only be requested after work is delivered. Current status: " + order.getStatus());
-        }
+        Order.OrderStatus prev = orderStateMachine.requireTransition(
+                order, Order.OrderStatus.REVISION_REQUESTED, OrderStateMachine.ActorType.BUYER);
 
-        Order.OrderStatus prev = order.getStatus();
         order.setStatus(Order.OrderStatus.REVISION_REQUESTED);
+        order.setAutoReleaseAt(null);
         orderRepository.save(order);
 
         String reasonNote = (req.getReason() != null ? "[" + req.getReason() + "] " : "") + req.getNotes();
-        recordTransition(order, prev, Order.OrderStatus.REVISION_REQUESTED, buyer, "Revision requested: " + reasonNote);
+        recordTransition(order, prev, Order.OrderStatus.REVISION_REQUESTED, OrderStateMachine.ActorType.BUYER, buyer,
+                "Revision requested: " + reasonNote);
 
         notificationService.send(order.getSeller(), "order", "Revision Requested",
                 "Client requested revisions for order #" + order.getOrderNumber() + ": " + req.getNotes(), "/orders/" + order.getId());
@@ -238,27 +241,27 @@ public class OrderService {
 
     @Transactional
     public OrderResponse confirmDelivery(User buyer, Long orderId) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
         if (!order.getBuyer().getId().equals(buyer.getId())) {
             throw new BusinessException("FORBIDDEN", "Only the buyer can confirm delivery and release escrow");
         }
-        if (order.getStatus() != Order.OrderStatus.DELIVERED &&
-            order.getStatus() != Order.OrderStatus.REVISION_REQUESTED &&
-            order.getStatus() != Order.OrderStatus.IN_PROGRESS) {
-            throw new BusinessException("INVALID_STATE", "Order is not in an active or deliverable state");
-        }
+        Order.OrderStatus prev = orderStateMachine.requireTransition(
+                order, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.BUYER);
 
         LocalDateTime now = LocalDateTime.now();
         order.setConfirmedAt(now);
         order.setStatus(Order.OrderStatus.RELEASED);
         order.setReleasedAt(now);
+        order.setAutoReleaseAt(null);
         orderRepository.save(order);
-        recordTransition(order, Order.OrderStatus.DELIVERED, Order.OrderStatus.RELEASED, buyer, "Buyer approved deliverable and released escrow funds");
+        recordTransition(order, prev, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.BUYER, buyer,
+                "Buyer approved deliverable and released escrow funds");
 
-        // Mark any remaining milestones as approved
-        List<OrderMilestone> milestones = milestoneRepository.findByOrderIdOrderByMilestoneIndexAsc(orderId);
+        // Mark any remaining milestones as approved (locking Order first, then milestones)
+        List<OrderMilestone> milestones = milestoneRepository.findByOrderIdForUpdateOrderByMilestoneIndexAsc(orderId);
         for (OrderMilestone m : milestones) {
             if (!"approved".equals(m.getStatus())) {
                 m.setStatus("approved");
@@ -309,8 +312,9 @@ public class OrderService {
                 .build();
 
         milestoneRepository.save(milestone);
-        recordTransition(order, order.getStatus(), order.getStatus(), user,
-                "Milestone #" + nextIndex + " added: " + req.getTitle());
+        recordTransition(order, order.getStatus(), order.getStatus(),
+                user.getId().equals(order.getBuyer().getId()) ? OrderStateMachine.ActorType.BUYER : OrderStateMachine.ActorType.SELLER,
+                user, "Milestone #" + nextIndex + " added: " + req.getTitle());
 
         return getOrder(user, orderId);
     }
@@ -337,7 +341,7 @@ public class OrderService {
         milestone.setDeliveredAt(LocalDateTime.now());
         milestoneRepository.save(milestone);
 
-        recordTransition(order, order.getStatus(), order.getStatus(), seller,
+        recordTransition(order, order.getStatus(), order.getStatus(), OrderStateMachine.ActorType.SELLER, seller,
                 "Milestone #" + milestone.getMilestoneIndex() + " deliverable submitted: " + milestone.getTitle());
 
         notificationService.send(order.getBuyer(), "order", "Milestone Delivered",
@@ -371,7 +375,7 @@ public class OrderService {
         // Record partial milestone release in double-entry ledger
         ledgerService.recordMilestonePartialRelease(order, milestone);
 
-        recordTransition(order, order.getStatus(), order.getStatus(), buyer,
+        recordTransition(order, order.getStatus(), order.getStatus(), OrderStateMachine.ActorType.BUYER, buyer,
                 "Milestone #" + milestone.getMilestoneIndex() + " approved & escrow partially released: " + milestone.getTitle());
 
         notificationService.send(order.getSeller(), "order", "Milestone Escrow Released!",
@@ -390,7 +394,7 @@ public class OrderService {
             order.setConfirmedAt(LocalDateTime.now());
             order.setReleasedAt(LocalDateTime.now());
             orderRepository.save(order);
-            recordTransition(order, prev, Order.OrderStatus.RELEASED, null,
+            recordTransition(order, prev, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.SYSTEM, null,
                     "All milestones completed and escrow fully released");
             emailService.sendOrderCompleted(order);
         }
@@ -419,7 +423,7 @@ public class OrderService {
         milestone.setRevisionRequestedAt(LocalDateTime.now());
         milestoneRepository.save(milestone);
 
-        recordTransition(order, order.getStatus(), order.getStatus(), buyer,
+        recordTransition(order, order.getStatus(), order.getStatus(), OrderStateMachine.ActorType.BUYER, buyer,
                 "Milestone #" + milestone.getMilestoneIndex() + " revision requested: " + req.getNotes());
 
         notificationService.send(order.getSeller(), "order", "Milestone Revision Requested",
@@ -433,20 +437,37 @@ public class OrderService {
 
     @Transactional
     public OrderResponse cancelOrder(User user, Long orderId) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
-        if (!order.getBuyer().getId().equals(user.getId()) && !order.getSeller().getId().equals(user.getId())
-                && !Boolean.TRUE.equals(user.getIsAdmin())) {
+        boolean isBuyer = order.getBuyer().getId().equals(user.getId());
+        boolean isSeller = order.getSeller().getId().equals(user.getId());
+        boolean isAdmin = Boolean.TRUE.equals(user.getIsAdmin());
+        if (!isBuyer && !isSeller && !isAdmin) {
             throw new BusinessException("FORBIDDEN", "You cannot cancel this order");
         }
 
-        if (order.getStatus() != Order.OrderStatus.IN_PROGRESS &&
-            order.getStatus() != Order.OrderStatus.REVISION_REQUESTED) {
-            throw new BusinessException("INVALID_STATE", "Order cannot be cancelled in state: " + order.getStatus());
+        OrderStateMachine.ActorType actorType = isBuyer
+                ? OrderStateMachine.ActorType.BUYER
+                : (isSeller ? OrderStateMachine.ActorType.SELLER : OrderStateMachine.ActorType.ADMIN);
+        Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.CANCELLED, actorType);
+
+        if (prev == Order.OrderStatus.PENDING_PAYMENT) {
+            order.setRefundStatus(Order.RefundStatus.NONE);
+            order.setPaymentExpiresAt(null);
+            order.setAutoReleaseAt(null);
+            order.setStatus(Order.OrderStatus.CANCELLED);
+            orderRepository.save(order);
+            recordTransition(order, prev, Order.OrderStatus.CANCELLED, actorType, user, "Unpaid order cancelled");
+            return getOrder(user, orderId);
         }
 
-        Order.OrderStatus prev = order.getStatus();
+        if (order.getReleasedMilestoneAmount() != null && order.getReleasedMilestoneAmount() > 0L) {
+            throw new BusinessException("MILESTONES_PARTIALLY_RELEASED",
+                    "Cannot cancel order after milestone funds have been released; open a dispute to settle remaining escrow");
+        }
+
         long remainingRefund = Math.max(0L, order.getAmountTotal() - (order.getCumulativeRefundedAmount() != null ? order.getCumulativeRefundedAmount() : 0L));
         if (remainingRefund > 0L) {
             int rateBps = order.getPlatformFeeRateBps() != null ? order.getPlatformFeeRateBps() : MoneyMath.percentToBps(platformFeePercent);
@@ -460,21 +481,160 @@ public class OrderService {
             order.setCumulativeRefundedAmount(rev.cumulativeRefundMinor());
             order.setFeeReversedAmount(rev.totalFeeReversedMinor());
         }
+        order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
+        order.setAutoReleaseAt(null);
         order.setStatus(Order.OrderStatus.CANCELLED);
         orderRepository.save(order);
-        recordTransition(order, prev, Order.OrderStatus.CANCELLED, user, "Order cancelled");
+        recordTransition(order, prev, Order.OrderStatus.CANCELLED, actorType, user, "Order cancelled");
 
         ledgerService.recordRefund(order, order.getAmountTotal(), "order:" + order.getId() + ":refund:full");
 
         return getOrder(user, orderId);
     }
 
-    private void recordTransition(Order order, Order.OrderStatus from, Order.OrderStatus to, User by, String reason) {
+    @Transactional
+    public OrderResponse adminOrderAction(User admin, Long orderId, String action, String reason) {
+        if (admin == null || !Boolean.TRUE.equals(admin.getIsAdmin())) {
+            throw new BusinessException("FORBIDDEN", "Only platform administrators can perform this action");
+        }
+        if (reason == null || reason.isBlank()) {
+            throw new BusinessException("REASON_REQUIRED", "Admin action requires a non-blank reason");
+        }
+        String trimmedReason = reason.trim();
+
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
+
+        switch (action != null ? action : "") {
+            case "complete" -> {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(
+                        order, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.ADMIN);
+                if (prev == Order.OrderStatus.DISPUTED) {
+                    throw new BusinessException("INVALID_STATE",
+                            "Disputed orders must be resolved through the dispute resolution workflow");
+                }
+                LocalDateTime now = LocalDateTime.now();
+                order.setConfirmedAt(now);
+                order.setReleasedAt(now);
+                order.setAutoReleaseAt(null);
+                order.setStatus(Order.OrderStatus.RELEASED);
+                orderRepository.save(order);
+                recordTransition(order, prev, Order.OrderStatus.RELEASED,
+                        OrderStateMachine.ActorType.ADMIN, admin, trimmedReason);
+
+                List<OrderMilestone> milestones = milestoneRepository.findByOrderIdForUpdateOrderByMilestoneIndexAsc(orderId);
+                for (OrderMilestone m : milestones) {
+                    if (!"approved".equals(m.getStatus())) {
+                        m.setStatus("approved");
+                        m.setApprovedAt(now);
+                        milestoneRepository.save(m);
+                    }
+                }
+                ledgerService.recordOrderCompletion(order);
+            }
+            case "cancel" -> {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(
+                        order, Order.OrderStatus.CANCELLED, OrderStateMachine.ActorType.ADMIN);
+                if (prev == Order.OrderStatus.PENDING_PAYMENT) {
+                    order.setRefundStatus(Order.RefundStatus.NONE);
+                    order.setPaymentExpiresAt(null);
+                    order.setAutoReleaseAt(null);
+                    order.setStatus(Order.OrderStatus.CANCELLED);
+                    orderRepository.save(order);
+                    recordTransition(order, prev, Order.OrderStatus.CANCELLED,
+                            OrderStateMachine.ActorType.ADMIN, admin, trimmedReason);
+                } else {
+                    if (order.getReleasedMilestoneAmount() != null && order.getReleasedMilestoneAmount() > 0L) {
+                        throw new BusinessException("MILESTONES_PARTIALLY_RELEASED",
+                                "Cannot cancel order with partially released milestones; settle via dispute resolution");
+                    }
+                    applyFullRefundSnapshot(order);
+                    order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
+                    order.setAutoReleaseAt(null);
+                    order.setStatus(Order.OrderStatus.CANCELLED);
+                    orderRepository.save(order);
+                    recordTransition(order, prev, Order.OrderStatus.CANCELLED,
+                            OrderStateMachine.ActorType.ADMIN, admin, trimmedReason);
+                    ledgerService.recordRefund(order, order.getAmountTotal(),
+                            "order:" + order.getId() + ":refund:admin:cancel");
+                }
+                notificationService.send(order.getBuyer(), "order", "Order Cancelled by Admin",
+                        "Order #" + order.getOrderNumber() + " was cancelled by an administrator. Reason: " + trimmedReason,
+                        "/orders/" + order.getId());
+                notificationService.send(order.getSeller(), "order", "Order Cancelled by Admin",
+                        "Order #" + order.getOrderNumber() + " was cancelled. Reason: " + trimmedReason,
+                        "/orders/" + order.getId());
+            }
+            case "force_refund" -> {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(
+                        order, Order.OrderStatus.REFUNDED, OrderStateMachine.ActorType.ADMIN);
+                if (order.getReleasedMilestoneAmount() != null && order.getReleasedMilestoneAmount() > 0L) {
+                    throw new BusinessException("MILESTONES_PARTIALLY_RELEASED",
+                            "Cannot force full refund after milestone funds have been released; settle via dispute resolution");
+                }
+                if (prev == Order.OrderStatus.DISPUTED) {
+                    disputeRepository.findByOrderIdForUpdate(orderId).ifPresent(dispute -> {
+                        dispute.setStatus("resolved_refund");
+                        dispute.setStage("RESOLVED");
+                        dispute.setRefundAmount(order.getAmountTotal());
+                        dispute.setReleaseAmount(0L);
+                        dispute.setResolvedAt(LocalDateTime.now());
+                        dispute.setResolvedByAdmin(admin);
+                        disputeRepository.save(dispute);
+                    });
+                }
+                applyFullRefundSnapshot(order);
+                order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
+                order.setAutoReleaseAt(null);
+                order.setStatus(Order.OrderStatus.REFUNDED);
+                orderRepository.save(order);
+                recordTransition(order, prev, Order.OrderStatus.REFUNDED,
+                        OrderStateMachine.ActorType.ADMIN, admin, trimmedReason);
+                ledgerService.recordRefund(order, order.getAmountTotal(),
+                        "order:" + order.getId() + ":refund:admin");
+                notificationService.send(order.getBuyer(), "payment", "Refund Initiated",
+                        "A refund has been initiated for order #" + order.getOrderNumber() + ".",
+                        "/orders/" + order.getId());
+            }
+            default -> throw new BusinessException("UNKNOWN_ACTION", "Unknown admin action: " + action);
+        }
+
+        return getOrder(admin, orderId);
+    }
+
+    private void applyFullRefundSnapshot(Order order) {
+        long alreadyRefunded = order.getCumulativeRefundedAmount() != null ? order.getCumulativeRefundedAmount() : 0L;
+        long remainingRefund = Math.max(0L, order.getAmountTotal() - alreadyRefunded);
+        if (remainingRefund > 0L) {
+            int rateBps = order.getPlatformFeeRateBps() != null
+                    ? order.getPlatformFeeRateBps()
+                    : MoneyMath.percentToBps(platformFeePercent);
+            MoneyMath.RefundFeeReversal rev = MoneyMath.computeCumulativeRefundDelta(
+                    order.getAmountTotal(),
+                    rateBps,
+                    order.getPlatformFeeAmount(),
+                    alreadyRefunded,
+                    remainingRefund,
+                    order.getFeeReversedAmount() != null ? order.getFeeReversedAmount() : 0L);
+            order.setCumulativeRefundedAmount(rev.cumulativeRefundMinor());
+            order.setFeeReversedAmount(rev.totalFeeReversedMinor());
+        }
+    }
+
+    private void recordTransition(
+            Order order,
+            Order.OrderStatus from,
+            Order.OrderStatus to,
+            OrderStateMachine.ActorType actorType,
+            User by,
+            String reason) {
         transitionRepository.save(OrderStatusTransition.builder()
                 .order(order)
                 .fromStatus(from != null ? from.name().toLowerCase() : null)
                 .toStatus(to != null ? to.name().toLowerCase() : null)
                 .triggeredBy(by)
+                .actor(orderStateMachine.formatActor(actorType, by))
                 .reason(reason)
                 .build());
     }

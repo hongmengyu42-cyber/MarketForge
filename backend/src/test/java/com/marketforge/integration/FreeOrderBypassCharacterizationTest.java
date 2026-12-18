@@ -173,10 +173,8 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
     }
 
     @Test
-    @DisplayName("KNOWN_BUG_BYPASS_05: POST /api/v1/payments/confirm accepts arbitrary paymentIntentId string and double-captures listing order (Prod reachable)")
+    @DisplayName("BYPASS_05_FIXED: POST /api/v1/payments/confirm rejects fabricated/unpaid paymentIntentId without creating an order or ledger capture")
     void KNOWN_BUG_BYPASS_05_confirmPaymentAcceptsArbitraryIntentIdAndDoubleCapturesListingOrder() {
-        // Fixed in: Slices 1b-3 (idempotent ledger), 1b-4 (confirmPayment verifies Stripe PI), 1b-6 (webhook authority)
-        // Reachable in production: YES (any authenticated user via HTTP POST)
         User buyer = createBuyer("bp5");
         User seller = createSeller("bp5");
         Listing listing = createActiveListing(seller, 12_000L, 4);
@@ -187,25 +185,19 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
                 "listingId", listing.getId()
         ));
 
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        long orderId = resp.getBody().get("data").get("id").asLong();
-
-        Order order = orderRepository.findById(orderId).orElseThrow();
-        assertThat(order.getStatus()).isEqualTo(Order.OrderStatus.IN_PROGRESS);
-        assertThat(order.getStripePaymentIntentId()).isEqualTo("pi_completely_fabricated_by_client");
-        assertThat(stripeStub.getRequests()).isEmpty();
-        // 1b-3 ledger idempotency key (order:{id}:capture) deduplicates duplicate capture to 12,000 cents once
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(stripeStub.getRequests()).hasSize(1);
+        assertThat(stripeStub.getRequests().get(0).method()).isEqualTo("GET");
+        assertThat(stripeStub.getRequests().get(0).path()).isEqualTo("/v1/payment_intents/pi_completely_fabricated_by_client");
         assertLedgerDelta(before, snapshotAccountBalances(), Map.of(
-                "1010_ESCROW_HOLDING", 12_000L,
-                "2005_ESCROW_LIABILITY", 12_000L
+                "1010_ESCROW_HOLDING", 0L,
+                "2005_ESCROW_LIABILITY", 0L
         ));
     }
 
     @Test
-    @DisplayName("KNOWN_BUG_BYPASS_06: POST /api/v1/payments/create-intent silently falls back to mock pi_mf_test_ on Stripe error (Prod reachable)")
+    @DisplayName("BYPASS_06_FIXED: POST /api/v1/payments/create-intent fails closed with 502 on Stripe error (never mock pi_mf_test_)")
     void KNOWN_BUG_BYPASS_06_createPaymentIntentFallsBackToMockModeOnStripeFailure() {
-        // Fixed in: Slices 1b-4 & 1b-6 (fail closed outside dev/test profiles; never issue mock PI on Stripe error)
-        // Reachable in production: YES (triggered whenever Stripe API returns 5xx / times out)
         User buyer = createBuyer("bp6");
         User seller = createSeller("bp6");
         Listing listing = createActiveListing(seller, 10_000L, 3);
@@ -217,18 +209,14 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
                 "amount", 10000
         ));
 
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        JsonNode data = resp.getBody().get("data");
-        assertThat(data.get("mockMode").asBoolean()).isTrue();
-        assertThat(data.get("paymentIntentId").asText()).startsWith("pi_mf_test_");
-        assertThat(stripeStub.getRequests()).hasSize(1);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
+        assertThat(resp.getBody().get("data").get("error").asText()).isEqualTo("PAYMENT_INTENT_FAILED");
+        assertThat(stripeStub.getRequests()).hasSizeGreaterThanOrEqualTo(1);
     }
 
     @Test
-    @DisplayName("KNOWN_BUG_BYPASS_07: POST /api/v1/admin/orders/{id}/action complete forces PENDING_PAYMENT to RELEASED without payment or ledger (Admin-only in prod)")
+    @DisplayName("BYPASS_07_FIXED: admin order actions require reason, follow OrderStateMachine, record ADMIN:{id} actor, and mark PENDING_STRIPE_REFUND")
     void KNOWN_BUG_BYPASS_07_adminOrderCompleteForcesPendingPaymentToReleasedWithoutLedgerOrPayment() {
-        // Fixed in: Slices 1b-3 & 1b-4 (route admin actions through OrderStateMachine + balanced ledger / Stripe checks)
-        // Reachable in production: YES, restricted to ROLE_ADMIN via SecurityConfig
         User buyer = createBuyer("bp7");
         User seller = createSeller("bp7");
         User admin = createAdmin("bp7");
@@ -247,18 +235,36 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
                 .build());
 
         Map<String, Long> before = snapshotAccountBalances();
-        ResponseEntity<JsonNode> resp = postJson("/api/v1/admin/orders/" + unpaidOrder.getId() + "/action", admin, Map.of(
+        // Missing reason -> 400
+        assertThat(postJson("/api/v1/admin/orders/" + unpaidOrder.getId() + "/action", admin, Map.of(
                 "action", "complete"
-        ));
+        )).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        Order updated = orderRepository.findById(unpaidOrder.getId()).orElseThrow();
-        assertThat(updated.getStatus()).isEqualTo(Order.OrderStatus.RELEASED);
-        assertThat(updated.getStripePaymentIntentId()).isNull();
-        // No ledger entries written, yet WalletService considers RELEASED orders as $90.00 earned!
+        // Attempting complete on PENDING_PAYMENT -> 400 INVALID_STATE (bypass blocked)
+        ResponseEntity<JsonNode> resp = postJson("/api/v1/admin/orders/" + unpaidOrder.getId() + "/action", admin, Map.of(
+                "action", "complete",
+                "reason", "Manual completion attempt"
+        ));
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        Order stillPending = orderRepository.findById(unpaidOrder.getId()).orElseThrow();
+        assertThat(stillPending.getStatus()).isEqualTo(Order.OrderStatus.PENDING_PAYMENT);
         assertThat(ledgerEntryRepository.findByOrderId(unpaidOrder.getId())).isEmpty();
         assertLedgerDelta(before, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 0L));
         assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
-                .isEqualTo(9_000L);
+                .isEqualTo(0L);
+
+        // Valid admin force_refund on funded IN_PROGRESS order marks PENDING_STRIPE_REFUND & records ADMIN:{id}
+        long fundedOrderId = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()))
+                .getBody().get("data").get("id").asLong();
+        ResponseEntity<JsonNode> refundResp = postJson("/api/v1/admin/orders/" + fundedOrderId + "/action", admin, Map.of(
+                "action", "force_refund",
+                "reason", "Seller unresponsive"
+        ));
+        assertThat(refundResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Order refunded = orderRepository.findById(fundedOrderId).orElseThrow();
+        assertThat(refunded.getStatus()).isEqualTo(Order.OrderStatus.REFUNDED);
+        assertThat(refunded.getRefundStatus()).isEqualTo(Order.RefundStatus.PENDING_STRIPE_REFUND);
+        assertThat(transitionRepository.findByOrderIdOrderByCreatedAtAsc(fundedOrderId))
+                .anySatisfy(t -> assertThat(t.getActor()).isEqualTo("ADMIN:" + admin.getId()));
     }
 }
