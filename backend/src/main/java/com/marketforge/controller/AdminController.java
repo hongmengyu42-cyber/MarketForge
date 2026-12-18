@@ -332,7 +332,7 @@ public class AdminController {
             if (o.getCreatedAt() != null) {
                 String mKey = o.getCreatedAt().format(monthFmt);
                 if (monthlyGmvMap.containsKey(mKey)) {
-                    if (o.getStatus() == Order.OrderStatus.RELEASED || o.getStatus() == Order.OrderStatus.CONFIRMED || o.getStatus() == Order.OrderStatus.PAID_OUT) {
+                    if (o.getStatus() == Order.OrderStatus.RELEASED || o.getStatus() == Order.OrderStatus.PAID_OUT) {
                         long amt = o.getAmountTotal() != null ? o.getAmountTotal() : 0L;
                         long fee = o.getPlatformFeeAmount() != null ? o.getPlatformFeeAmount()
                                 : MoneyMath.calculateFeeAndSeller(amt, MoneyMath.DEFAULT_RATE_BPS).feeMinor();

@@ -64,6 +64,9 @@ stripe:
 marketforge:
   orders:
     min-amount-cents: ${MIN_ORDER_AMOUNT_CENTS:1000}
+    pending-payment-expiry-hours: ${PENDING_PAYMENT_EXPIRY_HOURS:24}
+  locking:
+    timeout-ms: ${DB_LOCK_TIMEOUT_MS:2000}
 
 # Google OAuth
 google:

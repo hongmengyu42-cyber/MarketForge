@@ -51,8 +51,7 @@ public class ReviewService {
                 .orElseThrow(() -> new ResourceNotFoundException("Order", req.getOrderId()));
 
         // Order must be completed
-        if (order.getStatus() != Order.OrderStatus.CONFIRMED
-                && order.getStatus() != Order.OrderStatus.RELEASED
+        if (order.getStatus() != Order.OrderStatus.RELEASED
                 && order.getStatus() != Order.OrderStatus.PAID_OUT) {
             throw new BusinessException("INVALID_STATE", "Order must be completed before reviewing");
         }
@@ -143,8 +142,7 @@ public class ReviewService {
             throw new BusinessException("FORBIDDEN", "You do not have access to this order's review status");
         }
 
-        boolean isCompleted = order.getStatus() == Order.OrderStatus.CONFIRMED
-                || order.getStatus() == Order.OrderStatus.RELEASED
+        boolean isCompleted = order.getStatus() == Order.OrderStatus.RELEASED
                 || order.getStatus() == Order.OrderStatus.PAID_OUT;
 
         List<Review> reviews = reviewRepository.findByOrderId(orderId);

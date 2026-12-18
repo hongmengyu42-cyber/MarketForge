@@ -24,6 +24,7 @@ public class CustomOfferResponse {
     private Integer deliveryDays;
     private String status;
     private Long orderId;
+    private String orderStatus;
     private LocalDateTime createdAt;
 
     public static CustomOfferResponse from(CustomOffer offer) {
@@ -42,6 +43,8 @@ public class CustomOfferResponse {
                 .deliveryDays(offer.getDeliveryDays())
                 .status(offer.getStatus())
                 .orderId(offer.getOrder() != null ? offer.getOrder().getId() : null)
+                .orderStatus(offer.getOrder() != null && offer.getOrder().getStatus() != null
+                        ? offer.getOrder().getStatus().name().toLowerCase() : null)
                 .createdAt(offer.getCreatedAt())
                 .build();
     }

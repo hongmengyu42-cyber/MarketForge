@@ -129,7 +129,7 @@ public class PaymentService {
             }
 
             order.setStripePaymentIntentId(req.getPaymentIntentId());
-            if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT || order.getStatus() == Order.OrderStatus.AUTHORIZED) {
+            if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT) {
                 order.setStatus(Order.OrderStatus.IN_PROGRESS);
             }
             orderRepository.save(order);

@@ -124,7 +124,7 @@ public class SellerController {
 
         for (Order o : orders) {
             Order.OrderStatus st = o.getStatus();
-            if (st == Order.OrderStatus.RELEASED || st == Order.OrderStatus.CONFIRMED || st == Order.OrderStatus.PAID_OUT) {
+            if (st == Order.OrderStatus.RELEASED || st == Order.OrderStatus.PAID_OUT) {
                 completedCount++;
                 if (o.getCreatedAt() != null) {
                     String mKey = o.getCreatedAt().format(monthFmt);
@@ -133,7 +133,7 @@ public class SellerController {
                         monthlyEarningsMap.put(mKey, current + (o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() : 0L));
                     }
                 }
-            } else if (st == Order.OrderStatus.IN_PROGRESS || st == Order.OrderStatus.DELIVERED || st == Order.OrderStatus.REVISION_REQUESTED || st == Order.OrderStatus.AUTHORIZED) {
+            } else if (st == Order.OrderStatus.IN_PROGRESS || st == Order.OrderStatus.DELIVERED || st == Order.OrderStatus.REVISION_REQUESTED) {
                 activeCount++;
             } else if (st == Order.OrderStatus.CANCELLED || st == Order.OrderStatus.FAILED) {
                 cancelledCount++;

@@ -117,7 +117,7 @@ public class OrderService {
         Order order = Order.builder()
                 .orderNumber("MF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
                 .listing(listing).buyer(buyer).seller(seller)
-                .status(Order.OrderStatus.AUTHORIZED)
+                .status(Order.OrderStatus.IN_PROGRESS)
                 .amountTotal(split.amountMinor())
                 .platformFeeAmount(split.feeMinor())
                 .sellerPayoutAmount(split.sellerMinor())
@@ -129,12 +129,7 @@ public class OrderService {
                 .build();
 
         order = orderRepository.save(order);
-        recordTransition(order, null, Order.OrderStatus.AUTHORIZED, buyer, "Order created");
-
-        // Move to IN_PROGRESS immediately
-        order.setStatus(Order.OrderStatus.IN_PROGRESS);
-        orderRepository.save(order);
-        recordTransition(order, Order.OrderStatus.AUTHORIZED, Order.OrderStatus.IN_PROGRESS, null, "Payment authorized and placed in escrow");
+        recordTransition(order, null, Order.OrderStatus.IN_PROGRESS, buyer, "Order created and placed in escrow");
 
         ledgerService.recordEscrowCapture(order);
 
@@ -255,16 +250,12 @@ public class OrderService {
             throw new BusinessException("INVALID_STATE", "Order is not in an active or deliverable state");
         }
 
-        order.setStatus(Order.OrderStatus.CONFIRMED);
-        order.setConfirmedAt(LocalDateTime.now());
-        orderRepository.save(order);
-        recordTransition(order, Order.OrderStatus.DELIVERED, Order.OrderStatus.CONFIRMED, buyer, "Buyer approved deliverable");
-
-        // Release funds
+        LocalDateTime now = LocalDateTime.now();
+        order.setConfirmedAt(now);
         order.setStatus(Order.OrderStatus.RELEASED);
-        order.setReleasedAt(LocalDateTime.now());
+        order.setReleasedAt(now);
         orderRepository.save(order);
-        recordTransition(order, Order.OrderStatus.CONFIRMED, Order.OrderStatus.RELEASED, null, "Escrow funds released to freelancer");
+        recordTransition(order, Order.OrderStatus.DELIVERED, Order.OrderStatus.RELEASED, buyer, "Buyer approved deliverable and released escrow funds");
 
         // Mark any remaining milestones as approved
         List<OrderMilestone> milestones = milestoneRepository.findByOrderIdOrderByMilestoneIndexAsc(orderId);
@@ -394,11 +385,12 @@ public class OrderService {
         List<OrderMilestone> all = milestoneRepository.findByOrderIdOrderByMilestoneIndexAsc(orderId);
         boolean allApproved = !all.isEmpty() && all.stream().allMatch(m -> "approved".equals(m.getStatus()));
         if (allApproved && order.getStatus() != Order.OrderStatus.RELEASED) {
+            Order.OrderStatus prev = order.getStatus();
             order.setStatus(Order.OrderStatus.RELEASED);
             order.setConfirmedAt(LocalDateTime.now());
             order.setReleasedAt(LocalDateTime.now());
             orderRepository.save(order);
-            recordTransition(order, Order.OrderStatus.CONFIRMED, Order.OrderStatus.RELEASED, null,
+            recordTransition(order, prev, Order.OrderStatus.RELEASED, null,
                     "All milestones completed and escrow fully released");
             emailService.sendOrderCompleted(order);
         }
@@ -449,8 +441,7 @@ public class OrderService {
             throw new BusinessException("FORBIDDEN", "You cannot cancel this order");
         }
 
-        if (order.getStatus() != Order.OrderStatus.AUTHORIZED &&
-            order.getStatus() != Order.OrderStatus.IN_PROGRESS &&
+        if (order.getStatus() != Order.OrderStatus.IN_PROGRESS &&
             order.getStatus() != Order.OrderStatus.REVISION_REQUESTED) {
             throw new BusinessException("INVALID_STATE", "Order cannot be cancelled in state: " + order.getStatus());
         }

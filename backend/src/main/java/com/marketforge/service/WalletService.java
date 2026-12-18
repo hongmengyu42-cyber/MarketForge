@@ -75,7 +75,6 @@ public class WalletService {
         Page<Order> sellerOrders = orderRepository.findBySellerId(user.getId(), pageable);
         for (Order o : sellerOrders.getContent()) {
             boolean isCompleted = o.getStatus() == Order.OrderStatus.RELEASED ||
-                                  o.getStatus() == Order.OrderStatus.CONFIRMED ||
                                   o.getStatus() == Order.OrderStatus.PAID_OUT;
             boolean isInEscrow = o.getStatus() == Order.OrderStatus.IN_PROGRESS ||
                                  o.getStatus() == Order.OrderStatus.DELIVERED ||
@@ -304,7 +303,7 @@ public class WalletService {
                 .totalAmount(order.getAmountTotal() != null ? order.getAmountTotal() : 0L)
                 .sellerPayoutAmount(order.getSellerPayoutAmount() != null ? order.getSellerPayoutAmount() : 0L)
                 .status(order.getStatus() != null ? order.getStatus().name() : "IN_PROGRESS")
-                .escrowStatus(order.getStatus() == Order.OrderStatus.RELEASED || order.getStatus() == Order.OrderStatus.CONFIRMED
+                .escrowStatus(order.getStatus() == Order.OrderStatus.RELEASED || order.getStatus() == Order.OrderStatus.PAID_OUT
                         ? "SETTLED_AND_RELEASED" : "FUNDS_SECURED_IN_ESCROW")
                 .build();
     }

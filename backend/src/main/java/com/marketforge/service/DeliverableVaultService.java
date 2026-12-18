@@ -50,7 +50,6 @@ public class DeliverableVaultService {
         List<OrderMilestone> milestones = milestoneRepository.findByOrderIdOrderByMilestoneIndexAsc(orderId);
         boolean hasApprovedMilestone = milestones.stream().anyMatch(m -> "approved".equals(m.getStatus()));
         boolean isOrderReleased = order.getStatus() == Order.OrderStatus.RELEASED ||
-                                  order.getStatus() == Order.OrderStatus.CONFIRMED ||
                                   order.getStatus() == Order.OrderStatus.PAID_OUT;
 
         if (!isOrderReleased && !hasApprovedMilestone) {

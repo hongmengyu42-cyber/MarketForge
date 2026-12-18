@@ -35,6 +35,30 @@ public class Order {
     @JoinColumn(name = "seller_id", nullable = false)
     private User seller;
 
+    @Version
+    @Builder.Default
+    private Long version = 0L;
+
+    @Column(name = "refund_status", nullable = false, length = 32)
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private RefundStatus refundStatus = RefundStatus.NONE;
+
+    @Column(name = "payment_expires_at")
+    private LocalDateTime paymentExpiresAt;
+
+    @Column(name = "released_milestone_amount", nullable = false)
+    @Builder.Default
+    private Long releasedMilestoneAmount = 0L;
+
+    @Column(name = "released_milestone_fee_amount", nullable = false)
+    @Builder.Default
+    private Long releasedMilestoneFeeAmount = 0L;
+
+    @Column(name = "released_milestone_seller_amount", nullable = false)
+    @Builder.Default
+    private Long releasedMilestoneSellerAmount = 0L;
+
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     @Builder.Default
@@ -138,7 +162,11 @@ public class Order {
     }
 
     public enum OrderStatus {
-        PENDING_PAYMENT, AUTHORIZED, IN_PROGRESS, DELIVERED, REVISION_REQUESTED,
-        CONFIRMED, DISPUTED, RELEASED, PAID_OUT, REFUNDED, CANCELLED, FAILED
+        PENDING_PAYMENT, IN_PROGRESS, DELIVERED, REVISION_REQUESTED,
+        DISPUTED, RELEASED, PAID_OUT, REFUNDED, CANCELLED, FAILED
+    }
+
+    public enum RefundStatus {
+        NONE, PENDING_STRIPE_REFUND, REFUNDED, FAILED
     }
 }

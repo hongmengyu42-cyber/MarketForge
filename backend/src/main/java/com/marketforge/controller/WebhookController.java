@@ -97,8 +97,7 @@ public class WebhookController {
             Order order = orderOpt.get();
 
             // Idempotency guard — only transition if still pending
-            if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT
-                    || order.getStatus() == Order.OrderStatus.AUTHORIZED) {
+            if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT) {
                 order.setStatus(Order.OrderStatus.IN_PROGRESS);
                 order.setStripePaymentIntentId(pi.getId());
                 orderRepository.save(order);
@@ -121,8 +120,7 @@ public class WebhookController {
             if (orderId == null) return;
 
             orderRepository.findById(Long.parseLong(orderId)).ifPresent(order -> {
-                if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT
-                        || order.getStatus() == Order.OrderStatus.AUTHORIZED) {
+                if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT) {
                     order.setStatus(Order.OrderStatus.CANCELLED);
                     orderRepository.save(order);
                     notificationService.send(order.getBuyer(), "order", "Payment Failed",
@@ -144,8 +142,7 @@ public class WebhookController {
             if (orderId == null) return;
 
             orderRepository.findById(Long.parseLong(orderId)).ifPresent(order -> {
-                if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT
-                        || order.getStatus() == Order.OrderStatus.AUTHORIZED) {
+                if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT) {
                     order.setStatus(Order.OrderStatus.CANCELLED);
                     orderRepository.save(order);
                     log.info("Webhook: Order #{} CANCELLED due to payment_intent.canceled", order.getOrderNumber());

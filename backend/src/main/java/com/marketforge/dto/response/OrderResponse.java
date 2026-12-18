@@ -14,6 +14,9 @@ public class OrderResponse {
     private Long id;
     private String orderNumber;
     private String status;
+    private String refundStatus;
+    private LocalDateTime paymentExpiresAt;
+    private Long releasedMilestoneAmount;
     private Long amountTotal;
     private Long platformFeeAmount;
     private Long sellerPayoutAmount;
@@ -102,6 +105,7 @@ public class OrderResponse {
         private String fromStatus;
         private String toStatus;
         private String reason;
+        private String actor;
         private String triggeredByName;
         private LocalDateTime createdAt;
     }
@@ -139,6 +143,9 @@ public class OrderResponse {
                 .id(o.getId())
                 .orderNumber(o.getOrderNumber())
                 .status(o.getStatus() != null ? o.getStatus().name().toLowerCase() : null)
+                .refundStatus(o.getRefundStatus() != null ? o.getRefundStatus().name() : null)
+                .paymentExpiresAt(o.getPaymentExpiresAt())
+                .releasedMilestoneAmount(o.getReleasedMilestoneAmount() != null ? o.getReleasedMilestoneAmount() : 0L)
                 .amountTotal(o.getAmountTotal() != null ? o.getAmountTotal() : 0L)
                 .platformFeeAmount(o.getPlatformFeeAmount() != null ? o.getPlatformFeeAmount() : 0L)
                 .sellerPayoutAmount(o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() : 0L)
@@ -249,6 +256,7 @@ public class OrderResponse {
                         .fromStatus(t.getFromStatus())
                         .toStatus(t.getToStatus())
                         .reason(t.getReason())
+                        .actor(t.getActor())
                         .triggeredByName(t.getTriggeredBy() != null ? t.getTriggeredBy().getName() : "System")
                         .createdAt(t.getCreatedAt())
                         .build());

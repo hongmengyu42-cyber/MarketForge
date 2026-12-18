@@ -289,7 +289,7 @@ public class JobService {
                 .listing(null) // Custom contract from Job Board
                 .buyer(client)
                 .seller(freelancer)
-                .status(Order.OrderStatus.AUTHORIZED)
+                .status(Order.OrderStatus.IN_PROGRESS)
                 .amountTotal(split.amountMinor())
                 .platformFeeAmount(split.feeMinor())
                 .sellerPayoutAmount(split.sellerMinor())
@@ -303,10 +303,6 @@ public class JobService {
                 .build();
 
         order = orderRepository.save(order);
-
-        // Move to IN_PROGRESS & record ledger
-        order.setStatus(Order.OrderStatus.IN_PROGRESS);
-        orderRepository.save(order);
 
         transitionRepository.save(OrderStatusTransition.builder()
                 .order(order)

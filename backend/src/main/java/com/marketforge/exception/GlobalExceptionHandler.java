@@ -1,10 +1,18 @@
 package com.marketforge.exception;
 
 import com.marketforge.dto.response.ApiResponse;
+import jakarta.persistence.LockTimeoutException;
+import jakarta.persistence.OptimisticLockException;
+import jakarta.persistence.PessimisticLockException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
@@ -29,6 +37,54 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleConflict(ConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message(ex.getMessage())
+                        .data(Map.of("error", ex.getCode()))
+                        .build());
+    }
+
+    @ExceptionHandler({
+            ObjectOptimisticLockingFailureException.class,
+            OptimisticLockException.class,
+            PessimisticLockingFailureException.class,
+            CannotAcquireLockException.class,
+            LockTimeoutException.class,
+            PessimisticLockException.class,
+            QueryTimeoutException.class
+    })
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleConcurrencyLockFailure(Exception ex) {
+        log.warn("Concurrency/lock conflict: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message("Resource was modified concurrently or is temporarily locked. Please retry.")
+                        .data(Map.of("error", "CONCURRENT_CONFLICT"))
+                        .build());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        String rootMsg = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage();
+        if (rootMsg != null && (rootMsg.contains("uq_orders_stripe_payment_intent")
+                || rootMsg.contains("stripe_payment_intent_id")
+                || rootMsg.contains("duplicate key"))) {
+            log.warn("Data integrity conflict: {}", rootMsg);
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ApiResponse.<Map<String, Object>>builder()
+                            .success(false)
+                            .message("Conflicting resource state or duplicate payment reference")
+                            .data(Map.of("error", "INTEGRITY_CONFLICT"))
+                            .build());
+        }
+        log.error("Database integrity violation: {}", rootMsg, ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.error("A database constraint prevented this operation"));
     }
 
     @ExceptionHandler(InvalidMoneyInputException.class)

@@ -50,8 +50,7 @@ public class DisputeService {
 
         if (order.getStatus() != Order.OrderStatus.DELIVERED
                 && order.getStatus() != Order.OrderStatus.IN_PROGRESS
-                && order.getStatus() != Order.OrderStatus.REVISION_REQUESTED
-                && order.getStatus() != Order.OrderStatus.CONFIRMED) {
+                && order.getStatus() != Order.OrderStatus.REVISION_REQUESTED) {
             throw new BusinessException("INVALID_STATE", "Order is not in an active or disputable state");
         }
 
