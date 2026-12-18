@@ -443,22 +443,28 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
         assertThat(postJson("/api/v1/orders/" + orderA + "/cancel", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
 
-        // Order B: DELIVERED -> cancel rejected 400, re-deliver directly from DELIVERED rejected 400!
-        long orderB = createAndDeliverOrder(buyer, seller, listing);
+        // Order B: Add milestone while IN_PROGRESS, deliver order, confirm DELIVERED guards, deliver & double-approve milestone
+        long orderB = createFundedOrder(buyer, listing);
+        ResponseEntity<JsonNode> withMs = postJson("/api/v1/orders/" + orderB + "/milestones", buyer, Map.of(
+                "title", "Phase 1", "amount", 2000));
+        assertThat(withMs.getStatusCode()).isEqualTo(HttpStatus.OK);
+        long msId = withMs.getBody().get("data").get("milestones").get(0).get("id").asLong();
+
+        assertThat(postJson("/api/v1/orders/" + orderB + "/deliver", seller, Map.of("notes", "Completed work"))
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(postJson("/api/v1/orders/" + orderB + "/cancel", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(postJson("/api/v1/orders/" + orderB + "/deliver", seller, Map.of("notes", "Re-deliver")).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
 
-        // Slice 1b-3: Double-approve milestone returns 200 (state guard in 1b-4) but ledger idempotency prevents double posting!
-        ResponseEntity<JsonNode> withMs = postJson("/api/v1/orders/" + orderB + "/milestones", buyer, Map.of(
-                "title", "Phase 1", "amount", 2000));
-        long msId = withMs.getBody().get("data").get("milestones").get(0).get("id").asLong();
+        // Slice 1b-4: Deliver milestone before approve, and second approve is rejected 400 INVALID_STATE (no double post)
+        assertThat(postJson("/api/v1/orders/" + orderB + "/milestones/" + msId + "/deliver", seller,
+                Map.of("notes", "Phase 1 deliverable")).getStatusCode()).isEqualTo(HttpStatus.OK);
         Map<String, Long> beforeDoubleApprove = snapshotAccountBalances();
         assertThat(postJson("/api/v1/orders/" + orderB + "/milestones/" + msId + "/approve", buyer, null).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
         assertThat(postJson("/api/v1/orders/" + orderB + "/milestones/" + msId + "/approve", buyer, null).getStatusCode())
-                .isEqualTo(HttpStatus.OK);
+                .isEqualTo(HttpStatus.BAD_REQUEST);
         assertLedgerDelta(beforeDoubleApprove, snapshotAccountBalances(), Map.of(
                 "2005_ESCROW_LIABILITY", -2_000L,
                 "2010_SELLER_PAYOUTS_PENDING", 1_800L,

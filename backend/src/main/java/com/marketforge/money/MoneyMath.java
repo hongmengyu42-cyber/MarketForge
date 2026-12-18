@@ -34,6 +34,14 @@ public final class MoneyMath {
             long sellerNetRemainingMinor
     ) {}
 
+    public record CumulativeReleaseDelta(
+            long cumulativeReleasedMinor,
+            long cumulativeFeeMinor,
+            long feeDeltaMinor,
+            long cumulativeSellerMinor,
+            long sellerDeltaMinor
+    ) {}
+
     private MoneyMath() {}
 
     /**
@@ -93,6 +101,40 @@ public final class MoneyMath {
                 totalFeeReversed,
                 feeReversedDelta,
                 sellerNetRemaining
+        );
+    }
+
+    /**
+     * Compute platform fee and seller payout deltas from cumulative milestone releases using the
+     * order's snapshotted fee rate so the sum of milestone fees equals the whole-order fee.
+     */
+    public static CumulativeReleaseDelta computeCumulativeReleaseDelta(
+            long orderAmountMinor,
+            int orderRateBps,
+            long releaseDeltaMinor,
+            long cumulativeReleasedBeforeMinor,
+            long cumulativeFeeBookedBeforeMinor,
+            long cumulativeSellerBookedBeforeMinor
+    ) {
+        if (releaseDeltaMinor <= 0 || cumulativeReleasedBeforeMinor < 0
+                || cumulativeFeeBookedBeforeMinor < 0 || cumulativeSellerBookedBeforeMinor < 0) {
+            throw new InvalidMoneyInputException("INVALID_RELEASE_INPUT", "Release quantities must be valid");
+        }
+        long cumulativeAfter = Math.addExact(cumulativeReleasedBeforeMinor, releaseDeltaMinor);
+        if (cumulativeAfter > orderAmountMinor) {
+            throw new InvalidMoneyInputException("RELEASE_EXCEEDS_ORDER",
+                    "Cumulative released amount " + cumulativeAfter + " exceeds order amount " + orderAmountMinor);
+        }
+        FeeSplit cumulativeTarget = calculateFeeAndSeller(cumulativeAfter, orderRateBps);
+        long feeDelta = Math.subtractExact(cumulativeTarget.feeMinor(), cumulativeFeeBookedBeforeMinor);
+        long sellerDelta = Math.subtractExact(releaseDeltaMinor, feeDelta);
+        long cumulativeSellerAfter = Math.addExact(cumulativeSellerBookedBeforeMinor, sellerDelta);
+        return new CumulativeReleaseDelta(
+                cumulativeAfter,
+                cumulativeTarget.feeMinor(),
+                feeDelta,
+                cumulativeSellerAfter,
+                sellerDelta
         );
     }
 

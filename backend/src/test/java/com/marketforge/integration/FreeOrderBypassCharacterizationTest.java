@@ -162,48 +162,66 @@ class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSuppor
     }
 
     @Test
-    @DisplayName("KNOWN_BUG_BYPASS_04: POST /api/v1/orders/{id}/milestones sets funded_in_escrow for free and approve credits seller wallet (Prod reachable)")
+    @DisplayName("BYPASS_04_FIXED: Option A milestones require funded order, cap cumulative amount at order total, require delivery, and block double-approve")
     void KNOWN_BUG_BYPASS_04_addMilestoneFundsInEscrowWithoutPaymentAndCreditsSellerOnApprove() {
-        // Fixed in: Slice 1b-4 (milestone payment gate + state machine) & 1b-2 (DTO float truncation fix)
-        // Reachable in production: YES (buyer or seller on OrderWorkspacePage.tsx or direct HTTP POST)
         User buyer = createBuyer("bp4");
         User seller = createSeller("bp4");
-        Listing listing = createActiveListing(seller, 5_000L, 5); // $50 initial order
+        Listing listing = createActiveListing(seller, 5_000L, 5); // $50 funded order
+
+        // Unpaid order cannot have milestones added
+        long unpaidOrderId = postJson("/api/v1/orders", buyer, Map.of("listingId", listing.getId()))
+                .getBody().get("data").get("id").asLong();
+        assertThat(postJson("/api/v1/orders/" + unpaidOrderId + "/milestones", buyer, Map.of(
+                "title", "Blocked on unpaid order",
+                "amount", 2000
+        )).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
         long orderId = createFundedOrder(buyer, listing);
         stripeStub.clearRequests();
 
         Map<String, Long> beforeMs = snapshotAccountBalances();
-        // Seller (or buyer) can create two arbitrary milestones directly funded_in_escrow with NO Stripe charge!
-        ResponseEntity<JsonNode> msResp1 = postJson("/api/v1/orders/" + orderId + "/milestones", seller, Map.of(
-                "title", "Free $500 Milestone 1",
+        // Exceeding order.amountTotal (50000 > 5000) is rejected
+        ResponseEntity<JsonNode> overBudget = postJson("/api/v1/orders/" + orderId + "/milestones", seller, Map.of(
+                "title", "Over-budget $500 Milestone",
                 "amount", 50000
+        ));
+        assertThat(overBudget.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        // Allocate valid sub-milestones totaling <= $50.00 (3000 + 2000 = 5000)
+        ResponseEntity<JsonNode> msResp1 = postJson("/api/v1/orders/" + orderId + "/milestones", seller, Map.of(
+                "title", "Milestone 1",
+                "amount", 3000
         ));
         assertThat(msResp1.getStatusCode()).isEqualTo(HttpStatus.OK);
         postJson("/api/v1/orders/" + orderId + "/milestones", seller, Map.of(
-                "title", "Free $100 Milestone 2",
-                "amount", 10000
+                "title", "Milestone 2",
+                "amount", 2000
         ));
         JsonNode msNode = msResp1.getBody().get("data").get("milestones").get(0);
         long milestoneId = msNode.get("id").asLong();
-        assertThat(msNode.get("status").asText()).isEqualTo("funded_in_escrow");
-        assertThat(msNode.get("amount").asLong()).isEqualTo(50_000L);
-        // Zero Stripe calls & zero ledger escrow capture for the added $600!
-        assertThat(stripeStub.getRequests()).isEmpty();
-        assertLedgerDelta(beforeMs, snapshotAccountBalances(), Map.of("1010_ESCROW_HOLDING", 0L));
 
-        // Buyer approves unfunded milestone #1 while #2 keeps order active -> Seller gains 45000 cents ($450.00) in wallet!
+        // Cannot approve before seller delivers milestone
+        assertThat(postJson("/api/v1/orders/" + orderId + "/milestones/" + milestoneId + "/approve", buyer, null)
+                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        // Seller delivers milestone #1, buyer approves once -> releases 3000 (2700 seller, 300 fee)
+        assertThat(postJson("/api/v1/orders/" + orderId + "/milestones/" + milestoneId + "/deliver", seller,
+                Map.of("notes", "Milestone 1 finished")).getStatusCode()).isEqualTo(HttpStatus.OK);
         ResponseEntity<JsonNode> approveResp = postJson(
                 "/api/v1/orders/" + orderId + "/milestones/" + milestoneId + "/approve", buyer, null);
         assertThat(approveResp.getStatusCode()).isEqualTo(HttpStatus.OK);
 
+        // Second approval of already-approved milestone is rejected 400 INVALID_STATE
+        assertThat(postJson("/api/v1/orders/" + orderId + "/milestones/" + milestoneId + "/approve", buyer, null)
+                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
         assertLedgerDelta(beforeMs, snapshotAccountBalances(), Map.of(
-                "2005_ESCROW_LIABILITY", -50_000L,
-                "2010_SELLER_PAYOUTS_PENDING", 45_000L,
-                "4010_PLATFORM_REVENUE", 5_000L
+                "2005_ESCROW_LIABILITY", -3_000L,
+                "2010_SELLER_PAYOUTS_PENDING", 2_700L,
+                "4010_PLATFORM_REVENUE", 300L
         ));
         assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
-                .isEqualTo(45_000L);
+                .isEqualTo(2_700L);
     }
 
     @Test

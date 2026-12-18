@@ -284,31 +284,53 @@ public class OrderService {
 
     @Transactional
     public OrderResponse addMilestone(User user, Long orderId, CreateMilestoneRequest req) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
         if (!order.getBuyer().getId().equals(user.getId()) && !order.getSeller().getId().equals(user.getId())) {
             throw new BusinessException("FORBIDDEN", "You are not authorized to add milestones to this order");
         }
+        if (order.getStatus() != Order.OrderStatus.IN_PROGRESS
+                && order.getStatus() != Order.OrderStatus.REVISION_REQUESTED) {
+            throw new BusinessException("INVALID_STATE",
+                    "Milestones can only be added to funded active orders (current state: " + order.getStatus() + ")");
+        }
 
-        List<OrderMilestone> existing = milestoneRepository.findByOrderIdOrderByMilestoneIndexAsc(orderId);
+        List<OrderMilestone> existing = milestoneRepository.findByOrderIdForUpdateOrderByMilestoneIndexAsc(orderId);
         int nextIndex = req.getMilestoneIndex() != null ? req.getMilestoneIndex() : existing.size() + 1;
 
-        long amountCents = req.getAmount();
+        long amountCents = req.getAmount() != null ? req.getAmount() : 0L;
+        if (amountCents <= 0L) {
+            throw new BusinessException("INVALID_AMOUNT", "Milestone amount must be positive");
+        }
         String msCurrency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
+        if (!msCurrency.equalsIgnoreCase(order.getCurrency())) {
+            throw new BusinessException("CURRENCY_MISMATCH", "Milestone currency must match order currency");
+        }
+
+        long allocatedSoFar = existing.stream()
+                .mapToLong(m -> m.getAmountTotal() != null ? m.getAmountTotal() : 0L)
+                .reduce(0L, Math::addExact);
+        if (Math.addExact(allocatedSoFar, amountCents) > order.getAmountTotal()) {
+            throw new BusinessException("MILESTONE_EXCEEDS_ORDER",
+                    "Milestone allocation (" + Math.addExact(allocatedSoFar, amountCents)
+                            + " cents) exceeds funded order escrow (" + order.getAmountTotal() + " cents)");
+        }
+
         int rateBps = order.getPlatformFeeRateBps() != null
                 ? order.getPlatformFeeRateBps()
                 : MoneyMath.percentToBps(platformFeePercent);
-        MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(amountCents, rateBps);
+        MoneyMath.FeeSplit indicativeSplit = MoneyMath.calculateFeeAndSeller(amountCents, rateBps);
 
         OrderMilestone milestone = OrderMilestone.builder()
                 .order(order)
                 .milestoneIndex(nextIndex)
                 .title(req.getTitle())
                 .description(req.getDescription())
-                .amountTotal(split.amountMinor())
-                .platformFeeAmount(split.feeMinor())
-                .sellerPayoutAmount(split.sellerMinor())
+                .amountTotal(amountCents)
+                .platformFeeAmount(indicativeSplit.feeMinor())
+                .sellerPayoutAmount(indicativeSplit.sellerMinor())
                 .currency(msCurrency)
                 .status("funded_in_escrow")
                 .build();
@@ -323,18 +345,30 @@ public class OrderService {
 
     @Transactional
     public OrderResponse deliverMilestone(User seller, Long orderId, Long milestoneId, DeliverOrderRequest req) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
         if (!order.getSeller().getId().equals(seller.getId())) {
             throw new BusinessException("FORBIDDEN", "Only the seller can deliver milestone deliverables");
         }
+        if (order.getStatus() != Order.OrderStatus.IN_PROGRESS
+                && order.getStatus() != Order.OrderStatus.REVISION_REQUESTED
+                && order.getStatus() != Order.OrderStatus.DELIVERED) {
+            throw new BusinessException("INVALID_STATE",
+                    "Milestones cannot be delivered when order is in state: " + order.getStatus());
+        }
 
-        OrderMilestone milestone = milestoneRepository.findById(milestoneId)
+        OrderMilestone milestone = milestoneRepository.findByIdForUpdate(milestoneId)
                 .orElseThrow(() -> new ResourceNotFoundException("Milestone", milestoneId));
 
         if (!milestone.getOrder().getId().equals(orderId)) {
             throw new BusinessException("INVALID_OPERATION", "Milestone does not belong to this order");
+        }
+        if (!"funded_in_escrow".equals(milestone.getStatus())
+                && !"revision_requested".equals(milestone.getStatus())) {
+            throw new BusinessException("INVALID_STATE",
+                    "Milestone cannot be delivered from status: " + milestone.getStatus());
         }
 
         milestone.setStatus("delivered");
@@ -356,25 +390,64 @@ public class OrderService {
 
     @Transactional
     public OrderResponse approveMilestone(User buyer, Long orderId, Long milestoneId) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
         if (!order.getBuyer().getId().equals(buyer.getId())) {
             throw new BusinessException("FORBIDDEN", "Only the buyer can approve milestones");
         }
-
-        OrderMilestone milestone = milestoneRepository.findById(milestoneId)
-                .orElseThrow(() -> new ResourceNotFoundException("Milestone", milestoneId));
-
-        if (!milestone.getOrder().getId().equals(orderId)) {
-            throw new BusinessException("INVALID_OPERATION", "Milestone does not belong to this order");
+        if (order.getStatus() != Order.OrderStatus.IN_PROGRESS
+                && order.getStatus() != Order.OrderStatus.REVISION_REQUESTED
+                && order.getStatus() != Order.OrderStatus.DELIVERED) {
+            throw new BusinessException("INVALID_STATE",
+                    "Milestones cannot be approved when order is in state: " + order.getStatus());
         }
 
+        List<OrderMilestone> all = milestoneRepository.findByOrderIdForUpdateOrderByMilestoneIndexAsc(orderId);
+        OrderMilestone milestone = all.stream()
+                .filter(m -> m.getId().equals(milestoneId))
+                .findFirst()
+                .orElseThrow(() -> {
+                    if (milestoneRepository.existsById(milestoneId)) {
+                        return new BusinessException("INVALID_OPERATION", "Milestone does not belong to this order");
+                    }
+                    return new ResourceNotFoundException("Milestone", milestoneId);
+                });
+
+        if (!"delivered".equals(milestone.getStatus())) {
+            throw new BusinessException("INVALID_STATE",
+                    "Milestone must be in 'delivered' status before approval (current: " + milestone.getStatus() + ")");
+        }
+
+        int rateBps = order.getPlatformFeeRateBps() != null
+                ? order.getPlatformFeeRateBps()
+                : MoneyMath.percentToBps(platformFeePercent);
+        long releasedBefore = order.getReleasedMilestoneAmount() != null ? order.getReleasedMilestoneAmount() : 0L;
+        long feeBookedBefore = order.getReleasedMilestoneFeeAmount() != null ? order.getReleasedMilestoneFeeAmount() : 0L;
+        long sellerBookedBefore = order.getReleasedMilestoneSellerAmount() != null ? order.getReleasedMilestoneSellerAmount() : 0L;
+
+        MoneyMath.CumulativeReleaseDelta delta = MoneyMath.computeCumulativeReleaseDelta(
+                order.getAmountTotal(),
+                rateBps,
+                milestone.getAmountTotal(),
+                releasedBefore,
+                feeBookedBefore,
+                sellerBookedBefore
+        );
+
+        milestone.setPlatformFeeAmount(delta.feeDeltaMinor());
+        milestone.setSellerPayoutAmount(delta.sellerDeltaMinor());
         milestone.setStatus("approved");
         milestone.setApprovedAt(LocalDateTime.now());
         milestoneRepository.save(milestone);
 
-        // Record partial milestone release in double-entry ledger
+        order.setReleasedMilestoneAmount(delta.cumulativeReleasedMinor());
+        order.setReleasedMilestoneFeeAmount(delta.cumulativeFeeMinor());
+        order.setReleasedMilestoneSellerAmount(delta.cumulativeSellerMinor());
+        orderRepository.save(order);
+
+        // Record partial milestone release in double-entry ledger using cumulative fee delta
         ledgerService.recordMilestonePartialRelease(order, milestone);
 
         recordTransition(order, order.getStatus(), order.getStatus(), OrderStateMachine.ActorType.BUYER, buyer,
@@ -382,22 +455,24 @@ public class OrderService {
 
         notificationService.send(order.getSeller(), "order", "Milestone Escrow Released!",
                 "Client approved milestone #" + milestone.getMilestoneIndex() + " (" + milestone.getTitle() +
-                        ")! $" + String.format("%.2f", (milestone.getSellerPayoutAmount() != null ? milestone.getSellerPayoutAmount() : 0) / 100.0) +
+                        ")! $" + MoneyMath.formatMinorUnitsAsUsdString(delta.sellerDeltaMinor()) +
                         " has been released to your available balance.", "/orders/" + order.getId());
 
         emailService.sendMilestoneApproved(order, milestone);
 
-        // Check if all milestones are approved
-        List<OrderMilestone> all = milestoneRepository.findByOrderIdOrderByMilestoneIndexAsc(orderId);
+        // Only auto-complete order when ALL milestones are approved AND 100% of order escrow has been released
         boolean allApproved = !all.isEmpty() && all.stream().allMatch(m -> "approved".equals(m.getStatus()));
-        if (allApproved && order.getStatus() != Order.OrderStatus.RELEASED) {
+        boolean fullOrderReleased = delta.cumulativeReleasedMinor() == order.getAmountTotal();
+        if (allApproved && fullOrderReleased && order.getStatus() != Order.OrderStatus.RELEASED) {
             Order.OrderStatus prev = order.getStatus();
+            LocalDateTime now = LocalDateTime.now();
             order.setStatus(Order.OrderStatus.RELEASED);
-            order.setConfirmedAt(LocalDateTime.now());
-            order.setReleasedAt(LocalDateTime.now());
+            order.setConfirmedAt(now);
+            order.setReleasedAt(now);
+            order.setAutoReleaseAt(null);
             orderRepository.save(order);
             recordTransition(order, prev, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.SYSTEM, null,
-                    "All milestones completed and escrow fully released");
+                    "All milestones completed and 100% escrow released");
             emailService.sendOrderCompleted(order);
         }
 
@@ -406,18 +481,23 @@ public class OrderService {
 
     @Transactional
     public OrderResponse requestMilestoneRevision(User buyer, Long orderId, Long milestoneId, RequestRevisionRequest req) {
-        Order order = orderRepository.findById(orderId)
+        lockTimeoutService.applyLockTimeout();
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", orderId));
 
         if (!order.getBuyer().getId().equals(buyer.getId())) {
             throw new BusinessException("FORBIDDEN", "Only the buyer can request milestone revisions");
         }
 
-        OrderMilestone milestone = milestoneRepository.findById(milestoneId)
+        OrderMilestone milestone = milestoneRepository.findByIdForUpdate(milestoneId)
                 .orElseThrow(() -> new ResourceNotFoundException("Milestone", milestoneId));
 
         if (!milestone.getOrder().getId().equals(orderId)) {
             throw new BusinessException("INVALID_OPERATION", "Milestone does not belong to this order");
+        }
+        if (!"delivered".equals(milestone.getStatus())) {
+            throw new BusinessException("INVALID_STATE",
+                    "Milestone revisions can only be requested from 'delivered' status (current: " + milestone.getStatus() + ")");
         }
 
         milestone.setStatus("revision_requested");

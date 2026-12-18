@@ -64,13 +64,30 @@ public class LedgerService {
                     "Order release amounts do not sum to amountTotal for order " + order.getOrderNumber());
         }
 
-        List<LedgerLine> lines = new ArrayList<>();
-        lines.add(new LedgerLine(ESCROW_LIABILITY, FinancialLedgerEntry.EntryType.DEBIT, total));
-        if (seller > 0) {
-            lines.add(new LedgerLine(SELLER_PAYOUTS_PENDING, FinancialLedgerEntry.EntryType.CREDIT, seller));
+        long alreadyReleased = order.getReleasedMilestoneAmount() != null ? order.getReleasedMilestoneAmount() : 0L;
+        long alreadyFee = order.getReleasedMilestoneFeeAmount() != null ? order.getReleasedMilestoneFeeAmount() : 0L;
+        long alreadySeller = order.getReleasedMilestoneSellerAmount() != null ? order.getReleasedMilestoneSellerAmount() : 0L;
+
+        long remainingTotal = Math.subtractExact(total, alreadyReleased);
+        long remainingSeller = Math.subtractExact(seller, alreadySeller);
+        long remainingFee = Math.subtractExact(fee, alreadyFee);
+
+        if (remainingTotal == 0L && remainingSeller == 0L && remainingFee == 0L) {
+            return txnRepo.findByIdempotencyKey("order:" + order.getId() + ":release").orElse(null);
         }
-        if (fee > 0) {
-            lines.add(new LedgerLine(PLATFORM_REVENUE, FinancialLedgerEntry.EntryType.CREDIT, fee));
+        if (remainingTotal < 0 || remainingSeller < 0 || remainingFee < 0
+                || Math.addExact(remainingSeller, remainingFee) != remainingTotal) {
+            throw new BusinessException("LEDGER_UNBALANCED",
+                    "Remaining release amounts do not balance for order " + order.getOrderNumber());
+        }
+
+        List<LedgerLine> lines = new ArrayList<>();
+        lines.add(new LedgerLine(ESCROW_LIABILITY, FinancialLedgerEntry.EntryType.DEBIT, remainingTotal));
+        if (remainingSeller > 0) {
+            lines.add(new LedgerLine(SELLER_PAYOUTS_PENDING, FinancialLedgerEntry.EntryType.CREDIT, remainingSeller));
+        }
+        if (remainingFee > 0) {
+            lines.add(new LedgerLine(PLATFORM_REVENUE, FinancialLedgerEntry.EntryType.CREDIT, remainingFee));
         }
 
         return postBalancedTransaction(
@@ -91,13 +108,9 @@ public class LedgerService {
             throw new BusinessException("INVALID_AMOUNT", "Milestone amount must be > 0");
         }
 
-        long seller;
-        long fee;
-        if (milestone.getSellerPayoutAmount() != null && milestone.getPlatformFeeAmount() != null
-                && Math.addExact(milestone.getSellerPayoutAmount(), milestone.getPlatformFeeAmount()) == total) {
-            seller = milestone.getSellerPayoutAmount();
-            fee = milestone.getPlatformFeeAmount();
-        } else {
+        long seller = milestone.getSellerPayoutAmount() != null ? milestone.getSellerPayoutAmount() : 0L;
+        long fee = milestone.getPlatformFeeAmount() != null ? milestone.getPlatformFeeAmount() : 0L;
+        if (Math.addExact(seller, fee) != total) {
             int rateBps = order.getPlatformFeeRateBps() != null ? order.getPlatformFeeRateBps() : MoneyMath.DEFAULT_RATE_BPS;
             MoneyMath.FeeSplit split = MoneyMath.calculateFeeAndSeller(total, rateBps);
             seller = split.sellerMinor();
