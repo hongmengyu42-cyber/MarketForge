@@ -4,9 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.marketforge.entity.Listing;
 import com.marketforge.entity.Order;
 import com.marketforge.entity.User;
+import com.marketforge.service.LedgerService;
 import com.marketforge.support.StripeBoundaryStub;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -22,6 +25,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * - Fee deducted from amount (no buyer surcharge) using HALF_UP minor units + snapshot rate
  */
 class MoneyValidationIntegrationTest extends CharacterizationHttpTestSupport {
+
+    @Autowired
+    private LedgerService ledgerService;
+
+    @AfterEach
+    void verifyLedgerInvariants() {
+        assertLedgerInvariants();
+    }
 
     @Test
     @DisplayName("Rejects JSON float money inputs and excess decimal places with HTTP 400")
@@ -220,6 +231,7 @@ class MoneyValidationIntegrationTest extends CharacterizationHttpTestSupport {
                 .feeReversedAmount(0L)
                 .currency("usd")
                 .build());
+        ledgerService.recordEscrowCapture(legacyRateOrder);
 
         long disputeId = postJson("/api/v1/disputes", buyer, Map.of(
                 "orderId", legacyRateOrder.getId(),

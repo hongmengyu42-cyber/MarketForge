@@ -115,4 +115,29 @@ class MoneyMathTest {
         }
         return bookedFeeReversed;
     }
+
+    @Test
+    @DisplayName("Cumulative milestone release fee sum equals whole-order fee across awkward splits (333/333/334)")
+    void cumulativeMilestoneReleaseMatchesWholeOrderFee() {
+        long orderTotal = 1_000L;
+        int rateBps = 1_000; // whole order fee = 100, seller = 900
+
+        MoneyMath.CumulativeReleaseDelta m1 = MoneyMath.computeCumulativeReleaseDelta(
+                orderTotal, rateBps, 333L, 0L, 0L, 0L);
+        MoneyMath.CumulativeReleaseDelta m2 = MoneyMath.computeCumulativeReleaseDelta(
+                orderTotal, rateBps, 333L, m1.cumulativeReleasedMinor(), m1.cumulativeFeeMinor(), m1.cumulativeSellerMinor());
+        MoneyMath.CumulativeReleaseDelta m3 = MoneyMath.computeCumulativeReleaseDelta(
+                orderTotal, rateBps, 334L, m2.cumulativeReleasedMinor(), m2.cumulativeFeeMinor(), m2.cumulativeSellerMinor());
+
+        assertThat(m1.feeDeltaMinor()).isEqualTo(33L);
+        assertThat(m1.sellerDeltaMinor()).isEqualTo(300L);
+        assertThat(m2.feeDeltaMinor()).isEqualTo(34L);
+        assertThat(m2.sellerDeltaMinor()).isEqualTo(299L);
+        assertThat(m3.feeDeltaMinor()).isEqualTo(33L);
+        assertThat(m3.sellerDeltaMinor()).isEqualTo(301L);
+
+        assertThat(m1.feeDeltaMinor() + m2.feeDeltaMinor() + m3.feeDeltaMinor()).isEqualTo(100L);
+        assertThat(m1.sellerDeltaMinor() + m2.sellerDeltaMinor() + m3.sellerDeltaMinor()).isEqualTo(900L);
+        assertThat(m3.cumulativeReleasedMinor()).isEqualTo(orderTotal);
+    }
 }

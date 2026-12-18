@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { jobsApi, messagingApi } from '@/api';
+import StripeEscrowCheckoutModal from '@/components/modals/StripeEscrowCheckoutModal';
 import { useAuthStore, useUIStore } from '@/store';
 import { formatPrice, formatDate, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
 import type { JobPost, JobProposal } from '@/types';
@@ -32,6 +33,12 @@ export default function JobDetailPage() {
   const [bidAmount, setBidAmount] = useState<number | ''>(500);
   const [deliveryDays, setDeliveryDays] = useState<number | ''>(7);
   const [coverLetter, setCoverLetter] = useState('');
+  const [pendingHireCheckout, setPendingHireCheckout] = useState<{
+    orderId: number;
+    amount: number;
+    currency: string;
+    title: string;
+  } | null>(null);
 
   // Fetch Job details
   const {
@@ -101,8 +108,19 @@ export default function JobDetailPage() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['job-detail', slug] });
       queryClient.invalidateQueries({ queryKey: ['orders'] });
-      toast.success('🎉 Candidate hired! Escrow funded and project workspace created.');
-      const orderId = res.data?.data?.id;
+      const createdOrder = res.data?.data;
+      const orderId = createdOrder?.id;
+      if (orderId && createdOrder?.status === 'pending_payment') {
+        setPendingHireCheckout({
+          orderId,
+          amount: createdOrder.amountTotal,
+          currency: createdOrder.currency || 'usd',
+          title: `Escrow Checkout: ${job?.title || 'Project Hire'}`,
+        });
+        toast.success('Proposal selected! Complete Stripe escrow payment to start the contract.');
+        return;
+      }
+      toast.success('Candidate hired! Escrow funded and project workspace created.');
       if (orderId) {
         navigate(`/orders/${orderId}`);
       } else {
@@ -699,6 +717,21 @@ export default function JobDetailPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {pendingHireCheckout && (
+        <StripeEscrowCheckoutModal
+          isOpen={true}
+          onClose={() => setPendingHireCheckout(null)}
+          orderId={pendingHireCheckout.orderId}
+          title={pendingHireCheckout.title}
+          amount={pendingHireCheckout.amount}
+          currency={pendingHireCheckout.currency}
+          onSuccess={(paidOrderId) => {
+            setPendingHireCheckout(null);
+            navigate(`/orders/${paidOrderId}`);
+          }}
+        />
       )}
     </div>
   );

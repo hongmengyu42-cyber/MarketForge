@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.marketforge.entity.*;
 import com.marketforge.service.OrderSchedulerService;
 import com.marketforge.support.StripeBoundaryStub;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * and illegal state-transition handling WITHOUT modifying production code.
  */
 class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSupport {
+
+    @AfterEach
+    void verifyLedgerInvariants() {
+        assertLedgerInvariants();
+    }
 
     @Autowired
     private OrderSchedulerService orderSchedulerService;

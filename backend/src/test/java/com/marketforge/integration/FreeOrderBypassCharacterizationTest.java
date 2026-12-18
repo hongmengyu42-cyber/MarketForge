@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.marketforge.entity.Listing;
 import com.marketforge.entity.Order;
 import com.marketforge.entity.User;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the future Phase 1b slice that removes the bypass.
  */
 class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSupport {
+
+    @AfterEach
+    void verifyLedgerInvariants() {
+        assertLedgerInvariants();
+    }
 
     @Test
     @DisplayName("BYPASS_01_FIXED: POST /api/v1/orders creates PENDING_PAYMENT with zero ledger capture until Stripe PaymentIntent confirms")

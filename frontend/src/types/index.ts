@@ -404,9 +404,11 @@ export interface CustomOffer {
   title: string;
   description?: string;
   priceAmount: number;
+  currency?: string;
   deliveryDays: number;
-  status: 'pending' | 'accepted' | 'declined' | 'expired';
+  status: 'pending' | 'awaiting_payment' | 'accepted' | 'declined' | 'expired';
   orderId?: number;
+  orderStatus?: string;
   createdAt: string;
 }
 

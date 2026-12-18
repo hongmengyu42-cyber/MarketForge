@@ -61,7 +61,7 @@ export function getStatusColor(status: string): string {
     in_progress: 'badge-blue', delivered: 'badge-purple', confirmed: 'badge-green',
     released: 'badge-green', paid_out: 'badge-green', disputed: 'badge-red',
     cancelled: 'badge-gray', refunded: 'badge-red', pending_payment: 'badge-yellow',
-    authorized: 'badge-blue', failed: 'badge-red',
+    awaiting_payment: 'badge-yellow', failed: 'badge-red',
     open: 'badge-yellow', under_review: 'badge-blue',
     resolved_refund: 'badge-green', resolved_release: 'badge-green', resolved_partial: 'badge-green',
   };

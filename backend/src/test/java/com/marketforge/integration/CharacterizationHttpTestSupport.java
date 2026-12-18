@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.*;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 
@@ -41,6 +42,7 @@ public abstract class CharacterizationHttpTestSupport extends PostgresIntegratio
 
     @Autowired protected TestRestTemplate restTemplate;
     @Autowired protected ObjectMapper objectMapper;
+    @Autowired protected JdbcTemplate jdbcTemplate;
     @Autowired protected JwtTokenProvider jwtTokenProvider;
     @Autowired protected PasswordEncoder passwordEncoder;
 
@@ -219,6 +221,56 @@ public abstract class CharacterizationHttpTestSupport extends PostgresIntegratio
             assertThat(actualDelta)
                     .as("Balance delta for ledger account %s", entry.getKey())
                     .isEqualTo(entry.getValue());
+        }
+    }
+
+    /**
+     * Verifies core accounting invariants across PostgreSQL ledger tables:
+     * 1) Every transaction balances (SUM(DEBIT) == SUM(CREDIT) > 0)
+     * 2) 2005_ESCROW_LIABILITY never goes negative globally or per-order
+     * 3) Every RELEASED, REFUNDED, or CANCELLED order has zero remaining 2005_ESCROW_LIABILITY
+     */
+    protected void assertLedgerInvariants() {
+        List<Map<String, Object>> txSums = jdbcTemplate.queryForList("""
+                SELECT t.id,
+                       COALESCE(SUM(CASE WHEN e.entry_type = 'DEBIT' THEN e.amount ELSE 0 END), 0) AS dr,
+                       COALESCE(SUM(CASE WHEN e.entry_type = 'CREDIT' THEN e.amount ELSE 0 END), 0) AS cr
+                FROM financial_ledger_transactions t
+                LEFT JOIN financial_ledger_entries e ON e.transaction_id = t.id
+                GROUP BY t.id
+                """);
+        for (Map<String, Object> row : txSums) {
+            long dr = ((Number) row.get("dr")).longValue();
+            long cr = ((Number) row.get("cr")).longValue();
+            assertThat(dr).as("Txn %s debits == credits", row.get("id")).isEqualTo(cr).isPositive();
+        }
+
+        FinancialLedgerAccount escrowLiability = ledgerAccountRepository.findByCode("2005_ESCROW_LIABILITY").orElseThrow();
+        assertThat(escrowLiability.getBalance())
+                .as("Global 2005_ESCROW_LIABILITY balance must never be negative")
+                .isGreaterThanOrEqualTo(0L);
+
+        List<Map<String, Object>> perOrderLiability = jdbcTemplate.queryForList("""
+                SELECT o.id, o.status,
+                       COALESCE(SUM(CASE WHEN a.code = '2005_ESCROW_LIABILITY'
+                                         THEN (CASE WHEN e.entry_type = 'CREDIT' THEN e.amount ELSE -e.amount END)
+                                         ELSE 0 END), 0) AS net_liability
+                FROM orders o
+                LEFT JOIN financial_ledger_entries e ON e.order_id = o.id
+                LEFT JOIN financial_ledger_accounts a ON a.id = e.account_id
+                GROUP BY o.id, o.status
+                """);
+        for (Map<String, Object> row : perOrderLiability) {
+            long net = ((Number) row.get("net_liability")).longValue();
+            String status = String.valueOf(row.get("status"));
+            assertThat(net)
+                    .as("Per-order %s 2005_ESCROW_LIABILITY must never be negative", row.get("id"))
+                    .isGreaterThanOrEqualTo(0L);
+            if ("RELEASED".equals(status) || "REFUNDED".equals(status) || "CANCELLED".equals(status)) {
+                assertThat(net)
+                        .as("Terminal order %s (%s) must have 0 remaining 2005_ESCROW_LIABILITY", row.get("id"), status)
+                        .isEqualTo(0L);
+            }
         }
     }
 }
