@@ -65,6 +65,8 @@ marketforge:
   orders:
     min-amount-cents: ${MIN_ORDER_AMOUNT_CENTS:1000}
     pending-payment-expiry-hours: ${PENDING_PAYMENT_EXPIRY_HOURS:24}
+  payments:
+    mock-enabled: ${MOCK_PAYMENTS_ENABLED:false}
   locking:
     timeout-ms: ${DB_LOCK_TIMEOUT_MS:2000}
 

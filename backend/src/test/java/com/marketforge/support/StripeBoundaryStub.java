@@ -30,11 +30,31 @@ public class StripeBoundaryStub implements AutoCloseable {
 
     public record RecordedRequest(String method, String path, String rawFormBody, Map<String, String> formParams) {}
 
+    public static final class StubIntent {
+        public final String id;
+        public final long amount;
+        public final String currency;
+        public volatile String status;
+        public final String orderId;
+        public final String listingId;
+
+        public StubIntent(String id, long amount, String currency, String status, String orderId, String listingId) {
+            this.id = id;
+            this.amount = amount;
+            this.currency = currency;
+            this.status = status;
+            this.orderId = orderId;
+            this.listingId = listingId;
+        }
+    }
+
     private final HttpServer server;
     private final int port;
     private final AtomicInteger sequence = new AtomicInteger(1);
     private final AtomicBoolean failNextRequest = new AtomicBoolean(false);
     private final List<RecordedRequest> requests = new CopyOnWriteArrayList<>();
+    private final Map<String, StubIntent> intents = new java.util.concurrent.ConcurrentHashMap<>();
+    private volatile Runnable beforeRetrieveHook;
 
     public StripeBoundaryStub() {
         try {
@@ -52,68 +72,136 @@ public class StripeBoundaryStub implements AutoCloseable {
         failNextRequest.set(fail);
     }
 
+    public void setIntentStatus(String paymentIntentId, String status) {
+        StubIntent intent = intents.get(paymentIntentId);
+        if (intent != null) {
+            intent.status = status;
+        }
+    }
+
+    public void registerIntent(String id, long amount, String currency, String status, Long orderId, Long listingId) {
+        intents.put(id, new StubIntent(
+                id,
+                amount,
+                currency,
+                status,
+                orderId != null ? String.valueOf(orderId) : "",
+                listingId != null ? String.valueOf(listingId) : ""
+        ));
+    }
+
+    public void setBeforeRetrieveHook(Runnable hook) {
+        this.beforeRetrieveHook = hook;
+    }
+
     public List<RecordedRequest> getRequests() {
         return requests;
     }
 
     public void clearRequests() {
         requests.clear();
+        intents.clear();
         failNextRequest.set(false);
+        beforeRetrieveHook = null;
     }
 
     private void handlePaymentIntents(HttpExchange exchange) throws IOException {
+        String method = exchange.getRequestMethod();
+        String path = exchange.getRequestURI().getPath();
         String rawBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-        requests.add(new RecordedRequest(
-                exchange.getRequestMethod(),
-                exchange.getRequestURI().getPath(),
-                rawBody,
-                parseFormParams(rawBody)
-        ));
+        requests.add(new RecordedRequest(method, path, rawBody, parseFormParams(rawBody)));
 
         if (failNextRequest.get()) {
             byte[] err = """
-                    {"error":{"type":"invalid_request_error","message":"Simulated Stripe API failure"}}
+                    {"error":{"type":"api_error","message":"Simulated Stripe API failure"}}
                     """.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(400, err.length);
+            exchange.sendResponseHeaders(500, err.length);
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(err);
             }
             return;
         }
 
+        if ("GET".equalsIgnoreCase(method) && path.startsWith("/v1/payment_intents/")) {
+            Runnable hook = this.beforeRetrieveHook;
+            if (hook != null) {
+                hook.run();
+            }
+            String piId = path.substring("/v1/payment_intents/".length());
+            StubIntent found = intents.get(piId);
+            if (found == null) {
+                byte[] err = ("{\"error\":{\"type\":\"invalid_request_error\",\"code\":\"resource_missing\",\"message\":\"No such payment_intent: " + piId + "\"}}")
+                        .getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(404, err.length);
+                try (OutputStream os = exchange.getResponseBody()) {
+                    os.write(err);
+                }
+                return;
+            }
+            byte[] bytes = serializeIntent(found).getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+            return;
+        }
+
         Map<String, String> params = parseFormParams(rawBody);
-        String amount = params.getOrDefault("amount", "0");
+        long amount = Long.parseLong(params.getOrDefault("amount", "0"));
         String currency = params.getOrDefault("currency", "usd");
         String id = "pi_stub_" + sequence.getAndIncrement();
-        String responseJson = String.format("""
-                {
-                  "id": "%s",
-                  "object": "payment_intent",
-                  "amount": %s,
-                  "currency": "%s",
-                  "client_secret": "%s_secret_stub",
-                  "status": "requires_payment_method",
-                  "metadata": {
-                    "order_id": "%s",
-                    "listing_id": "%s"
-                  }
-                }
-                """,
+        StubIntent created = new StubIntent(
                 id,
                 amount,
                 currency,
-                id,
+                "succeeded",
                 params.getOrDefault("metadata[order_id]", ""),
                 params.getOrDefault("metadata[listing_id]", "")
         );
+        intents.put(id, created);
 
-        byte[] bytes = responseJson.getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = serializeIntent(created).getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(200, bytes.length);
         try (OutputStream os = exchange.getResponseBody()) {
             os.write(bytes);
         }
+    }
+
+    private String serializeIntent(StubIntent i) {
+        StringBuilder meta = new StringBuilder();
+        if (i.orderId != null && !i.orderId.isBlank()) {
+            meta.append("\"order_id\": \"").append(i.orderId).append("\"");
+        }
+        if (i.listingId != null && !i.listingId.isBlank()) {
+            if (!meta.isEmpty()) meta.append(", ");
+            meta.append("\"listing_id\": \"").append(i.listingId).append("\"");
+        }
+        return String.format("""
+                {
+                  "id": "%s",
+                  "object": "payment_intent",
+                  "amount": %d,
+                  "currency": "%s",
+                  "client_secret": "%s_secret_stub",
+                  "status": "%s",
+                  "latest_charge": "ch_stub_%s",
+                  "metadata": {
+                    %s
+                  }
+                }
+                """,
+                i.id,
+                i.amount,
+                i.currency,
+                i.id,
+                i.status,
+                i.id,
+                meta
+        );
     }
 
     private Map<String, String> parseFormParams(String rawBody) {

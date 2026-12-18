@@ -109,13 +109,13 @@ class MoneyValidationIntegrationTest extends CharacterizationHttpTestSupport {
         assertThat(orderTooSmall.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
         assertThat(orderTooSmall.getBody().get("data").get("minAmountCents").asLong()).isEqualTo(1_000L);
 
-        // Confirm payment (listingId direct purchase) -> also fails with 422
-        ResponseEntity<JsonNode> confirmTooSmall = postJson("/api/v1/payments/confirm", buyer, Map.of(
-                "paymentIntentId", "pi_min_test",
-                "listingId", cheapListing.getId()
+        // Initialize PaymentIntent for listing below 1000 cents -> fails with 422
+        ResponseEntity<JsonNode> intentTooSmall = postJson("/api/v1/payments/create-intent", buyer, Map.of(
+                "listingId", cheapListing.getId(),
+                "amount", 999
         ));
-        assertThat(confirmTooSmall.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
-        assertThat(confirmTooSmall.getBody().get("data").get("minAmountCents").asLong()).isEqualTo(1_000L);
+        assertThat(intentTooSmall.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(intentTooSmall.getBody().get("data").get("minAmountCents").asLong()).isEqualTo(1_000L);
 
         // 2. Job proposal hire below 1000 cents (999 cents) -> 422
         ResponseEntity<JsonNode> jobResp = postJson("/api/v1/jobs", buyer, Map.of(

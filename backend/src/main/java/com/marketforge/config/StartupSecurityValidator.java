@@ -1,5 +1,6 @@
 package com.marketforge.config;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -34,6 +35,9 @@ public class StartupSecurityValidator implements ApplicationListener<Application
     @Value("${app.security.strict:false}")
     private boolean strictSecurity;
 
+    @Value("${marketforge.payments.mock-enabled:false}")
+    private boolean mockPaymentsEnabled;
+
     private static final String JWT_DEFAULT = "marketforge-super-secret-key-please-change-in-production-2026";
     private static final int JWT_MIN_LENGTH = 32;
 
@@ -43,8 +47,19 @@ public class StartupSecurityValidator implements ApplicationListener<Application
         this.environment = environment;
     }
 
+    @PostConstruct
+    public void validateOnInit() {
+        boolean isProd = Arrays.stream(environment.getActiveProfiles())
+                .anyMatch(p -> p.equalsIgnoreCase("prod") || p.equalsIgnoreCase("production"));
+        if (isProd && mockPaymentsEnabled) {
+            throw new IllegalStateException(
+                    "SECURITY: marketforge.payments.mock-enabled cannot be true when prod profile is active");
+        }
+    }
+
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
+        validateOnInit();
         boolean isProd = Arrays.stream(environment.getActiveProfiles())
                 .anyMatch(p -> p.equalsIgnoreCase("prod") || p.equalsIgnoreCase("production"));
 

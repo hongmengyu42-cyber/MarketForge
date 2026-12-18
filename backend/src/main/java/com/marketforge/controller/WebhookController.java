@@ -1,9 +1,6 @@
 package com.marketforge.controller;
 
-import com.marketforge.entity.Order;
-import com.marketforge.repository.OrderRepository;
-import com.marketforge.service.LedgerService;
-import com.marketforge.service.NotificationService;
+import com.marketforge.service.OrderPaymentTxService;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
@@ -15,16 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
-
 /**
- * FIX #5: Stripe Webhook Controller with cryptographic signature verification.
- *
- * Every event arriving at /api/v1/webhooks/stripe is verified against the
- * STRIPE_WEBHOOK_SECRET before being processed. Requests that fail signature
- * verification are rejected with HTTP 400 — they are never acted upon.
- *
- * This prevents an attacker from faking payment success by posting crafted JSON.
+ * Stripe Webhook Controller with cryptographic signature verification.
  */
 @Slf4j
 @RestController
@@ -32,17 +21,14 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class WebhookController {
 
-    private final OrderRepository orderRepository;
-    private final LedgerService ledgerService;
-    private final NotificationService notificationService;
+    private final OrderPaymentTxService orderPaymentTxService;
 
     @Value("${stripe.webhook-secret:whsec_placeholder}")
     private String webhookSecret;
 
-    /**
-     * Stripe sends the raw request body and a Stripe-Signature header.
-     * We MUST read the raw body bytes and verify the HMAC before deserializing.
-     */
+    @Value("${marketforge.payments.mock-enabled:false}")
+    private boolean mockPaymentsEnabled;
+
     @PostMapping(value = "/stripe", consumes = "application/json")
     public ResponseEntity<String> handleStripeWebhook(
             @RequestBody String payload,
@@ -53,14 +39,15 @@ public class WebhookController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing signature header");
         }
 
-        // If running in mock mode (placeholder secret), skip verification but still log.
-        boolean isMock = webhookSecret == null || webhookSecret.isBlank() || webhookSecret.contains("placeholder");
-        if (isMock) {
-            log.warn("Stripe webhook signature verification SKIPPED (mock mode — set STRIPE_WEBHOOK_SECRET in production)");
-            return ResponseEntity.ok("mock_ack");
+        boolean placeholderSecret = webhookSecret == null || webhookSecret.isBlank() || webhookSecret.contains("placeholder");
+        if (placeholderSecret) {
+            if (mockPaymentsEnabled) {
+                log.warn("Stripe webhook signature verification SKIPPED (explicit mock-enabled mode)");
+                return ResponseEntity.ok("mock_ack");
+            }
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Webhook secret not configured");
         }
 
-        // Cryptographic signature verification
         Event event;
         try {
             event = Webhook.constructEvent(payload, sigHeader, webhookSecret);
@@ -71,7 +58,6 @@ public class WebhookController {
 
         log.info("Verified Stripe webhook event: {} ({})", event.getType(), event.getId());
 
-        // Process events
         switch (event.getType()) {
             case "payment_intent.succeeded" -> handlePaymentIntentSucceeded(event);
             case "payment_intent.payment_failed" -> handlePaymentIntentFailed(event);
@@ -86,27 +72,20 @@ public class WebhookController {
         try {
             PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer()
                     .getObject().orElseThrow();
-            String orderId = pi.getMetadata().get("order_id");
-            if (orderId == null) return;
-
-            Optional<Order> orderOpt = orderRepository.findById(Long.parseLong(orderId));
-            if (orderOpt.isEmpty()) {
-                log.warn("Webhook: payment_intent.succeeded for unknown order_id={}", orderId);
+            String orderIdStr = pi.getMetadata() != null ? pi.getMetadata().get("order_id") : null;
+            if (orderIdStr == null || orderIdStr.isBlank()) {
                 return;
             }
-            Order order = orderOpt.get();
-
-            // Idempotency guard — only transition if still pending
-            if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT) {
-                order.setStatus(Order.OrderStatus.IN_PROGRESS);
-                order.setStripePaymentIntentId(pi.getId());
-                orderRepository.save(order);
-                ledgerService.recordEscrowCapture(order);
-                notificationService.send(order.getSeller(), "order", "Payment Confirmed",
-                        "Payment confirmed for order #" + order.getOrderNumber() + ". You may begin work!",
-                        "/orders/" + order.getId());
-                log.info("Webhook: Order #{} moved to IN_PROGRESS via payment_intent.succeeded", order.getOrderNumber());
-            }
+            Long orderId = Long.parseLong(orderIdStr.trim());
+            orderPaymentTxService.confirmVerifiedPayment(
+                    null,
+                    orderId,
+                    pi.getId(),
+                    pi.getAmount(),
+                    pi.getCurrency(),
+                    pi.getLatestCharge(),
+                    true
+            );
         } catch (Exception e) {
             log.error("Error processing payment_intent.succeeded webhook", e);
         }
@@ -116,19 +95,13 @@ public class WebhookController {
         try {
             PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer()
                     .getObject().orElseThrow();
-            String orderId = pi.getMetadata().get("order_id");
-            if (orderId == null) return;
-
-            orderRepository.findById(Long.parseLong(orderId)).ifPresent(order -> {
-                if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT) {
-                    order.setStatus(Order.OrderStatus.CANCELLED);
-                    orderRepository.save(order);
-                    notificationService.send(order.getBuyer(), "order", "Payment Failed",
-                            "Payment for order #" + order.getOrderNumber() + " failed. Please try again.",
-                            "/orders/" + order.getId());
-                    log.info("Webhook: Order #{} CANCELLED due to payment failure", order.getOrderNumber());
-                }
-            });
+            String orderIdStr = pi.getMetadata() != null ? pi.getMetadata().get("order_id") : null;
+            if (orderIdStr == null || orderIdStr.isBlank()) {
+                return;
+            }
+            orderPaymentTxService.cancelPendingPaymentFromWebhook(
+                    Long.parseLong(orderIdStr.trim()),
+                    "Stripe webhook payment_intent.payment_failed");
         } catch (Exception e) {
             log.error("Error processing payment_intent.payment_failed webhook", e);
         }
@@ -138,16 +111,13 @@ public class WebhookController {
         try {
             PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer()
                     .getObject().orElseThrow();
-            String orderId = pi.getMetadata().get("order_id");
-            if (orderId == null) return;
-
-            orderRepository.findById(Long.parseLong(orderId)).ifPresent(order -> {
-                if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT) {
-                    order.setStatus(Order.OrderStatus.CANCELLED);
-                    orderRepository.save(order);
-                    log.info("Webhook: Order #{} CANCELLED due to payment_intent.canceled", order.getOrderNumber());
-                }
-            });
+            String orderIdStr = pi.getMetadata() != null ? pi.getMetadata().get("order_id") : null;
+            if (orderIdStr == null || orderIdStr.isBlank()) {
+                return;
+            }
+            orderPaymentTxService.cancelPendingPaymentFromWebhook(
+                    Long.parseLong(orderIdStr.trim()),
+                    "Stripe webhook payment_intent.canceled");
         } catch (Exception e) {
             log.error("Error processing payment_intent.canceled webhook", e);
         }

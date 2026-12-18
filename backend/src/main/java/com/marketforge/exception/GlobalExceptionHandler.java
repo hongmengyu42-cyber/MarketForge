@@ -1,6 +1,7 @@
 package com.marketforge.exception;
 
 import com.marketforge.dto.response.ApiResponse;
+import com.marketforge.exception.PaymentGatewayException;
 import jakarta.persistence.LockTimeoutException;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PessimisticLockException;
@@ -37,6 +38,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    @ExceptionHandler(PaymentGatewayException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handlePaymentGateway(PaymentGatewayException ex) {
+        log.error("Payment gateway failure [{}]: {}", ex.getCode(), ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message(ex.getMessage())
+                        .data(Map.of("error", ex.getCode()))
+                        .build());
     }
 
     @ExceptionHandler(ConflictException.class)
