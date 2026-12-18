@@ -204,6 +204,7 @@ public class OrderService {
         order.setStatus(Order.OrderStatus.DELIVERED);
         order.setDeliveredAt(LocalDateTime.now());
         order.setAutoReleaseAt(LocalDateTime.now().plusHours(72));
+        order.setAutoReleaseWarningSentAt(null);
         orderRepository.save(order);
 
         recordTransition(order, prev, Order.OrderStatus.DELIVERED, OrderStateMachine.ActorType.SELLER, seller,

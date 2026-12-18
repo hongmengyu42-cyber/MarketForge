@@ -8,8 +8,11 @@ import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
 import com.marketforge.repository.*;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,10 +20,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Service
@@ -32,6 +37,13 @@ public class ReviewService {
     private final ListingRepository listingRepository;
     private final SellerProfileRepository sellerProfileRepository;
     private final NotificationService notificationService;
+    private final OrderSchedulerWorker schedulerWorker;
+
+    @Autowired(required = false)
+    private MeterRegistry meterRegistry;
+
+    @Value("${marketforge.scheduler.batch-size:50}")
+    private int batchSize;
 
     @Transactional(readOnly = true)
     public Page<ReviewDto> getListingReviews(Long listingId, int page, int size) {
@@ -260,18 +272,50 @@ public class ReviewService {
         return ReviewDto.from(reviewRepository.save(review));
     }
 
-    @Scheduled(fixedRate = 3600000)
-    @Transactional
+    @Scheduled(fixedRateString = "${marketforge.scheduler.warning-sweep-ms:3600000}")
     public void autoRevealExpiredReviews() {
         LocalDateTime now = LocalDateTime.now();
-        List<Review> expired = reviewRepository.findByIsRevealedFalseAndAutoRevealAtBefore(now);
-        for (Review r : expired) {
-            r.setIsRevealed(true);
-            r.setRevealedAt(now);
-            reviewRepository.save(r);
-            if (r.getListing() != null) recalculateListingStats(r.getListing());
-            if (r.getSeller() != null) recalculateSellerReputation(r.getSeller().getId());
-            log.info("Auto-revealed review #{} after 14-day window", r.getId());
+        List<Long> excludedIds = new ArrayList<>();
+        excludedIds.add(-1L);
+
+        for (int attempt = 0; attempt < Math.max(1, batchSize); attempt++) {
+            AtomicReference<Long> claimedIdRef = new AtomicReference<>();
+            try {
+                Optional<OrderSchedulerWorker.ReviewRevealOutcome> revealedOpt =
+                        schedulerWorker.claimAndRevealNextReview(now, excludedIds, claimedIdRef);
+                if (revealedOpt.isEmpty()) {
+                    if (claimedIdRef.get() != null) {
+                        excludedIds.add(claimedIdRef.get());
+                        continue;
+                    }
+                    break;
+                }
+                OrderSchedulerWorker.ReviewRevealOutcome outcome = revealedOpt.get();
+                excludedIds.add(outcome.reviewId());
+                if (outcome.listingId() != null) {
+                    listingRepository.findById(outcome.listingId()).ifPresent(this::recalculateListingStats);
+                }
+                if (outcome.sellerId() != null) {
+                    recalculateSellerReputation(outcome.sellerId());
+                }
+                if (meterRegistry != null) {
+                    meterRegistry.counter("marketforge.scheduler.processed", "job", "review_reveal").increment();
+                }
+                log.info("Auto-revealed review #{} after 14-day window", outcome.reviewId());
+            } catch (Exception e) {
+                Long failedId = claimedIdRef.get();
+                if (failedId != null) {
+                    excludedIds.add(failedId);
+                }
+                if (meterRegistry != null) {
+                    meterRegistry.counter("marketforge.scheduler.failures", "job", "review_reveal").increment();
+                }
+                log.error("SCHEDULER_FAILURE job=review_reveal reviewId={} message={}",
+                        failedId, e.getMessage(), e);
+                if (failedId == null) {
+                    break;
+                }
+            }
         }
     }
 

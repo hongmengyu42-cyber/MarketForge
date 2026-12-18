@@ -249,35 +249,4 @@ public class OrderPaymentTxService {
                 .build());
         lockReleaseService.releaseLinkedLocks(order);
     }
-
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
-    public boolean expirePendingPaymentOrder(Long orderId, LocalDateTime cutoff) {
-        lockTimeoutService.applyLockTimeout();
-        Order order = orderRepository.findByIdForUpdate(orderId).orElse(null);
-        if (order == null
-                || order.getStatus() != Order.OrderStatus.PENDING_PAYMENT
-                || order.getPaymentExpiresAt() == null
-                || order.getPaymentExpiresAt().isAfter(cutoff)) {
-            return false;
-        }
-        Order.OrderStatus prev = orderStateMachine.requireTransition(
-                order, Order.OrderStatus.CANCELLED, OrderStateMachine.ActorType.SYSTEM);
-        order.setStatus(Order.OrderStatus.CANCELLED);
-        order.setRefundStatus(Order.RefundStatus.NONE);
-        order.setPaymentExpiresAt(null);
-        order.setAutoReleaseAt(null);
-        orderRepository.save(order);
-
-        transitionRepository.save(OrderStatusTransition.builder()
-                .order(order)
-                .fromStatus(prev.name().toLowerCase())
-                .toStatus(Order.OrderStatus.CANCELLED.name().toLowerCase())
-                .triggeredBy(null)
-                .actor("SYSTEM")
-                .reason("Expired after pending payment timeout")
-                .build());
-
-        lockReleaseService.releaseLinkedLocks(order);
-        return true;
-    }
 }
