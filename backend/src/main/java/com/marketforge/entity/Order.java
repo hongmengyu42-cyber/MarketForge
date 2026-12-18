@@ -110,6 +110,9 @@ public class Order {
     @Column(name = "auto_release_at")
     private LocalDateTime autoReleaseAt;
 
+    @Column(name = "auto_release_warning_sent_at")
+    private LocalDateTime autoReleaseWarningSentAt;
+
     @Column(name = "released_at")
     private LocalDateTime releasedAt;
 

@@ -26,6 +26,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT o FROM Order o WHERE o.id = :id")
     Optional<Order> findByIdForUpdate(@Param("id") Long id);
 
+    @Query("SELECT o FROM Order o LEFT JOIN FETCH o.buyer LEFT JOIN FETCH o.seller LEFT JOIN FETCH o.listing WHERE o.id = :id")
+    Optional<Order> findByIdWithParties(@Param("id") Long id);
+
     @Query("SELECT o FROM Order o LEFT JOIN FETCH o.listing l LEFT JOIN FETCH l.images " +
            "LEFT JOIN FETCH o.buyer LEFT JOIN FETCH o.seller " +
            "WHERE o.buyer.id = :buyerId ORDER BY o.createdAt DESC")
@@ -61,6 +64,50 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Query("SELECT o.id FROM Order o WHERE o.status = 'PENDING_PAYMENT' AND o.paymentExpiresAt IS NOT NULL AND o.paymentExpiresAt <= :now")
     List<Long> findExpiredPendingPaymentOrderIds(@Param("now") LocalDateTime now);
+
+    @Query(value = """
+            SELECT id FROM orders
+            WHERE status = 'DELIVERED'
+              AND auto_release_at IS NOT NULL
+              AND auto_release_at <= :now
+              AND id NOT IN (:excludedIds)
+            ORDER BY auto_release_at ASC, id ASC
+            FOR UPDATE SKIP LOCKED
+            LIMIT 1
+            """, nativeQuery = true)
+    Optional<Long> claimNextDeliveredOrderForAutoRelease(
+            @Param("now") LocalDateTime now,
+            @Param("excludedIds") List<Long> excludedIds);
+
+    @Query(value = """
+            SELECT id FROM orders
+            WHERE status = 'PENDING_PAYMENT'
+              AND payment_expires_at IS NOT NULL
+              AND payment_expires_at <= :cutoff
+              AND id NOT IN (:excludedIds)
+            ORDER BY payment_expires_at ASC, id ASC
+            FOR UPDATE SKIP LOCKED
+            LIMIT 1
+            """, nativeQuery = true)
+    Optional<Long> claimNextExpiredPendingPaymentOrder(
+            @Param("cutoff") LocalDateTime cutoff,
+            @Param("excludedIds") List<Long> excludedIds);
+
+    @Query(value = """
+            SELECT id FROM orders
+            WHERE status = 'DELIVERED'
+              AND auto_release_at IS NOT NULL
+              AND auto_release_warning_sent_at IS NULL
+              AND auto_release_at BETWEEN :from AND :to
+              AND id NOT IN (:excludedIds)
+            ORDER BY auto_release_at ASC, id ASC
+            FOR UPDATE SKIP LOCKED
+            LIMIT 1
+            """, nativeQuery = true)
+    Optional<Long> claimNextDeliveredOrderForWarning(
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to,
+            @Param("excludedIds") List<Long> excludedIds);
 
     Page<Order> findAll(Pageable pageable);
 
