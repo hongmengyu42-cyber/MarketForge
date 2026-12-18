@@ -40,6 +40,7 @@ public class OrderService {
     private final DisputeRepository disputeRepository;
     private final LockTimeoutService lockTimeoutService;
     private final OrderStateMachine orderStateMachine;
+    private final PendingOrderLockReleaseService lockReleaseService;
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
     private final EmailService emailService;
@@ -542,6 +543,7 @@ public class OrderService {
             order.setStatus(Order.OrderStatus.CANCELLED);
             orderRepository.save(order);
             recordTransition(order, prev, Order.OrderStatus.CANCELLED, actorType, user, "Unpaid order cancelled");
+            lockReleaseService.releaseLinkedLocks(order);
             return getOrder(user, orderId);
         }
 
@@ -626,6 +628,7 @@ public class OrderService {
                     orderRepository.save(order);
                     recordTransition(order, prev, Order.OrderStatus.CANCELLED,
                             OrderStateMachine.ActorType.ADMIN, admin, trimmedReason);
+                    lockReleaseService.releaseLinkedLocks(order);
                 } else {
                     if (order.getReleasedMilestoneAmount() != null && order.getReleasedMilestoneAmount() > 0L) {
                         throw new BusinessException("MILESTONES_PARTIALLY_RELEASED",
@@ -638,6 +641,7 @@ public class OrderService {
                     orderRepository.save(order);
                     recordTransition(order, prev, Order.OrderStatus.CANCELLED,
                             OrderStateMachine.ActorType.ADMIN, admin, trimmedReason);
+                    lockReleaseService.releaseLinkedLocks(order);
                     ledgerService.recordRefund(order, order.getAmountTotal(),
                             "order:" + order.getId() + ":refund:admin:cancel");
                 }

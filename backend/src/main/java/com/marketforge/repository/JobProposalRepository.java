@@ -27,6 +27,10 @@ public interface JobProposalRepository extends JpaRepository<JobProposal, Long> 
     @Query("SELECT p FROM JobProposal p WHERE p.job.id = :jobId AND p.freelancer.id = :freelancerId")
     Optional<JobProposal> findByJobIdAndFreelancerIdForUpdate(@Param("jobId") Long jobId, @Param("freelancerId") Long freelancerId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM JobProposal p WHERE p.job.id = :jobId")
+    List<JobProposal> findByJobIdForUpdate(@Param("jobId") Long jobId);
+
     List<JobProposal> findByJobIdOrderByCreatedAtDesc(Long jobId);
 
     Page<JobProposal> findByFreelancerIdOrderByCreatedAtDesc(Long freelancerId, Pageable pageable);

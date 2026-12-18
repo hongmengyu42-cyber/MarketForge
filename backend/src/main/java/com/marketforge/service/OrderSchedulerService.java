@@ -32,6 +32,7 @@ public class OrderSchedulerService {
     private final OrderStatusTransitionRepository transitionRepository;
     private final LockTimeoutService lockTimeoutService;
     private final OrderStateMachine orderStateMachine;
+    private final OrderPaymentTxService orderPaymentTxService;
     private final OrderService orderService;
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
@@ -58,6 +59,32 @@ public class OrderSchedulerService {
                 log.error("Failed to auto-release order #{}: {}", order.getOrderNumber(), e.getMessage(), e);
             }
         }
+    }
+
+    @Scheduled(fixedDelayString = "${marketforge.orders.pending-payment-sweep-ms:300000}")
+    public void expirePendingPaymentOrders() {
+        expirePendingPaymentOrders(LocalDateTime.now());
+    }
+
+    public int expirePendingPaymentOrders(LocalDateTime cutoff) {
+        List<Long> expiredIds = orderRepository.findExpiredPendingPaymentOrderIds(cutoff);
+        if (expiredIds.isEmpty()) {
+            return 0;
+        }
+        int cancelledCount = 0;
+        for (Long orderId : expiredIds) {
+            try {
+                if (orderPaymentTxService.expirePendingPaymentOrder(orderId, cutoff)) {
+                    cancelledCount++;
+                }
+            } catch (Exception e) {
+                log.error("Failed to expire pending payment order #{}: {}", orderId, e.getMessage(), e);
+            }
+        }
+        if (cancelledCount > 0) {
+            log.info("Pending-payment expiry scheduler: cancelled {} overdue unpaid order(s)", cancelledCount);
+        }
+        return cancelledCount;
     }
 
     /**
