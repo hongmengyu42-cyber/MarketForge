@@ -149,10 +149,13 @@ export interface OrderStatusTransition {
   createdAt: string;
 }
 
+export type RefundStatus = 'NONE' | 'PENDING_STRIPE_REFUND' | 'REFUNDED' | 'FAILED';
+
 export interface Order {
   id: number;
   orderNumber: string;
   status: string;
+  refundStatus?: RefundStatus | string | null;
   amountTotal: number;
   platformFeeAmount: number;
   sellerPayoutAmount: number;

@@ -462,6 +462,11 @@ export default function WalletPage() {
                               Platform Fee
                             </span>
                           )}
+                          {tx.type === 'REFUND' && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+                              Refund
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span
@@ -869,8 +874,14 @@ export default function WalletPage() {
                       <div className="text-xs text-gray-500 mt-1">
                         Issue Date: {new Date(invoice.issueDate).toLocaleDateString()}
                       </div>
-                      <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                        {invoice.status}
+                      <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                        invoice.status?.toUpperCase() === 'RELEASED' || invoice.status?.toUpperCase() === 'COMPLETED'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : invoice.status?.toUpperCase() === 'FAILED'
+                          ? 'bg-red-100 text-red-800'
+                          : 'bg-gray-100 text-gray-700'
+                      }`}>
+                        {invoice.status || 'Status unavailable'}
                       </span>
                     </div>
                   </div>
@@ -908,8 +919,14 @@ export default function WalletPage() {
                             {invoice.serviceTitle}
                             <span className="block text-[11px] text-gray-500">Order #{invoice.orderNumber}</span>
                           </td>
-                          <td className="p-3 text-right font-medium text-emerald-600">
-                            {invoice.escrowStatus}
+                          <td className={`p-3 text-right font-medium ${
+                            invoice.escrowStatus?.toUpperCase() === 'RELEASED' || invoice.escrowStatus?.toUpperCase() === 'REFUNDED'
+                              ? 'text-emerald-700'
+                              : invoice.escrowStatus?.toUpperCase() === 'FAILED'
+                              ? 'text-red-700'
+                              : 'text-gray-700'
+                          }`}>
+                            {invoice.escrowStatus || 'Status unavailable'}
                           </td>
                           <td className="p-3 text-right font-bold text-gray-900">
                             {formatCurrency(invoice.subtotal)}

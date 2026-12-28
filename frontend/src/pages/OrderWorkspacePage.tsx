@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ordersApi, reviewsApi, disputesApi, vaultApi } from '@/api';
 import { useAuthStore } from '@/store';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
-import { formatPrice, formatDate, getStatusColor, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
+import { formatPrice, formatDate, getStatusColor, getRefundStatusMeta, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
 import type { Order, OrderMilestone, OrderReviewStatus, CreateReviewData } from '@/types';
 import IpCertificateModal from '@/components/modals/IpCertificateModal';
 import {
@@ -491,6 +491,31 @@ export default function OrderWorkspacePage() {
           </span>
         </div>
       </div>
+
+      {/* ──── REFUND STATUS BANNER (HONEST SETTLEMENT STATE) ──── */}
+      {(order.status.toLowerCase() === 'refunded' || (order.refundStatus && order.refundStatus !== 'NONE')) && (() => {
+        const refundMeta = getRefundStatusMeta(order.refundStatus);
+        return (
+          <div className={`rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            refundMeta.isComplete
+              ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800/40'
+              : refundMeta.code === 'FAILED'
+              ? 'bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800/40'
+              : refundMeta.code === 'PENDING_STRIPE_REFUND'
+              ? 'bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-800/40'
+              : 'bg-slate-50 border-slate-200 dark:bg-slate-800/40 dark:border-slate-700'
+          }`}>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className={refundMeta.badgeClass}>{refundMeta.label}</span>
+              </div>
+              <p className={`text-sm font-medium ${refundMeta.textClass}`}>
+                {refundMeta.description}
+              </p>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ──── ACTIVE DISPUTE BANNER (IF DISPUTED) ──── */}
       {order.status.toLowerCase() === 'disputed' && (

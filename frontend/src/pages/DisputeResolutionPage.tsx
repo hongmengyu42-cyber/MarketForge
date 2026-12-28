@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { disputesApi } from '@/api';
 import { useAuthStore } from '@/store';
-import { formatPrice, formatDate, getInitials } from '@/utils';
+import { formatPrice, formatDate, getInitials, getRefundStatusMeta } from '@/utils';
 import type { Dispute } from '@/types';
 import {
   Shield,
@@ -366,10 +366,27 @@ export default function DisputeResolutionPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-2xl bg-white border border-emerald-100 text-center">
               <span className="text-xs font-semibold text-gray-500 block">Buyer Refund</span>
-              <span className="text-2xl font-black text-emerald-700">
-                {formatPrice(dispute.refundAmount, dispute.currency)}
-              </span>
-              <p className="text-[10px] text-gray-400 mt-0.5">Credited back to Client</p>
+              {(() => {
+                const refundMeta =
+                  dispute.refundAmount > 0
+                    ? getRefundStatusMeta(dispute.order?.refundStatus)
+                    : null;
+                return (
+                  <>
+                    <span className={`text-2xl font-black ${refundMeta ? refundMeta.textClass : 'text-gray-900'}`}>
+                      {formatPrice(dispute.refundAmount, dispute.currency)}
+                    </span>
+                    {refundMeta ? (
+                      <div className="mt-1.5 space-y-1">
+                        <span className={refundMeta.badgeClass}>{refundMeta.label}</span>
+                        <p className="text-[11px] text-gray-600">{refundMeta.description}</p>
+                      </div>
+                    ) : (
+                      <p className="text-[10px] text-gray-400 mt-0.5">No refund awarded</p>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
             <div className="p-4 rounded-2xl bg-white border border-emerald-100 text-center">
