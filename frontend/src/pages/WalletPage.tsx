@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { walletApi } from '@/api';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { parseUsdInputToCentsStrict } from '@/utils';
 import type { WalletData, WalletTransaction, PayoutRequest, InvoiceData } from '@/types';
 import {
@@ -44,6 +45,7 @@ function formatDate(dateStr?: string): string {
 
 export default function WalletPage() {
   const queryClient = useQueryClient();
+  const featureFlags = useFeatureFlags();
   const [filterType, setFilterType] = useState<'ALL' | 'EARNINGS' | 'ESCROW' | 'WITHDRAWAL'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -662,41 +664,45 @@ export default function WalletPage() {
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-slate-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-800/60 has-[:checked]:border-primary-600 dark:has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50/30 dark:has-[:checked]:bg-primary-950/30">
-                    <input
-                      type="radio"
-                      name="payoutMethod"
-                      value="BANK_TRANSFER"
-                      checked={withdrawMethod === 'BANK_TRANSFER'}
-                      onChange={() => setWithdrawMethod('BANK_TRANSFER')}
-                      className="text-primary-600 focus:ring-primary-500"
-                    />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-1.5 text-sm font-bold text-gray-900 dark:text-white">
-                        <Building className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        Direct Bank Wire / ACH
-                      </div>
-                      <p className="text-xs text-gray-500 dark:text-slate-400">1-3 business days standard bank routing</p>
-                    </div>
-                  </label>
+                  {featureFlags.nonStripePayoutsEnabled && (
+                    <>
+                      <label className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-slate-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-800/60 has-[:checked]:border-primary-600 dark:has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50/30 dark:has-[:checked]:bg-primary-950/30">
+                        <input
+                          type="radio"
+                          name="payoutMethod"
+                          value="BANK_TRANSFER"
+                          checked={withdrawMethod === 'BANK_TRANSFER'}
+                          onChange={() => setWithdrawMethod('BANK_TRANSFER')}
+                          className="text-primary-600 focus:ring-primary-500"
+                        />
+                        <div className="flex-1">
+                          <div className="flex items-center gap-1.5 text-sm font-bold text-gray-900 dark:text-white">
+                            <Building className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                            Direct Bank Wire / ACH
+                          </div>
+                          <p className="text-xs text-gray-500 dark:text-slate-400">1-3 business days standard bank routing</p>
+                        </div>
+                      </label>
 
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-slate-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-800/60 has-[:checked]:border-primary-600 dark:has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50/30 dark:has-[:checked]:bg-primary-950/30">
-                    <input
-                      type="radio"
-                      name="payoutMethod"
-                      value="PAYPAL"
-                      checked={withdrawMethod === 'PAYPAL'}
-                      onChange={() => setWithdrawMethod('PAYPAL')}
-                      className="text-primary-600 focus:ring-primary-500"
-                    />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-1.5 text-sm font-bold text-gray-900 dark:text-white">
-                        <ExternalLink className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                        PayPal Account
-                      </div>
-                      <p className="text-xs text-gray-500 dark:text-slate-400">Sent directly to your PayPal registered email</p>
-                    </div>
-                  </label>
+                      <label className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-slate-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-800/60 has-[:checked]:border-primary-600 dark:has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50/30 dark:has-[:checked]:bg-primary-950/30">
+                        <input
+                          type="radio"
+                          name="payoutMethod"
+                          value="PAYPAL"
+                          checked={withdrawMethod === 'PAYPAL'}
+                          onChange={() => setWithdrawMethod('PAYPAL')}
+                          className="text-primary-600 focus:ring-primary-500"
+                        />
+                        <div className="flex-1">
+                          <div className="flex items-center gap-1.5 text-sm font-bold text-gray-900 dark:text-white">
+                            <ExternalLink className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                            PayPal Account
+                          </div>
+                          <p className="text-xs text-gray-500 dark:text-slate-400">Sent directly to your PayPal registered email</p>
+                        </div>
+                      </label>
+                    </>
+                  )}
                 </div>
               </div>
 

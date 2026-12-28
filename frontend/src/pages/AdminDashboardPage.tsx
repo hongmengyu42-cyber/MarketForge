@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '@/api';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { formatPrice, formatDate, getInitials } from '@/utils';
 import {
   Shield,
@@ -25,6 +26,7 @@ import type { DashboardStats, Dispute, Listing, User, EmailLog, PayoutRequest } 
 
 export default function AdminDashboardPage() {
   const queryClient = useQueryClient();
+  const featureFlags = useFeatureFlags();
   const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'listings' | 'orders' | 'payouts' | 'disputes' | 'emails'>('overview');
   const [payoutFilter, setPayoutFilter] = useState<'ALL' | 'PENDING' | 'COMPLETED' | 'REJECTED'>('ALL');
   const [previewEmail, setPreviewEmail] = useState<EmailLog | null>(null);
@@ -1142,12 +1144,16 @@ export default function AdminDashboardPage() {
                 >
                   <option value="refund_buyer">Refund Buyer (100% refund from Escrow)</option>
                   <option value="payout_seller">Payout Seller (100% release deliverable)</option>
-                  <option value="split_50_50">Split 50 / 50 (Fair compromise)</option>
-                  <option value="custom_split">Custom Split ($X Refund / $Y Payout)</option>
+                  {featureFlags.customSplitDisputesEnabled && (
+                    <>
+                      <option value="split_50_50">Split 50 / 50 (Fair compromise)</option>
+                      <option value="custom_split">Custom Split ($X Refund / $Y Payout)</option>
+                    </>
+                  )}
                 </select>
               </div>
 
-              {verdict === 'custom_split' && (
+              {featureFlags.customSplitDisputesEnabled && verdict === 'custom_split' && (
                 <div className="grid grid-cols-2 gap-3 p-3 bg-gray-50 dark:bg-slate-800/60 rounded-2xl border border-gray-200 dark:border-slate-700">
                   <div>
                     <label className="block text-[11px] font-bold text-gray-700 dark:text-slate-300 mb-1">

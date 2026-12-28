@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore, useUIStore } from '@/store';
 import { authApi } from '@/api';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import MainLayout from '@/layouts/MainLayout';
 import AuthModal from '@/components/modals/AuthModal';
 
@@ -43,6 +44,12 @@ function ProtectedRoute({ children, adminOnly = false }: { children: React.React
   if (!isAuthenticated) return <Navigate to="/" replace />;
   if (adminOnly && !user?.isAdmin) return <Navigate to="/" replace />;
   return <>{children}</>;
+}
+
+function AssessmentsGate() {
+  const { assessmentsEnabled } = useFeatureFlags();
+  if (!assessmentsEnabled) return <Navigate to="/" replace />;
+  return <AssessmentsPage />;
 }
 
 export default function App() {
@@ -126,7 +133,7 @@ export default function App() {
             <Route path="/saved" element={
               <ProtectedRoute><SavedServicesPage /></ProtectedRoute>
             } />
-            <Route path="/assessments" element={<AssessmentsPage />} />
+            <Route path="/assessments" element={<AssessmentsGate />} />
             <Route path="/seller-studio" element={
               <ProtectedRoute><SellerStudioPage /></ProtectedRoute>
             } />

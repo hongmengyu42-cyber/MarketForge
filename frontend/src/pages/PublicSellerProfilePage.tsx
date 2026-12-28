@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { sellerApi, messagingApi, portfolioApi, assessmentsApi, reviewsApi } from '@/api';
 import { useAuthStore, useUIStore } from '@/store';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { formatPrice, formatDate, getInitials, getMediaUrl } from '@/utils';
 import {
   Star,
@@ -53,6 +54,7 @@ export default function PublicSellerProfilePage() {
   const sellerId = Number(id);
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuthStore();
+  const featureFlags = useFeatureFlags();
   const { openModal } = useUIStore();
 
   const [messageOpen, setMessageOpen] = useState(false);
@@ -78,11 +80,11 @@ export default function PublicSellerProfilePage() {
   });
   const portfolioItems: PortfolioItem[] = portfolioResp?.data?.data || [];
 
-  // Fetch verified badges for this seller
+  // Fetch verified badges for this seller (only when assessments flag is ON)
   const { data: badgesResp } = useQuery({
     queryKey: ['seller-badges', targetUserId],
     queryFn: () => assessmentsApi.getUserBadges(targetUserId!),
-    enabled: targetUserId != null,
+    enabled: targetUserId != null && featureFlags.assessmentsEnabled,
   });
   const badges: UserSkillBadge[] = badgesResp?.data?.data || [];
 
@@ -220,7 +222,7 @@ export default function PublicSellerProfilePage() {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">{seller.displayName}</h1>
-              {(reputation?.isTopRated || seller.isTopRated) && (
+              {featureFlags.topRatedAutoPromotionEnabled && (reputation?.isTopRated || seller.isTopRated) && (
                 <span className="font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-amber-950 shadow-xs border border-amber-300/80">
                   <Trophy size={13} className="text-amber-950 fill-amber-950" />
                   <span>Top Rated Freelancer</span>

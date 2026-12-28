@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ordersApi, reviewsApi, disputesApi, vaultApi } from '@/api';
 import { useAuthStore } from '@/store';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { formatPrice, formatDate, getStatusColor, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
 import type { Order, OrderMilestone, OrderReviewStatus, CreateReviewData } from '@/types';
 import IpCertificateModal from '@/components/modals/IpCertificateModal';
@@ -43,6 +44,7 @@ export default function OrderWorkspacePage() {
   const orderId = Number(id);
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const featureFlags = useFeatureFlags();
   const queryClient = useQueryClient();
 
   // Active Tab: 'deliveries' | 'milestones' | 'requirements' | 'activity'
@@ -770,22 +772,24 @@ export default function OrderWorkspacePage() {
             </span>
           </button>
 
-          <button
-            onClick={() => setActiveTab('milestones')}
-            className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-              activeTab === 'milestones'
-                ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
-            }`}
-          >
-            <Layers size={16} />
-            <span>Milestones</span>
-            {milestones.length > 0 && (
-              <span className="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full font-semibold">
-                {milestones.length}
-              </span>
-            )}
-          </button>
+          {featureFlags.milestonesEnabled && (
+            <button
+              onClick={() => setActiveTab('milestones')}
+              className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+                activeTab === 'milestones'
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-800'
+              }`}
+            >
+              <Layers size={16} />
+              <span>Milestones</span>
+              {milestones.length > 0 && (
+                <span className="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full font-semibold">
+                  {milestones.length}
+                </span>
+              )}
+            </button>
+          )}
 
           <button
             onClick={() => setActiveTab('requirements')}
@@ -850,8 +854,8 @@ export default function OrderWorkspacePage() {
                   </div>
                   <p className="text-xs text-slate-300">
                     {isCompleted || milestones.some((m) => m.status === 'approved')
-                      ? 'Full worldwide copyright and license rights have been executed and assigned to the client.'
-                      : 'All deliverables are secured under escrow lock. Copyright transfers upon milestone or contract approval.'}
+                      ? 'Per MarketForge Terms of Service, deliverable rights transfer to the client upon full escrow release.'
+                      : 'All deliverables are secured under escrow lock. Per our Terms of Service, rights transfer upon escrow release.'}
                   </p>
                 </div>
 
@@ -866,13 +870,15 @@ export default function OrderWorkspacePage() {
                     <span>Generate 60-Min Vault Token</span>
                   </button>
 
-                  <button
-                    onClick={() => setIsIpModalOpen(true)}
-                    className="btn-primary btn-sm bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs"
-                  >
-                    <Award size={14} />
-                    <span>View Legal IP Deed</span>
-                  </button>
+                  {featureFlags.ipCertificateEnabled && (
+                    <button
+                      onClick={() => setIsIpModalOpen(true)}
+                      className="btn-primary btn-sm bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs"
+                    >
+                      <Award size={14} />
+                      <span>View Legal IP Deed</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -2440,11 +2446,13 @@ export default function OrderWorkspacePage() {
       )}
 
       {/* 8. IP Assignment Certificate Modal */}
-      <IpCertificateModal
-        isOpen={isIpModalOpen}
-        onClose={() => setIsIpModalOpen(false)}
-        orderId={orderId}
-      />
+      {featureFlags.ipCertificateEnabled && (
+        <IpCertificateModal
+          isOpen={isIpModalOpen}
+          onClose={() => setIsIpModalOpen(false)}
+          orderId={orderId}
+        />
+      )}
     </div>
   );
 }

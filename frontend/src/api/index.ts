@@ -140,6 +140,10 @@ export const metadataApi = {
   getSkills: () => api.get('/skills'),
 };
 
+export const configApi = {
+  getFeatures: () => api.get('/config/features'),
+};
+
 // ──── Messaging ────
 export const messagingApi = {
   getConversations: () => api.get('/messaging/conversations'),
