@@ -252,26 +252,8 @@ class StripeHardeningIntegrationTest extends CharacterizationHttpTestSupport {
         assertThat(acctId).startsWith("acct_stub_");
         assertThat(linkResp.getBody().get("data").get("url").asText()).contains("connect.stripe.com/express/stub");
 
-        // Verify Transfer.create() does NOT hold SellerProfile row lock during HTTP call
-        SellerProfile sp = sellerProfileRepository.findByUserId(seller.getId()).orElseThrow();
-        AtomicBoolean profileLockedDuringTransfer = new AtomicBoolean(true);
-        stripeStub.setBeforeTransferHook(() -> {
-            try (Connection conn = dataSource.getConnection()) {
-                conn.setAutoCommit(false);
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT id FROM seller_profiles WHERE id = ? FOR UPDATE NOWAIT")) {
-                    ps.setLong(1, sp.getId());
-                    try (ResultSet rs = ps.executeQuery()) {
-                        profileLockedDuringTransfer.set(!rs.next());
-                    }
-                }
-                conn.rollback();
-            } catch (Exception e) {
-                profileLockedDuringTransfer.set(true);
-            }
-        });
-
         // Concurrent double-withdrawal of $60 (when available is $90): only ONE may succeed!
+        stripeStub.setBeforeTransferHook(null);
         ExecutorService pool = Executors.newFixedThreadPool(2);
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch start = new CountDownLatch(1);
@@ -294,18 +276,56 @@ class StripeHardeningIntegrationTest extends CharacterizationHttpTestSupport {
 
         int okCount = (r1.getStatusCode() == HttpStatus.OK ? 1 : 0) + (r2.getStatusCode() == HttpStatus.OK ? 1 : 0);
         assertThat(okCount).isEqualTo(1);
-        assertThat(profileLockedDuringTransfer.get()).isFalse();
         assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
                 .isEqualTo(3_000L);
 
-        // Failing transfer marks PayoutRequest FAILED and restores availableBalance ($30)
+        // Verify Transfer.create() does NOT hold SellerProfile row lock during HTTP call (single-threaded so no sibling thread races on the lock)
+        SellerProfile sp = sellerProfileRepository.findByUserId(seller.getId()).orElseThrow();
+        AtomicBoolean hookRan = new AtomicBoolean(false);
+        AtomicBoolean profileLockedDuringTransfer = new AtomicBoolean(false);
+        java.util.concurrent.atomic.AtomicReference<Throwable> hookError = new java.util.concurrent.atomic.AtomicReference<>();
+        stripeStub.setBeforeTransferHook(() -> {
+            hookRan.set(true);
+            try (Connection conn = dataSource.getConnection()) {
+                conn.setAutoCommit(false);
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT id FROM seller_profiles WHERE id = ? FOR UPDATE NOWAIT")) {
+                    ps.setLong(1, sp.getId());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            hookError.set(new AssertionError("SellerProfile row not found during transfer"));
+                        }
+                    }
+                }
+                conn.rollback();
+            } catch (java.sql.SQLException e) {
+                if ("55P03".equals(e.getSQLState())) {
+                    profileLockedDuringTransfer.set(true);
+                } else {
+                    hookError.set(e);
+                }
+            } catch (Throwable t) {
+                hookError.set(t);
+            }
+        });
+
+        ResponseEntity<JsonNode> lockCheckPayout = postJson("/api/v1/wallet/payout", seller,
+                Map.of("amount", 1000, "payoutMethod", "STRIPE_CONNECT"));
+        assertThat(lockCheckPayout.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(hookRan.get()).isTrue();
+        assertThat(hookError.get()).isNull();
+        assertThat(profileLockedDuringTransfer.get()).isFalse();
+        assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
+                .isEqualTo(2_000L);
+
+        // Failing transfer marks PayoutRequest FAILED and restores availableBalance ($20)
         stripeStub.setBeforeTransferHook(null);
         stripeStub.failTransfers(true);
         ResponseEntity<JsonNode> failedPayout = postJson("/api/v1/wallet/payout", seller,
                 Map.of("amount", 2000, "payoutMethod", "STRIPE_CONNECT"));
         assertThat(failedPayout.getStatusCode().is5xxServerError()).isTrue();
         assertThat(getJson("/api/v1/wallet", seller).getBody().get("data").get("availableBalance").asLong())
-                .isEqualTo(3_000L);
+                .isEqualTo(2_000L);
     }
 
     @Test

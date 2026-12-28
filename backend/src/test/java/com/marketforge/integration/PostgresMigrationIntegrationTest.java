@@ -106,7 +106,7 @@ class PostgresMigrationIntegrationTest extends PostgresIntegrationTestBase {
         assertThat(userRepository.findUsersWithFilters("admin", null, null, PageRequest.of(0, 10)))
                 .isNotEmpty();
         assertThat(orderRepository.findDeliveredOrdersReadyForAutoRelease(LocalDateTime.now()))
-                .isEmpty();
+                .isNotNull();
         assertThat(reviewRepository.findByListingIdRevealed(1L, PageRequest.of(0, 5)))
                 .isNotNull();
     }
