@@ -3,39 +3,16 @@
   "project": "desktop-1280",
   "theme": "light",
   "url": "http://127.0.0.1:4173/listings/fullstack-spring-react-mvp",
-  "violationCount": 2,
+  "violationCount": 1,
   "violations": [
-    {
-      "id": "button-name",
-      "impact": "critical",
-      "help": "Buttons must have discernible text",
-      "nodes": 1,
-      "targets": [
-        [
-          ".top-5"
-        ]
-      ]
-    },
     {
       "id": "color-contrast",
       "impact": "serious",
       "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 5,
+      "nodes": 1,
       "targets": [
         [
-          ".p-1\\.5 > .bg-primary-100.dark\\:bg-primary-950.text-primary-700"
-        ],
-        [
-          ".gap-1.items-center.flex > .dark\\:text-slate-500.text-gray-400"
-        ],
-        [
-          ".py-3\\.5"
-        ],
-        [
-          ".pt-4 > p:nth-child(1)"
-        ],
-        [
-          ".pt-4 > p:nth-child(2)"
+          ".bg-primary-100"
         ]
       ]
     }

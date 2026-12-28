@@ -9,22 +9,22 @@
       "id": "color-contrast",
       "impact": "serious",
       "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 10,
+      "nodes": 5,
       "targets": [
         [
-          ".p-1\\.5 > .dark\\:bg-primary-950.dark\\:text-primary-300.bg-primary-100"
+          ".dark\\:bg-primary-950"
         ],
         [
           ".uppercase.tracking-wider.text-primary-600"
         ],
         [
-          ".font-mono > span"
-        ],
-        [
-          ".uppercase.tracking-wider.text-gray-400"
-        ],
-        [
           ".border-primary-600 > span:nth-child(2)"
+        ],
+        [
+          ".rounded-lg"
+        ],
+        [
+          ".hover\\:text-primary-700 > span"
         ]
       ]
     },

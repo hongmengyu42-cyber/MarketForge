@@ -9,7 +9,7 @@
       "id": "color-contrast",
       "impact": "serious",
       "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 4,
+      "nodes": 3,
       "targets": [
         [
           ".px-5"
@@ -19,9 +19,6 @@
         ],
         [
           "a[href=\"/orders/998\"]"
-        ],
-        [
-          ".font-mono"
         ]
       ]
     }

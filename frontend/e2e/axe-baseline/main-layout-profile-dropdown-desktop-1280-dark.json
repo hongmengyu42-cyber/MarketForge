@@ -9,11 +9,8 @@
       "id": "color-contrast",
       "impact": "serious",
       "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 5,
+      "nodes": 4,
       "targets": [
-        [
-          ".btn-primary"
-        ],
         [
           ".border-slate-200\\/70.p-6.text-center:nth-child(1) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
         ],
