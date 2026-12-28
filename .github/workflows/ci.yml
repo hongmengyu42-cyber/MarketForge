@@ -2,9 +2,13 @@ name: MarketForge CI
 
 on:
   push:
-    branches: [ main, "hardening/**" ]
+    branches: [ main, "hardening/**", "fix/**" ]
   pull_request:
     branches: [ main ]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend:
@@ -19,8 +23,22 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
+      - name: Print Docker Diagnostics
+        run: |
+          docker version
+          docker info
+
       - name: Run Backend Tests (Unit + Testcontainers PostgreSQL)
-        run: ./backend/mvnw -f backend/pom.xml verify -B
+        run: ./backend/mvnw -f backend/pom.xml verify -B -Dsurefire.useFile=false -Dsurefire.trimStackTrace=false
+
+      - name: Upload Surefire Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-surefire-reports
+          path: backend/target/surefire-reports
+          if-no-files-found: warn
+          retention-days: 7
 
   frontend:
     runs-on: ubuntu-latest
