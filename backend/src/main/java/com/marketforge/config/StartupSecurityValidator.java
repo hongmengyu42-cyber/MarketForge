@@ -32,6 +32,18 @@ public class StartupSecurityValidator implements ApplicationListener<Application
     @Value("${stripe.webhook-secret:}")
     private String stripeWebhookSecret;
 
+    @Value("${spring.datasource.password:}")
+    private String dbPassword;
+
+    @Value("${google.client-id:}")
+    private String googleClientId;
+
+    @Value("${vault.secret:}")
+    private String vaultSecret;
+
+    @Value("${marketforge.features.ip-certificate-enabled:false}")
+    private boolean ipCertificateEnabled;
+
     @Value("${app.security.strict:true}")
     private boolean strictSecurity;
 
@@ -66,6 +78,7 @@ public class StartupSecurityValidator implements ApplicationListener<Application
 
         validateJwtSecret(isProd);
         validateStripe(isProd);
+        validateOperationalSecrets(isProd);
 
         if (!isProd) {
             log.warn("╔══════════════════════════════════════════════════════════════╗");
@@ -105,6 +118,24 @@ public class StartupSecurityValidator implements ApplicationListener<Application
             String msg = "SECURITY: STRIPE_WEBHOOK_SECRET is not set. Mock escrow is active; live Stripe webhook verification disabled.";
             if (isProd && strictSecurity) throw new IllegalStateException(msg);
             log.warn("[SECURITY NOTICE] {}", msg);
+        }
+    }
+
+    private void validateOperationalSecrets(boolean isProd) {
+        if (dbPassword == null || dbPassword.isBlank()) {
+            String msg = "SECURITY: DB_PASSWORD must be configured in production.";
+            if (isProd && strictSecurity) throw new IllegalStateException(msg);
+            log.warn("[SECURITY WARNING] {}", msg);
+        }
+        if (googleClientId == null || googleClientId.isBlank()) {
+            String msg = "SECURITY: GOOGLE_CLIENT_ID is not configured; Google OAuth sign-in will fail closed.";
+            if (isProd && strictSecurity) throw new IllegalStateException(msg);
+            log.warn("[SECURITY NOTICE] {}", msg);
+        }
+        if (ipCertificateEnabled && (vaultSecret == null || vaultSecret.isBlank() || vaultSecret.equals(JWT_DEFAULT))) {
+            String msg = "SECURITY: VAULT_SECRET must be set to a strong unique value when IP certificates are enabled.";
+            if (isProd && strictSecurity) throw new IllegalStateException(msg);
+            log.warn("[SECURITY WARNING] {}", msg);
         }
     }
 }
