@@ -43,7 +43,7 @@ export default function VerifyEmailPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
+      <main className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
         {status === 'loading' && (
           <>
             <Loader2 className="w-14 h-14 mx-auto mb-4 text-indigo-400 animate-spin" />
@@ -59,7 +59,7 @@ export default function VerifyEmailPage() {
             <p className="text-slate-300 text-sm mb-4">
               Your account is now active. Redirecting you to the homepage…
             </p>
-            <button onClick={() => navigate('/')}
+            <button type="button" onClick={() => navigate('/')}
               className="mt-2 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition-colors">
               Go to MarketForge
             </button>
@@ -100,13 +100,13 @@ export default function VerifyEmailPage() {
               </div>
             )}
 
-            <button onClick={() => navigate('/')}
+            <button type="button" onClick={() => navigate('/')}
               className="mt-4 text-slate-400 hover:text-white text-sm transition-colors">
               Back to homepage
             </button>
           </>
         )}
-      </div>
+      </main>
     </div>
   );
 }

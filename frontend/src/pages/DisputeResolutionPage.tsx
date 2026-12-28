@@ -461,7 +461,7 @@ export default function DisputeResolutionPage() {
               {/* Action Buttons */}
               {user?.id !== activeOffer.proposedById && (
                 <div className="flex justify-end gap-3 pt-2">
-                  <button
+                  <button type="button"
                     onClick={() =>
                       respondOfferMutation.mutate({ offerId: activeOffer.id, action: 'REJECT' })
                     }
@@ -470,7 +470,7 @@ export default function DisputeResolutionPage() {
                   >
                     <X size={14} /> Decline Offer
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() =>
                       respondOfferMutation.mutate({ offerId: activeOffer.id, action: 'ACCEPT' })
                     }
@@ -505,7 +505,7 @@ export default function DisputeResolutionPage() {
                 </div>
               </div>
 
-              <button
+              <button type="button"
                 onClick={openOfferModal}
                 className="btn-secondary py-2.5 px-5 rounded-2xl text-xs font-bold text-primary-700 border-primary-200 hover:bg-primary-50 shrink-0"
               >
@@ -684,7 +684,7 @@ export default function DisputeResolutionPage() {
                 <Scale size={18} className="text-primary-600" />
                 Propose Mutual Settlement
               </h3>
-              <button onClick={() => setShowOfferModal(false)} className="text-fg-muted hover:text-fg">
+              <button type="button" onClick={() => setShowOfferModal(false)} className="text-fg-muted hover:text-fg">
                 <X size={18} />
               </button>
             </div>

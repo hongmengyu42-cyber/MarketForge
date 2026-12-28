@@ -192,7 +192,7 @@ export default function ServicesPage() {
           <div className="relative flex items-center">
             {/* Scrollable Track */}
             <div className="flex items-center gap-2 py-3 overflow-x-auto scrollbar-hide w-full scroll-smooth pr-10">
-              <button
+              <button type="button"
                 onClick={() => setSelectedCategory('')}
                 className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   selectedCategory === ''
@@ -203,7 +203,7 @@ export default function ServicesPage() {
                 All Categories
               </button>
               {categories.map((cat) => (
-                <button
+                <button type="button"
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.slug)}
                   className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
@@ -228,7 +228,7 @@ export default function ServicesPage() {
         {/* Filter Controls Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
-            <button
+            <button type="button"
               onClick={() => setIsFilterOpen(!isFilterOpen)}
               className={`btn btn-secondary btn-sm flex items-center gap-2 cursor-pointer ${
                 hasActiveFilters ? 'border-primary-500 text-primary-600 bg-primary-50/50' : ''
@@ -242,7 +242,7 @@ export default function ServicesPage() {
             </button>
 
             {hasActiveFilters && (
-              <button
+              <button type="button"
                 onClick={clearAllFilters}
                 className="text-xs text-fg-muted hover:text-fg flex items-center gap-1 cursor-pointer transition-colors"
               >
@@ -274,7 +274,7 @@ export default function ServicesPage() {
 
             {/* View Mode Switcher */}
             <div className="flex items-center bg-surface-muted p-0.5 rounded-lg border border-border-subtle">
-              <button
+              <button type="button"
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                   viewMode === 'grid' ? 'bg-surface text-primary-600 dark:text-primary-400 shadow-sm' : 'text-fg-muted hover:text-fg'
@@ -283,7 +283,7 @@ export default function ServicesPage() {
               >
                 <LayoutGrid size={15} />
               </button>
-              <button
+              <button type="button"
                 onClick={() => setViewMode('list')}
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                   viewMode === 'list' ? 'bg-surface text-primary-600 dark:text-primary-400 shadow-sm' : 'text-fg-muted hover:text-fg'
@@ -357,7 +357,7 @@ export default function ServicesPage() {
 
               {/* Reset Filter Button */}
               <div className="flex items-end">
-                <button
+                <button type="button"
                   onClick={clearAllFilters}
                   className="btn btn-secondary btn-sm w-full cursor-pointer"
                 >
@@ -398,7 +398,7 @@ export default function ServicesPage() {
             <p className="text-sm text-fg-muted mt-1 max-w-sm mx-auto">
               We couldn't find any services matching your criteria. Try adjusting your search keywords or resetting active filters.
             </p>
-            <button onClick={clearAllFilters} className="btn-primary btn-sm mt-5 cursor-pointer">
+            <button type="button" onClick={clearAllFilters} className="btn-primary btn-sm mt-5 cursor-pointer">
               Reset Filters
             </button>
           </div>
@@ -430,7 +430,7 @@ export default function ServicesPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-black/10 pointer-events-none" />
 
                     {/* Favorite Button */}
-                    <button
+                    <button type="button"
                       onClick={(e) => handleToggleFavorite(e, listing.id)}
                       className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-surface dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer z-10 active:scale-90"
                       title={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
@@ -537,7 +537,7 @@ export default function ServicesPage() {
                       alt={listing.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <button
+                    <button type="button"
                       onClick={(e) => handleToggleFavorite(e, listing.id)}
                       className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-surface dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer z-10 active:scale-90"
                     >

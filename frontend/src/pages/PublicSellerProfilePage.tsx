@@ -211,7 +211,7 @@ export default function PublicSellerProfilePage() {
               <div className="absolute bottom-1 right-1 w-5 h-5 bg-green-500 rounded-full ring-2 ring-white" />
             </div>
 
-            <button
+            <button type="button"
               onClick={() => setMessageOpen(true)}
               className="btn-primary flex items-center gap-2 self-start sm:self-auto py-2.5 px-6 shadow-md"
             >
@@ -678,7 +678,7 @@ export default function PublicSellerProfilePage() {
           </div>
         </div>
 
-        <button
+        <button type="button"
           onClick={() => setMessageOpen(true)}
           className="btn-secondary btn-sm flex-shrink-0"
         >
@@ -695,7 +695,7 @@ export default function PublicSellerProfilePage() {
                 <MessageSquare size={18} className="text-primary-600" />
                 Message {seller.displayName}
               </h3>
-              <button onClick={() => setMessageOpen(false)}><X size={18} /></button>
+              <button type="button" onClick={() => setMessageOpen(false)}><X size={18} /></button>
             </div>
 
             <form onSubmit={handleSendMessage} className="modal-body space-y-4">
@@ -742,7 +742,7 @@ export default function PublicSellerProfilePage() {
                 <Briefcase className="w-5 h-5 text-primary-600" />
                 <h3 className="font-bold text-fg text-base">{selectedPortfolio.title}</h3>
               </div>
-              <button
+              <button type="button"
                 onClick={() => setSelectedPortfolio(null)}
                 className="p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted"
               >

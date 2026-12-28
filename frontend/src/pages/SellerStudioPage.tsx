@@ -214,7 +214,7 @@ export default function SellerStudioPage() {
           </div>
 
           <div className="pt-4">
-            <button
+            <button type="button"
               onClick={() => onboardMutation.mutate()}
               disabled={onboardMutation.isPending}
               className="btn-primary py-3 px-8 text-base font-semibold shadow-lg shadow-primary-500/25"
@@ -246,7 +246,7 @@ export default function SellerStudioPage() {
           </div>
         </div>
 
-        <button
+        <button type="button"
           onClick={() => setCreateModalOpen(true)}
           className="btn-primary flex items-center gap-2 self-start sm:self-auto"
         >
@@ -481,7 +481,7 @@ export default function SellerStudioPage() {
                       <Eye size={18} />
                     </Link>
 
-                    <button
+                    <button type="button"
                       onClick={() => togglePauseMutation.mutate({ id: item.id, isPaused })}
                       className="p-2 text-fg-muted hover:text-amber-600 dark:hover:text-amber-400 rounded-lg hover:bg-surface-muted"
                       title={isPaused ? 'Activate Listing' : 'Pause Listing'}
@@ -489,7 +489,7 @@ export default function SellerStudioPage() {
                       {isPaused ? <PlayCircle size={18} /> : <PauseCircle size={18} />}
                     </button>
 
-                    <button
+                    <button type="button"
                       onClick={() => {
                         if (confirm('Are you sure you want to delete this listing?')) {
                           deleteMutation.mutate(item.id);

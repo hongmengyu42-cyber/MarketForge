@@ -238,7 +238,7 @@ export default function ListingDetailPage() {
               </div>
             </Link>
 
-            <button
+            <button type="button"
               onClick={() => setMessageOpen(!messageOpen)}
               className="btn-secondary text-sm flex items-center gap-2 self-stretch sm:self-auto justify-center"
             >
@@ -390,7 +390,7 @@ export default function ListingDetailPage() {
             </div>
 
             <div className="space-y-3 pt-2">
-              <button
+              <button type="button"
                 onClick={handleOrder}
                 disabled={orderMutation.isPending}
                 className="btn-primary w-full py-3.5 text-base font-semibold shadow-lg shadow-primary-500/20 cursor-pointer"
@@ -398,7 +398,7 @@ export default function ListingDetailPage() {
                 {orderMutation.isPending ? 'Processing Order...' : 'Order Now'}
               </button>
 
-              <button
+              <button type="button"
                 onClick={() => setMessageOpen(true)}
                 className="btn-secondary w-full py-2.5 text-sm cursor-pointer"
               >

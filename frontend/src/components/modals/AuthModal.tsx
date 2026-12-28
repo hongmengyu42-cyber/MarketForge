@@ -175,14 +175,25 @@ export default function AuthModal({ onClose }: AuthModalProps) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content max-w-md w-full relative overflow-hidden" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay" role="presentation" onClick={onClose}>
+      <div
+        role="presentation"
+        className="w-full max-w-md"
+        onClick={(e) => e.stopPropagation()}
+      >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        className="modal-content max-w-md w-full relative overflow-hidden"
+      >
         {/* Header */}
         <div className="modal-header pb-4 border-b border-border-subtle flex items-center justify-between">
           <div className="flex items-center gap-3">
             {showGoogleRealEmailInput || showClientIdConfig ? (
               <button
                 type="button"
+                aria-label="Back to login"
                 onClick={() => {
                   setShowGoogleRealEmailInput(false);
                   setShowClientIdConfig(false);
@@ -196,7 +207,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
               <img src="/logo-icon.webp" alt="MarketForge" width={290} height={290} className="w-9 h-9 object-contain shrink-0 rounded-lg shadow-sm" />
             )}
             <div>
-              <h2 className="text-xl font-bold text-fg">
+              <h2 id="auth-modal-title" className="text-xl font-bold text-fg">
                 {showClientIdConfig
                   ? 'Configure Google OAuth'
                   : showGoogleRealEmailInput
@@ -217,6 +228,8 @@ export default function AuthModal({ onClose }: AuthModalProps) {
             </div>
           </div>
           <button
+            type="button"
+            aria-label="Close authentication dialog"
             onClick={onClose}
             className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted transition-colors"
           >
@@ -453,6 +466,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
             </button>
           </p>
         </div>
+      </div>
       </div>
     </div>
   );

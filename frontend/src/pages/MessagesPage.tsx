@@ -359,7 +359,7 @@ export default function MessagesPage() {
 
             {/* Filter Tabs */}
             <div className="flex gap-2">
-              <button
+              <button type="button"
                 onClick={() => setActiveFilterTab('all')}
                 className={`text-xs px-3 py-1 rounded-lg font-semibold transition-colors ${
                   activeFilterTab === 'all'
@@ -369,7 +369,7 @@ export default function MessagesPage() {
               >
                 All Messages
               </button>
-              <button
+              <button type="button"
                 onClick={() => setActiveFilterTab('unread')}
                 className={`text-xs px-3 py-1 rounded-lg font-semibold transition-colors flex items-center gap-1.5 ${
                   activeFilterTab === 'unread'
@@ -406,7 +406,7 @@ export default function MessagesPage() {
                 const hasUnread = (conv.unreadCount || 0) > 0;
 
                 return (
-                  <button
+                  <button type="button"
                     key={conv.id}
                     onClick={() => selectConversation(conv.id)}
                     className={`w-full text-left p-3.5 transition-all flex items-start gap-3 relative group ${
@@ -798,7 +798,7 @@ export default function MessagesPage() {
                   </p>
                 </div>
               </div>
-              <button
+              <button type="button"
                 onClick={() => setIsOfferModalOpen(false)}
                 className="p-1 rounded-lg hover:bg-surface-muted text-fg-muted hover:text-fg"
               >

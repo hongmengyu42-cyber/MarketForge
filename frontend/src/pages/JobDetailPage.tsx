@@ -231,7 +231,7 @@ export default function JobDetailPage() {
       {/* ──── BREADCRUMBS & TOP BAR ──── */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <button
+          <button type="button"
             onClick={() => navigate('/jobs')}
             className="p-2 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-xl transition-colors"
           >
@@ -271,7 +271,7 @@ export default function JobDetailPage() {
       {/* ──── CLIENT OWNER TABS (IF APPLICABLE) ──── */}
       {isClientOwner && (
         <div className="flex items-center gap-2 border-b border-border-subtle">
-          <button
+          <button type="button"
             onClick={() => setActiveTab('details')}
             className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
               activeTab === 'details'
@@ -281,7 +281,7 @@ export default function JobDetailPage() {
           >
             <FileText size={16} /> Job Overview
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveTab('proposals')}
             className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
               activeTab === 'proposals'
@@ -422,7 +422,7 @@ export default function JobDetailPage() {
                   </p>
                 </div>
 
-                <button
+                <button type="button"
                   onClick={handleApplyClick}
                   className="btn-primary w-full py-3 rounded-2xl font-bold flex items-center justify-center gap-2 shadow-md active:scale-95"
                 >
@@ -578,7 +578,7 @@ export default function JobDetailPage() {
                   {/* Actions Toolbar */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <div className="flex items-center gap-2">
-                      <button
+                      <button type="button"
                         onClick={() => handleStartChat(proposal.freelancer.id)}
                         className="btn-secondary btn-sm flex items-center gap-1.5"
                       >
@@ -587,7 +587,7 @@ export default function JobDetailPage() {
                       </button>
 
                       {proposal.status !== 'SHORTLISTED' && proposal.status !== 'ACCEPTED' && (
-                        <button
+                        <button type="button"
                           onClick={() =>
                             updateStatusMutation.mutate({
                               proposalId: proposal.id,
@@ -601,7 +601,7 @@ export default function JobDetailPage() {
                       )}
 
                       {proposal.status !== 'DECLINED' && proposal.status !== 'ACCEPTED' && (
-                        <button
+                        <button type="button"
                           onClick={() =>
                             updateStatusMutation.mutate({
                               proposalId: proposal.id,
@@ -616,7 +616,7 @@ export default function JobDetailPage() {
                     </div>
 
                     {proposal.status !== 'ACCEPTED' && !isHired && (
-                      <button
+                      <button type="button"
                         onClick={() => hireMutation.mutate(proposal.id)}
                         disabled={hireMutation.isPending}
                         className="btn-primary btn-sm bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold flex items-center gap-1.5 shadow-sm active:scale-95"

@@ -122,10 +122,17 @@ export default function StripeEscrowCheckoutModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-lg bg-surface rounded-3xl shadow-2xl border border-border-subtle overflow-hidden">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stripe-checkout-title"
+        className="relative w-full max-w-lg bg-surface rounded-3xl shadow-2xl border border-border-subtle overflow-hidden"
+      >
         {/* Header Banner */}
         <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 relative">
           <button
+            type="button"
+            aria-label="Close escrow checkout dialog"
             onClick={onClose}
             className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors"
           >
@@ -138,7 +145,7 @@ export default function StripeEscrowCheckoutModal({
             </span>
           </div>
 
-          <h2 className="text-xl font-black text-white">{title}</h2>
+          <h2 id="stripe-checkout-title" className="text-xl font-black text-white">{title}</h2>
           <p className="text-xs text-indigo-200 mt-1">
             Deposit is held safely in MarketForge Escrow until work is delivered and approved.
           </p>

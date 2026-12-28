@@ -46,7 +46,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 {this.state.error.message || String(this.state.error)}
               </pre>
             )}
-            <button
+            <button type="button"
               onClick={this.handleReset}
               className="btn-primary w-full py-2.5 rounded-xl flex items-center justify-center gap-2"
             >

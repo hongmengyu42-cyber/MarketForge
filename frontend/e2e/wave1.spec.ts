@@ -29,6 +29,11 @@ async function saveAxeBaseline(page: Page, name: string, projectName: string, th
     })),
   };
   fs.writeFileSync(path.join(AXE_DIR, `${name}-${projectName}-${theme}.json`), JSON.stringify(out, null, 2));
+  const criticalViolations = results.violations.filter((v) => v.impact === 'critical');
+  expect(
+    criticalViolations.map((v) => `${v.id}: ${v.help} (${v.nodes.length} nodes)`),
+    `Critical axe-core violations on ${name} (${projectName}, ${theme})`,
+  ).toEqual([]);
 }
 
 async function capture(page: Page, name: string, theme: ThemeName, fullPage = true) {
@@ -146,10 +151,8 @@ for (const theme of THEMES) {
     test('main-layout with profile dropdown open', async ({ page }) => {
       await setupDeterministicPage(page, { theme, authenticated: true });
       await page.goto('/about');
-      const profileGroup = page.locator('header .group').last();
-      if (await profileGroup.isVisible()) {
-        await profileGroup.hover();
-      }
+      await page.locator('button[aria-controls="profile-dropdown-menu"]').click();
+      await expect(page.locator('#profile-dropdown-menu')).toBeVisible();
       await capture(page, 'main-layout-profile-dropdown', theme, false);
     });
   });

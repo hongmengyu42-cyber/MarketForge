@@ -89,7 +89,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
               </p>
             </div>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors"
           >
@@ -103,7 +103,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
             const Icon = s.icon;
             const isActive = s.id === activeStep;
             return (
-              <button
+              <button type="button"
                 key={s.id}
                 onClick={() => setActiveStep(s.id)}
                 className={`p-3 rounded-2xl text-left border transition-all ${
@@ -188,7 +188,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
           </div>
           <div className="flex items-center gap-2">
             {activeStep > 1 && (
-              <button
+              <button type="button"
                 onClick={() => setActiveStep((prev) => prev - 1)}
                 className="btn-secondary btn-sm rounded-xl px-4"
               >
@@ -196,7 +196,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
               </button>
             )}
             {activeStep < steps.length ? (
-              <button
+              <button type="button"
                 onClick={() => setActiveStep((prev) => prev + 1)}
                 className="btn-primary btn-sm rounded-xl px-5 flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700"
               >
@@ -204,7 +204,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
                 <ArrowRight size={14} />
               </button>
             ) : (
-              <button
+              <button type="button"
                 onClick={onClose}
                 className="btn-primary btn-sm rounded-xl px-6 bg-emerald-600 hover:bg-emerald-700 font-bold"
               >

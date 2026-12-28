@@ -26,8 +26,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl">
-        <button onClick={() => navigate(-1)}
+      <main className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl">
+        <button type="button" onClick={() => navigate(-1)}
           className="flex items-center gap-1.5 text-slate-400 hover:text-white text-sm mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
               </div>
 
               {error && (
-                <div className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-300 text-sm">
+                <div role="alert" aria-live="polite" className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-300 text-sm">
                   {error}
                 </div>
               )}
@@ -76,13 +76,13 @@ export default function ForgotPasswordPage() {
               If <span className="text-indigo-300 font-medium">{email}</span> is registered,
               you'll receive a reset link shortly. Check your spam folder if you don't see it.
             </p>
-            <button onClick={() => navigate('/')}
+            <button type="button" onClick={() => navigate('/')}
               className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors">
               Back to Sign In
             </button>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

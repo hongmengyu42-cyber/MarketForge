@@ -707,7 +707,7 @@ export default function ProfilePage() {
         {/* ──── TAB NAVIGATION PILLS ──── */}
         <div className="border-t border-border-subtle px-6 sm:px-10 py-3 bg-surface-muted flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <button
+            <button type="button"
               onClick={() => setActiveTab('overview')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'overview'
@@ -719,7 +719,7 @@ export default function ProfilePage() {
               <span>Overview</span>
             </button>
 
-            <button
+            <button type="button"
               onClick={() => setActiveTab('edit')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'edit'
@@ -731,7 +731,7 @@ export default function ProfilePage() {
               <span>Edit Profile</span>
             </button>
 
-            <button
+            <button type="button"
               onClick={() => setActiveTab('portfolio')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'portfolio'
@@ -744,7 +744,7 @@ export default function ProfilePage() {
             </button>
 
             {featureFlags.assessmentsEnabled && (
-              <button
+              <button type="button"
                 onClick={() => setActiveTab('badges')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                   activeTab === 'badges'
@@ -757,7 +757,7 @@ export default function ProfilePage() {
               </button>
             )}
 
-            <button
+            <button type="button"
               onClick={() => setActiveTab('security')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'security'
@@ -840,7 +840,7 @@ export default function ProfilePage() {
                   <UserIcon size={18} className="text-primary-600" />
                   About Me & Background
                 </h2>
-                <button
+                <button type="button"
                   onClick={() => setActiveTab('edit')}
                   className="text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1 hover:underline"
                 >
@@ -866,7 +866,7 @@ export default function ProfilePage() {
                       Share your skills, work experience, and what you're looking to build on MarketForge.
                     </p>
                   </div>
-                  <button
+                  <button type="button"
                     onClick={() => setActiveTab('edit')}
                     className="btn-primary btn-sm inline-flex items-center gap-1.5"
                   >
@@ -884,7 +884,7 @@ export default function ProfilePage() {
                   <Award size={18} className="text-amber-500" />
                   Skills & Endorsements
                 </h2>
-                <button
+                <button type="button"
                   onClick={() => setActiveTab('edit')}
                   className="text-xs font-semibold text-primary-600 hover:underline"
                 >
@@ -912,13 +912,13 @@ export default function ProfilePage() {
                   Portfolio & Case Studies ({myPortfolio.length})
                 </h2>
                 <div className="flex items-center gap-3">
-                  <button
+                  <button type="button"
                     onClick={handleOpenAddPortfolio}
                     className="text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1"
                   >
                     <Plus size={13} /> Add
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => setActiveTab('portfolio')}
                     className="text-xs font-semibold text-fg-muted hover:text-fg"
                   >
@@ -930,7 +930,7 @@ export default function ProfilePage() {
               {myPortfolio.length === 0 ? (
                 <div className="py-6 text-center text-xs text-fg-muted bg-surface-muted rounded-2xl border border-dashed border-border-subtle">
                   <p>No portfolio case studies published yet.</p>
-                  <button
+                  <button type="button"
                     onClick={handleOpenAddPortfolio}
                     className="mt-2 text-primary-600 font-bold hover:underline"
                   >

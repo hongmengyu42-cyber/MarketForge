@@ -125,7 +125,7 @@ export default function OrdersPage() {
 
         {/* Role Toggle Tabs */}
         <div className="inline-flex p-1 bg-surface-muted rounded-xl self-start sm:self-auto">
-          <button
+          <button type="button"
             onClick={() => setRole('buyer')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
               role === 'buyer' ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
@@ -133,7 +133,7 @@ export default function OrdersPage() {
           >
             My Purchases (Buyer)
           </button>
-          <button
+          <button type="button"
             onClick={() => setRole('seller')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
               role === 'seller' ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
@@ -248,7 +248,7 @@ export default function OrdersPage() {
                     <span>Open Order Room</span> &rarr;
                   </Link>
                   {canDeliver && (
-                    <button
+                    <button type="button"
                       onClick={() => setDeliverModalOrder(order)}
                       className="btn-primary btn-sm flex items-center gap-1.5"
                     >
@@ -258,14 +258,14 @@ export default function OrdersPage() {
 
                   {canConfirm && (
                     <>
-                      <button
+                      <button type="button"
                         onClick={() => confirmMutation.mutate(order.id)}
                         disabled={confirmMutation.isPending}
                         className="btn-primary btn-sm flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white"
                       >
                         <PackageCheck size={14} /> Confirm & Release Funds
                       </button>
-                      <button
+                      <button type="button"
                         onClick={() => setDisputeModalOrder(order)}
                         className="btn-secondary btn-sm text-red-600 hover:bg-red-50 flex items-center gap-1.5"
                       >
@@ -275,7 +275,7 @@ export default function OrdersPage() {
                   )}
 
                   {isConfirmed && role === 'buyer' && (
-                    <button
+                    <button type="button"
                       onClick={() => setReviewModalOrder(order)}
                       className="btn-secondary btn-sm flex items-center gap-1.5 text-amber-600 hover:bg-amber-50"
                     >
@@ -284,7 +284,7 @@ export default function OrdersPage() {
                   )}
 
                   {canCancel && (
-                    <button
+                    <button type="button"
                       onClick={() => {
                         if (confirm('Are you sure you want to cancel this order?')) {
                           cancelMutation.mutate(order.id);
@@ -309,7 +309,7 @@ export default function OrdersPage() {
           <div className="modal-content max-w-lg" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-bold text-lg">Deliver Work for #{deliverModalOrder.orderNumber}</h3>
-              <button onClick={() => setDeliverModalOrder(null)}><X size={20} /></button>
+              <button type="button" onClick={() => setDeliverModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>
@@ -334,8 +334,8 @@ export default function OrdersPage() {
               </div>
             </div>
             <div className="modal-footer">
-              <button onClick={() => setDeliverModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
-              <button
+              <button type="button" onClick={() => setDeliverModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
+              <button type="button"
                 onClick={() => deliverMutation.mutate({
                   id: deliverModalOrder.id,
                   data: { notes: deliveryNotes, sourceUrl: deliverySourceUrl }
@@ -356,7 +356,7 @@ export default function OrdersPage() {
           <div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-bold text-lg">Review Your Experience</h3>
-              <button onClick={() => setReviewModalOrder(null)}><X size={20} /></button>
+              <button type="button" onClick={() => setReviewModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>
@@ -392,8 +392,8 @@ export default function OrdersPage() {
               </div>
             </div>
             <div className="modal-footer">
-              <button onClick={() => setReviewModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
-              <button
+              <button type="button" onClick={() => setReviewModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
+              <button type="button"
                 onClick={() => reviewMutation.mutate({
                   orderId: reviewModalOrder.id,
                   rating: reviewRating,
@@ -417,7 +417,7 @@ export default function OrdersPage() {
               <h3 className="font-bold text-lg text-red-600 flex items-center gap-2">
                 <AlertTriangle size={20} /> Open Dispute for Order #{disputeModalOrder.orderNumber}
               </h3>
-              <button onClick={() => setDisputeModalOrder(null)}><X size={20} /></button>
+              <button type="button" onClick={() => setDisputeModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>
@@ -447,8 +447,8 @@ export default function OrdersPage() {
               </div>
             </div>
             <div className="modal-footer">
-              <button onClick={() => setDisputeModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
-              <button
+              <button type="button" onClick={() => setDisputeModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
+              <button type="button"
                 onClick={() => disputeMutation.mutate({
                   orderId: disputeModalOrder.id,
                   reason: disputeReason,

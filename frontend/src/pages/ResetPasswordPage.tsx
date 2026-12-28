@@ -43,21 +43,21 @@ export default function ResetPasswordPage() {
 
   if (status === 'success') return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
+      <main className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
         <CheckCircle className="w-14 h-14 mx-auto mb-4 text-emerald-400" />
         <h1 className="text-2xl font-bold text-white mb-2">Password Reset!</h1>
         <p className="text-slate-300 text-sm mb-6">Your password has been updated. You can now sign in with your new credentials.</p>
-        <button onClick={() => navigate('/')}
+        <button type="button" onClick={() => navigate('/')}
           className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors">
           Sign In
         </button>
-      </div>
+      </main>
     </div>
   );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
-      <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl">
+      <main className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl">
 
         {!token ? (
           <div className="text-center">
@@ -80,7 +80,7 @@ export default function ResetPasswordPage() {
                     onChange={e => setPassword(e.target.value)}
                     placeholder="New password"
                     className="w-full pl-10 pr-10 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
-                  <button type="button" onClick={() => setShowPw(v => !v)}
+                  <button type="button" aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw} onClick={() => setShowPw(v => !v)}
                     className="absolute right-3 top-3.5 text-slate-400 hover:text-white">
                     {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
               </div>
 
               {error && (
-                <div className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-300 text-sm">
+                <div role="alert" aria-live="polite" className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-300 text-sm">
                   {error}
                 </div>
               )}
@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
             </p>
           </>
         )}
-      </div>
+      </main>
     </div>
   );
 }

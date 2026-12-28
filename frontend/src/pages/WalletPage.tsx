@@ -191,7 +191,7 @@ export default function WalletPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
+              <button type="button"
                 onClick={() => refetch()}
                 className="p-2.5 rounded-xl border border-border-subtle text-fg-muted hover:bg-surface-muted transition-colors"
                 title="Refresh balances"
@@ -199,7 +199,7 @@ export default function WalletPage() {
                 <RefreshCw className="w-4 h-4" />
               </button>
               
-              <button
+              <button type="button"
                 onClick={() => setIsStripeModalOpen(true)}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border-subtle text-sm font-semibold text-fg hover:bg-surface-muted transition-colors shadow-sm"
               >
@@ -207,7 +207,7 @@ export default function WalletPage() {
                 {wallet.stripeConnected ? 'Stripe Connected' : 'Connect Stripe'}
               </button>
 
-              <button
+              <button type="button"
                 onClick={() => setIsWithdrawModalOpen(true)}
                 disabled={wallet.availableBalance <= 0}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 text-sm font-semibold text-white hover:bg-primary-700 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -336,7 +336,7 @@ export default function WalletPage() {
             </p>
           </div>
 
-          <button
+          <button type="button"
             onClick={() => setIsStripeModalOpen(true)}
             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold transition-colors flex-shrink-0"
           >
@@ -369,7 +369,7 @@ export default function WalletPage() {
 
               <div className="inline-flex rounded-lg border border-border-subtle p-1 bg-surface-muted text-xs font-medium">
                 {(['ALL', 'EARNINGS', 'ESCROW', 'WITHDRAWAL'] as const).map((tab) => (
-                  <button
+                  <button type="button"
                     key={tab}
                     onClick={() => setFilterType(tab)}
                     className={`px-3 py-1 rounded-md transition-all ${
@@ -513,7 +513,7 @@ export default function WalletPage() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right">
                           {tx.orderId ? (
-                            <button
+                            <button type="button"
                               onClick={() => setActiveInvoiceOrder(tx.orderId!)}
                               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-fg hover:text-primary-600 hover:bg-surface-muted transition-colors"
                             >
@@ -585,7 +585,7 @@ export default function WalletPage() {
                   <p className="text-xs text-fg-muted">Fast payout straight to your connected method</p>
                 </div>
               </div>
-              <button
+              <button type="button"
                 onClick={() => setIsWithdrawModalOpen(false)}
                 className="p-1 rounded-lg text-fg-muted hover:text-fg dark:hover:text-white hover:bg-surface-muted"
               >
@@ -763,7 +763,7 @@ export default function WalletPage() {
                   <p className="text-xs text-fg-muted">Direct payouts & automated tax compliance</p>
                 </div>
               </div>
-              <button
+              <button type="button"
                 onClick={() => setIsStripeModalOpen(false)}
                 className="p-1 rounded-lg text-fg-muted hover:text-fg dark:hover:text-white hover:bg-surface-muted"
               >
@@ -834,13 +834,13 @@ export default function WalletPage() {
                 <FileText className="w-4 h-4 text-primary-400" /> MarketForge Tax Invoice
               </span>
               <div className="flex items-center gap-2">
-                <button
+                <button type="button"
                   onClick={() => window.print()}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors"
                 >
                   <Printer className="w-3.5 h-3.5" /> Print / Save PDF
                 </button>
-                <button
+                <button type="button"
                   onClick={() => setActiveInvoiceOrder(null)}
                   className="p-1 rounded-lg text-fg-muted hover:text-white"
                 >

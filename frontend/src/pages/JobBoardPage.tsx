@@ -76,7 +76,7 @@ export default function JobBoardPage() {
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3">
-            <button
+            <button type="button"
               onClick={handlePostJobClick}
               className="px-6 py-3 rounded-xl bg-surface text-slate-900 font-bold text-sm hover:bg-slate-100 transition-all shadow-md cursor-pointer"
             >
@@ -126,7 +126,7 @@ export default function JobBoardPage() {
             {/* Budget Type */}
             <div className="inline-flex rounded-xl bg-surface-muted p-1 text-xs font-semibold">
               {['ALL', 'FIXED_PRICE', 'HOURLY'].map((type) => (
-                <button
+                <button type="button"
                   key={type}
                   onClick={() => setBudgetType(type)}
                   className={`px-3 py-1 rounded-lg transition-all ${
@@ -175,7 +175,7 @@ export default function JobBoardPage() {
           <p className="text-sm text-fg-muted max-w-sm mx-auto">
             Try adjusting your search terms, changing category filters, or be the first client to post a job!
           </p>
-          <button
+          <button type="button"
             onClick={handlePostJobClick}
             className="btn-primary inline-flex items-center gap-2 mt-2"
           >

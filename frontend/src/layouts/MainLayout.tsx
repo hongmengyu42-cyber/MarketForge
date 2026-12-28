@@ -41,22 +41,34 @@ export default function MainLayout() {
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notificationTab, setNotificationTab] = useState<'all' | 'unread'>('all');
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
         setIsNotificationsOpen(false);
       }
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setIsProfileMenuOpen(false);
+      }
     };
-    if (isNotificationsOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsNotificationsOpen(false);
+        setIsProfileMenuOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isNotificationsOpen]);
+  }, []);
 
   const { token } = useAuthStore();
 
@@ -365,21 +377,23 @@ export default function MainLayout() {
                   {/* Wishlist Link */}
                   <Link
                     to="/saved"
+                    aria-label="Saved Services & Wishlist"
                     className="p-2 text-fg-muted hover:text-red-500 transition-colors rounded-xl hover:bg-surface-muted shrink-0"
                     title="Saved Services & Wishlist"
                   >
-                    <Heart size={19} />
+                    <Heart size={19} aria-hidden="true" />
                   </Link>
 
                   {/* Messages Link */}
                   <Link
                     to="/messages"
+                    aria-label={unreadMessagesCount > 0 ? `Messages (${unreadMessagesCount} unread)` : 'Messages & Chat'}
                     className="relative p-2 text-fg-muted hover:text-primary-600 transition-colors rounded-xl hover:bg-surface-muted shrink-0"
                     title="Messages & Chat"
                   >
-                    <MessageSquare size={19} />
+                    <MessageSquare size={19} aria-hidden="true" />
                     {unreadMessagesCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 bg-primary-600 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                      <span className="absolute -top-0.5 -right-0.5 bg-primary-700 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
                         {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
                       </span>
                     )}
@@ -388,15 +402,19 @@ export default function MainLayout() {
                   {/* Notification Center Popover */}
                   <div className="relative shrink-0" ref={notifRef}>
                     <button
+                      type="button"
+                      aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+                      aria-expanded={isNotificationsOpen}
+                      aria-haspopup="dialog"
                       onClick={() => setIsNotificationsOpen((prev) => !prev)}
                       className={`relative p-2 transition-colors rounded-xl ${
                         isNotificationsOpen
-                          ? 'bg-primary-50 text-primary-600'
+                          ? 'bg-primary-50 dark:bg-primary-950/35 text-primary-600 dark:text-primary-300'
                           : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
                       }`}
                       title="Notifications"
                     >
-                      <Bell size={19} />
+                      <Bell size={19} aria-hidden="true" />
                       {unreadCount > 0 && (
                         <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center animate-pulse">
                           {unreadCount > 9 ? '9+' : unreadCount}
@@ -417,7 +435,7 @@ export default function MainLayout() {
                             )}
                           </div>
                           {unreadCount > 0 && (
-                            <button
+                            <button type="button"
                               onClick={() => markAllReadMutation.mutate()}
                               disabled={markAllReadMutation.isPending}
                               className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 flex items-center gap-1 hover:underline cursor-pointer"
@@ -429,7 +447,7 @@ export default function MainLayout() {
 
                         {/* Popover Filter Tabs */}
                         <div className="flex items-center gap-2 px-4 py-2 bg-surface-muted border-b border-border-subtle">
-                          <button
+                          <button type="button"
                             onClick={() => setNotificationTab('all')}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                               notificationTab === 'all'
@@ -439,7 +457,7 @@ export default function MainLayout() {
                           >
                             All ({notifications.length})
                           </button>
-                          <button
+                          <button type="button"
                             onClick={() => setNotificationTab('unread')}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                               notificationTab === 'unread'
@@ -516,9 +534,15 @@ export default function MainLayout() {
                     )}
                   </div>
 
-                  {/* User Profile Menu */}
-                  <div className="relative group shrink-0">
-                    <button className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-surface-muted transition-colors">
+                  {/* User Profile Menu (click & keyboard operated, touch-friendly) */}
+                  <div className="relative shrink-0" ref={profileMenuRef}>
+                    <button
+                      type="button"
+                      aria-expanded={isProfileMenuOpen}
+                      aria-controls="profile-dropdown-menu"
+                      onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                      className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-surface-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    >
                       {userAvatarToRender ? (
                         <img
                           src={getMediaUrl(userAvatarToRender)}
@@ -541,10 +565,20 @@ export default function MainLayout() {
                       <span className="hidden sm:inline-block text-xs font-semibold text-fg max-w-[110px] truncate whitespace-nowrap">
                         {user?.name}
                       </span>
-                      <ChevronDown size={14} className="text-fg-muted hidden sm:block shrink-0" />
+                      <ChevronDown size={14} aria-hidden="true" className={`text-fg-muted hidden sm:block shrink-0 transition-transform ${isProfileMenuOpen ? 'rotate-180' : ''}`} />
                     </button>
 
-                    <div className="absolute right-0 mt-1 w-56 bg-surface rounded-2xl shadow-xl border border-border-subtle py-1.5 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-150 z-50">
+                    {isProfileMenuOpen && (
+                    <div
+                      id="profile-dropdown-menu"
+                      role="presentation"
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest('a, button')) {
+                          setIsProfileMenuOpen(false);
+                        }
+                      }}
+                      className="absolute right-0 mt-1 w-56 bg-surface rounded-2xl shadow-xl border border-border-subtle py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                    >
                       <div className="px-4 py-2.5 border-b border-border-subtle flex items-center gap-2.5">
                         {userAvatarToRender ? (
                           <img
@@ -631,24 +665,27 @@ export default function MainLayout() {
                           <Shield size={16} /> Admin Portal
                         </Link>
                       )}
-                      <button onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors border-t border-gray-50 dark:border-slate-800">
+                      <button type="button" onClick={handleLogout}
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors border-t border-border-subtle">
                         <LogOut size={16} /> Sign Out
                       </button>
                     </div>
+                    )}
                   </div>
                 </>
               ) : (
                 <>
                   <button
+                    type="button"
                     onClick={() => openModal('auth')}
                     className="text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-3.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     Sign In
                   </button>
                   <button
+                    type="button"
                     onClick={() => openModal('auth')}
-                    className="text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-primary-600 dark:hover:bg-primary-500 px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
+                    className="text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-primary-700 dark:hover:bg-primary-600 px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
                   >
                     Get Started
                   </button>
@@ -812,8 +849,8 @@ export default function MainLayout() {
               <Link to="/about" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">About Us</Link>
               <Link to="/services" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Services</Link>
               <Link to="/contact" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Contact</Link>
-              <a href="#" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Terms</a>
-              <a href="#" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Privacy</a>
+              <Link to="/about" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Terms</Link>
+              <Link to="/about" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Privacy</Link>
             </div>
           </div>
         </div>

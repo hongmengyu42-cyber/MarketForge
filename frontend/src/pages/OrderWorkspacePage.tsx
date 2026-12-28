@@ -425,7 +425,7 @@ export default function OrderWorkspacePage() {
       {/* ──── TOP BAR & BREADCRUMBS ──── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <button
+          <button type="button"
             onClick={() => navigate('/orders')}
             className="p-2 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-xl transition-colors"
             title="Back to Orders"
@@ -438,7 +438,7 @@ export default function OrderWorkspacePage() {
                 Order Workspace
               </span>
               <span className="text-slate-300 dark:text-slate-600">•</span>
-              <button
+              <button type="button"
                 onClick={handleCopyOrderNumber}
                 className="text-xs font-mono text-fg-muted hover:text-fg flex items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-md transition-colors"
                 title="Click to copy order number"
@@ -734,13 +734,13 @@ export default function OrderWorkspacePage() {
             </div>
           </div>
           <div className="flex items-center gap-3 self-end sm:self-center">
-            <button
+            <button type="button"
               onClick={() => setIsRevisionModalOpen(true)}
               className="btn-secondary btn-sm bg-surface hover:bg-amber-100/50 text-amber-800 border-amber-300 flex items-center gap-1.5 dark:text-amber-300 dark:border-amber-800/40"
             >
               <RotateCcw size={14} /> Request Revision
             </button>
-            <button
+            <button type="button"
               onClick={() => confirmMutation.mutate()}
               disabled={confirmMutation.isPending}
               className="btn-primary btn-sm bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm"
@@ -768,7 +768,7 @@ export default function OrderWorkspacePage() {
             </div>
           </div>
           {isSeller && (
-            <button
+            <button type="button"
               onClick={() => setIsDeliverModalOpen(true)}
               className="btn-primary btn-sm bg-purple-600 hover:bg-purple-700 text-white flex items-center gap-1.5 self-end sm:self-center"
             >
@@ -782,7 +782,7 @@ export default function OrderWorkspacePage() {
       <div className="bg-surface border border-border-subtle rounded-3xl shadow-sm overflow-hidden">
         {/* Navigation Tabs Header */}
         <div className="flex items-center gap-2 border-b border-border-subtle px-6 pt-4 bg-surface-muted overflow-x-auto">
-          <button
+          <button type="button"
             onClick={() => setActiveTab('deliveries')}
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'deliveries'
@@ -798,7 +798,7 @@ export default function OrderWorkspacePage() {
           </button>
 
           {featureFlags.milestonesEnabled && (
-            <button
+            <button type="button"
               onClick={() => setActiveTab('milestones')}
               className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'milestones'
@@ -816,7 +816,7 @@ export default function OrderWorkspacePage() {
             </button>
           )}
 
-          <button
+          <button type="button"
             onClick={() => setActiveTab('requirements')}
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'requirements'
@@ -831,7 +831,7 @@ export default function OrderWorkspacePage() {
             )}
           </button>
 
-          <button
+          <button type="button"
             onClick={() => setActiveTab('activity')}
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'activity'
@@ -859,7 +859,7 @@ export default function OrderWorkspacePage() {
                 </div>
 
                 {isSeller && !isCompleted && !isCancelled && (
-                  <button
+                  <button type="button"
                     onClick={() => setIsDeliverModalOpen(true)}
                     className="btn-primary btn-sm flex items-center gap-1.5 self-start sm:self-auto"
                   >
@@ -885,7 +885,7 @@ export default function OrderWorkspacePage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
+                  <button type="button"
                     onClick={() => generateVaultTokenMutation.mutate(deliveries[0]?.sourceUrl)}
                     disabled={generateVaultTokenMutation.isPending || deliveries.length === 0}
                     className="btn-secondary btn-sm bg-white/10 hover:bg-white/20 text-white border-white/20 text-xs flex items-center gap-1.5"
@@ -896,7 +896,7 @@ export default function OrderWorkspacePage() {
                   </button>
 
                   {featureFlags.ipCertificateEnabled && (
-                    <button
+                    <button type="button"
                       onClick={() => setIsIpModalOpen(true)}
                       className="btn-primary btn-sm bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm"
                     >
@@ -929,7 +929,7 @@ export default function OrderWorkspacePage() {
                       : 'The freelancer is currently working on your project. Once completed, their deliverables will appear here.'}
                   </p>
                   {isSeller && !isCompleted && (
-                    <button
+                    <button type="button"
                       onClick={() => setIsDeliverModalOpen(true)}
                       className="btn-primary btn-sm inline-flex items-center gap-1.5 mt-2"
                     >
@@ -1024,7 +1024,7 @@ export default function OrderWorkspacePage() {
                 </div>
 
                 {!isCompleted && !isCancelled && (
-                  <button
+                  <button type="button"
                     onClick={() => setIsMilestoneModalOpen(true)}
                     className="btn-secondary btn-sm flex items-center gap-1.5 self-start sm:self-auto"
                   >
@@ -1042,7 +1042,7 @@ export default function OrderWorkspacePage() {
                   <p className="text-xs text-fg-muted max-w-sm mx-auto">
                     This order is operating as a single complete deliverable for {formatPrice(order.amountTotal, order.currency)}. You can optionally divide it into staged payment phases.
                   </p>
-                  <button
+                  <button type="button"
                     onClick={() => setIsMilestoneModalOpen(true)}
                     className="btn-secondary btn-sm inline-flex items-center gap-1.5 mt-2"
                   >
@@ -1168,7 +1168,7 @@ export default function OrderWorkspacePage() {
                             <div className="flex flex-wrap items-center gap-2">
                               {/* Seller Deliver Button */}
                               {isSeller && (m.status === 'funded_in_escrow' || m.status === 'in_progress' || m.status === 'revision_requested') && (
-                                <button
+                                <button type="button"
                                   onClick={() => {
                                     setSelectedMilestone(m);
                                     setIsDeliverMilestoneModalOpen(true);
@@ -1183,7 +1183,7 @@ export default function OrderWorkspacePage() {
                               {/* Buyer Actions */}
                               {isBuyer && m.status === 'delivered' && (
                                 <>
-                                  <button
+                                  <button type="button"
                                     onClick={() => {
                                       setSelectedMilestone(m);
                                       setIsMilestoneRevisionModalOpen(true);
@@ -1192,7 +1192,7 @@ export default function OrderWorkspacePage() {
                                   >
                                     Request Revision
                                   </button>
-                                  <button
+                                  <button type="button"
                                     onClick={() => approveMilestoneMutation.mutate(m.id)}
                                     disabled={approveMilestoneMutation.isPending}
                                     className="btn-primary btn-sm bg-emerald-600 hover:bg-emerald-700 text-white text-xs flex items-center gap-1"
@@ -1339,7 +1339,7 @@ export default function OrderWorkspacePage() {
                   </p>
                 </div>
               </div>
-              <button
+              <button type="button"
                 onClick={() => setIsReviewModalOpen(true)}
                 className="btn-primary py-3 px-6 rounded-2xl text-sm font-semibold flex items-center gap-2 shadow-lg shadow-primary-500/20 shrink-0 hover:scale-[1.02] transition-all"
               >
@@ -1551,7 +1551,7 @@ export default function OrderWorkspacePage() {
                           ) : isSeller && (
                             <div className="pt-2">
                               {!isSellerResponseOpen ? (
-                                <button
+                                <button type="button"
                                   onClick={() => setIsSellerResponseOpen(true)}
                                   className="text-xs text-primary-600 hover:text-primary-700 font-semibold flex items-center gap-1"
                                 >
@@ -1567,13 +1567,13 @@ export default function OrderWorkspacePage() {
                                     className="input text-xs"
                                   />
                                   <div className="flex justify-end gap-2">
-                                    <button
+                                    <button type="button"
                                       onClick={() => setIsSellerResponseOpen(false)}
                                       className="btn-secondary text-[11px] py-1 px-2.5"
                                     >
                                       Cancel
                                     </button>
-                                    <button
+                                    <button type="button"
                                       onClick={() => respondMutation.mutate({ id: r.id, response: sellerResponseText.trim() })}
                                       disabled={respondMutation.isPending || !sellerResponseText.trim()}
                                       className="btn-primary text-[11px] py-1 px-2.5"
@@ -1698,7 +1698,7 @@ export default function OrderWorkspacePage() {
               <Scale size={14} /> Open Dispute Room
             </Link>
           ) : (
-            <button
+            <button type="button"
               onClick={() => setIsDisputeModalOpen(true)}
               className="btn-secondary btn-sm text-red-600 hover:bg-red-50 hover:border-red-200 text-xs self-start sm:self-auto"
             >

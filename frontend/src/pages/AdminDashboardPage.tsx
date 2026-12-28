@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '@/api';
+import { Modal } from '@/components/ui';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { formatPrice, formatDate, getInitials, getRefundStatusMeta } from '@/utils';
 import {
@@ -219,7 +220,7 @@ export default function AdminDashboardPage() {
 
         {/* Tab Selector */}
         <div className="flex bg-surface-muted border border-border-subtle p-1 rounded-xl self-start sm:self-auto overflow-x-auto gap-1">
-          <button
+          <button type="button"
             onClick={() => setActiveTab('overview')}
             className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
               activeTab === 'overview'
@@ -229,7 +230,7 @@ export default function AdminDashboardPage() {
           >
             Overview & Ledger
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveTab('users')}
             className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
               activeTab === 'users'
@@ -239,7 +240,7 @@ export default function AdminDashboardPage() {
           >
             Users ({stats.totalUsers})
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveTab('listings')}
             className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
               activeTab === 'listings'
@@ -249,7 +250,7 @@ export default function AdminDashboardPage() {
           >
             Listings ({stats.totalListings})
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveTab('orders')}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeTab === 'orders'
@@ -259,7 +260,7 @@ export default function AdminDashboardPage() {
           >
             Orders
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveTab('payouts')}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
               activeTab === 'payouts'
@@ -269,7 +270,7 @@ export default function AdminDashboardPage() {
           >
             <Wallet size={15} /> Payouts
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveTab('disputes')}
             className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
               activeTab === 'disputes'
@@ -279,7 +280,7 @@ export default function AdminDashboardPage() {
           >
             Disputes ({stats.openDisputes})
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveTab('emails')}
             className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
               activeTab === 'emails'
@@ -626,13 +627,13 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="py-3 text-fg-muted">{formatDate(u.createdAt)}</td>
                       <td className="py-3 text-right space-x-2">
-                        <button
+                        <button type="button"
                           onClick={() => toggleRoleMutation.mutate({ userId: u.id, role: 'admin' })}
                           className="btn-secondary btn-sm text-[11px] py-1"
                         >
                           {u.isAdmin ? 'Revoke Admin' : 'Make Admin'}
                         </button>
-                        <button
+                        <button type="button"
                           onClick={() => toggleRoleMutation.mutate({ userId: u.id, role: 'seller' })}
                           className="btn-secondary btn-sm text-[11px] py-1"
                         >
@@ -687,19 +688,19 @@ export default function AdminDashboardPage() {
                   </div>
 
                   <div className="flex items-center gap-2 self-end sm:self-auto">
-                    <button
+                    <button type="button"
                       onClick={() => moderateListingMutation.mutate({ id: l.id, action: 'approve' })}
                       className="btn-secondary btn-sm text-green-700 dark:text-emerald-400 hover:bg-green-50 dark:hover:bg-emerald-950/40 flex items-center gap-1"
                     >
                       <Check size={14} /> Approve
                     </button>
-                    <button
+                    <button type="button"
                       onClick={() => moderateListingMutation.mutate({ id: l.id, action: 'request_changes' })}
                       className="btn-secondary btn-sm text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40"
                     >
                       Draft
                     </button>
-                    <button
+                    <button type="button"
                       onClick={() => moderateListingMutation.mutate({ id: l.id, action: 'reject' })}
                       className="btn-secondary btn-sm text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-rose-950/40 flex items-center gap-1"
                     >
@@ -838,7 +839,7 @@ export default function AdminDashboardPage() {
 
             <div className="flex items-center gap-2">
               {(['ALL', 'PENDING', 'COMPLETED', 'REJECTED'] as const).map((filter) => (
-                <button
+                <button type="button"
                   key={filter}
                   onClick={() => setPayoutFilter(filter)}
                   className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition-all ${
@@ -1013,7 +1014,7 @@ export default function AdminDashboardPage() {
                     </Link>
 
                     {d.status === 'open' && (
-                      <button
+                      <button type="button"
                         onClick={() => {
                           setResolvingDispute(d);
                           const total = (d.order?.amountTotal || 0) / 100;
@@ -1094,7 +1095,7 @@ export default function AdminDashboardPage() {
                         </span>
                       </td>
                       <td className="py-3 text-right">
-                        <button
+                        <button type="button"
                           onClick={() => setPreviewEmail(item)}
                           className="btn-secondary btn-sm text-[11px] py-1 px-2.5 flex items-center gap-1 inline-flex"
                         >
@@ -1119,7 +1120,7 @@ export default function AdminDashboardPage() {
                 <h3 className="font-bold text-fg text-sm">Transactional Email Preview</h3>
                 <p className="text-xs text-fg-muted">To: {previewEmail.recipientEmail} • Subject: {previewEmail.subject}</p>
               </div>
-              <button
+              <button type="button"
                 onClick={() => setPreviewEmail(null)}
                 className="w-7 h-7 rounded-full bg-surface-muted hover:bg-surface-muted flex items-center justify-center text-fg-muted"
               >
@@ -1140,7 +1141,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="flex justify-end pt-2 border-t border-border-subtle">
-              <button onClick={() => setPreviewEmail(null)} className="btn-secondary btn-sm">
+              <button type="button" onClick={() => setPreviewEmail(null)} className="btn-secondary btn-sm">
                 Close Preview
               </button>
             </div>
@@ -1156,7 +1157,7 @@ export default function AdminDashboardPage() {
               <h3 className="font-bold text-lg flex items-center gap-2">
                 <Scale size={20} className="text-primary-600 dark:text-primary-400" /> Arbitrate Dispute #{resolvingDispute.id}
               </h3>
-              <button onClick={() => setResolvingDispute(null)}><X size={20} /></button>
+              <button type="button" onClick={() => setResolvingDispute(null)}><X size={20} /></button>
             </div>
 
             <div className="modal-body space-y-4">
@@ -1230,10 +1231,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="modal-footer">
-              <button onClick={() => setResolvingDispute(null)} className="btn-secondary btn-sm">
+              <button type="button" onClick={() => setResolvingDispute(null)} className="btn-secondary btn-sm">
                 Cancel
               </button>
-              <button
+              <button type="button"
                 onClick={() =>
                   resolveDisputeMutation.mutate({
                     id: resolvingDispute.id,
@@ -1258,100 +1259,90 @@ export default function AdminDashboardPage() {
       )}
 
       {/* ──── MODAL: Admin Order Action (required reason) ──── */}
-      {pendingOrderAction && (
-        <div className="modal-overlay">
-          <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="admin-order-action-title">
-            <div className="modal-header">
-              <div>
-                <h2 id="admin-order-action-title" className="text-lg font-bold text-fg">
-                  {pendingOrderAction.action === 'cancel'
-                    ? `Cancel Order #${pendingOrderAction.orderNumber}`
-                    : pendingOrderAction.action === 'complete'
-                    ? `Force Complete Order #${pendingOrderAction.orderNumber}`
-                    : `Force Refund Order #${pendingOrderAction.orderNumber}`}
-                </h2>
-                <p className="text-xs text-fg-muted mt-0.5">
-                  A written reason is required and recorded in the order audit trail.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close modal"
-                onClick={() => setPendingOrderAction(null)}
-                className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div className="modal-body space-y-3">
-              {pendingOrderAction.action === 'force_refund' && (
-                <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 rounded-lg p-3">
-                  This marks the order for refund settlement with Stripe. It is not complete until Stripe confirms REFUNDED.
-                </p>
-              )}
-              <div>
-                <label htmlFor="admin-order-action-reason" className="label">
-                  Reason (required)
-                </label>
-                <textarea
-                  id="admin-order-action-reason"
-                  rows={3}
-                  className="input"
-                  placeholder="Explain why this administrative action is being taken..."
-                  value={orderActionReason}
-                  onChange={(e) => setOrderActionReason(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn-secondary btn-sm"
-                onClick={() => setPendingOrderAction(null)}
-                disabled={orderActionSubmitting}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={pendingOrderAction.action === 'cancel' ? 'btn-danger btn-sm' : 'btn-primary btn-sm'}
-                disabled={orderActionSubmitting || !orderActionReason.trim()}
-                onClick={async () => {
-                  const reason = orderActionReason.trim();
-                  if (!reason) return;
-                  setOrderActionSubmitting(true);
-                  try {
-                    await adminApi.orderAction(
-                      pendingOrderAction.orderId,
-                      pendingOrderAction.action,
-                      reason,
-                    );
-                    toast.success(`Order #${pendingOrderAction.orderNumber} updated`);
-                    setPendingOrderAction(null);
-                    setOrderActionReason('');
-                    ordersQuery.refetch();
-                  } catch (err: unknown) {
-                    const msg =
-                      (err as { response?: { data?: { message?: string } } })?.response?.data
-                        ?.message || 'Admin order action failed';
-                    toast.error(msg);
-                  } finally {
-                    setOrderActionSubmitting(false);
-                  }
-                }}
-              >
-                {orderActionSubmitting
-                  ? 'Applying...'
-                  : pendingOrderAction.action === 'cancel'
-                  ? 'Confirm Cancel'
-                  : pendingOrderAction.action === 'complete'
-                  ? 'Confirm Complete'
-                  : 'Confirm Refund Request'}
-              </button>
-            </div>
+      <Modal
+        open={Boolean(pendingOrderAction)}
+        onOpenChange={(open) => {
+          if (!open) setPendingOrderAction(null);
+        }}
+        title={
+          pendingOrderAction?.action === 'cancel'
+            ? `Cancel Order #${pendingOrderAction.orderNumber}`
+            : pendingOrderAction?.action === 'complete'
+            ? `Force Complete Order #${pendingOrderAction.orderNumber}`
+            : `Force Refund Order #${pendingOrderAction?.orderNumber ?? ''}`
+        }
+        description="A written reason is required and recorded in the order audit trail."
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => setPendingOrderAction(null)}
+              disabled={orderActionSubmitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={pendingOrderAction?.action === 'cancel' ? 'btn-danger btn-sm' : 'btn-primary btn-sm'}
+              disabled={orderActionSubmitting || !orderActionReason.trim() || !pendingOrderAction}
+              onClick={async () => {
+                if (!pendingOrderAction) return;
+                const reason = orderActionReason.trim();
+                if (!reason) return;
+                setOrderActionSubmitting(true);
+                try {
+                  await adminApi.orderAction(
+                    pendingOrderAction.orderId,
+                    pendingOrderAction.action,
+                    reason,
+                  );
+                  toast.success(`Order #${pendingOrderAction.orderNumber} updated`);
+                  setPendingOrderAction(null);
+                  setOrderActionReason('');
+                  ordersQuery.refetch();
+                } catch (err: unknown) {
+                  const msg =
+                    (err as { response?: { data?: { message?: string } } })?.response?.data
+                      ?.message || 'Admin order action failed';
+                  toast.error(msg);
+                } finally {
+                  setOrderActionSubmitting(false);
+                }
+              }}
+            >
+              {orderActionSubmitting
+                ? 'Applying...'
+                : pendingOrderAction?.action === 'cancel'
+                ? 'Confirm Cancel'
+                : pendingOrderAction?.action === 'complete'
+                ? 'Confirm Complete'
+                : 'Confirm Refund Request'}
+            </button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          {pendingOrderAction?.action === 'force_refund' && (
+            <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 rounded-lg p-3">
+              This marks the order for refund settlement with Stripe. It is not complete until Stripe confirms REFUNDED.
+            </p>
+          )}
+          <div>
+            <label htmlFor="admin-order-action-reason" className="label">
+              Reason (required)
+            </label>
+            <textarea
+              id="admin-order-action-reason"
+              rows={3}
+              className="input"
+              placeholder="Explain why this administrative action is being taken..."
+              value={orderActionReason}
+              onChange={(e) => setOrderActionReason(e.target.value)}
+            />
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }
