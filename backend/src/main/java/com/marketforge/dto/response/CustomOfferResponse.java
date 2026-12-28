@@ -20,9 +20,11 @@ public class CustomOfferResponse {
     private String title;
     private String description;
     private Long priceAmount;
+    private String currency;
     private Integer deliveryDays;
     private String status;
     private Long orderId;
+    private String orderStatus;
     private LocalDateTime createdAt;
 
     public static CustomOfferResponse from(CustomOffer offer) {
@@ -37,9 +39,12 @@ public class CustomOfferResponse {
                 .title(offer.getTitle())
                 .description(offer.getDescription())
                 .priceAmount(offer.getPriceAmount())
+                .currency(offer.getCurrency())
                 .deliveryDays(offer.getDeliveryDays())
                 .status(offer.getStatus())
                 .orderId(offer.getOrder() != null ? offer.getOrder().getId() : null)
+                .orderStatus(offer.getOrder() != null && offer.getOrder().getStatus() != null
+                        ? offer.getOrder().getStatus().name().toLowerCase() : null)
                 .createdAt(offer.getCreatedAt())
                 .build();
     }

@@ -23,6 +23,10 @@ public class BuyerProfile {
     @Builder.Default
     private Long totalSpent = 0L; // cents
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(name = "total_orders")
     @Builder.Default
     private Integer totalOrders = 0;

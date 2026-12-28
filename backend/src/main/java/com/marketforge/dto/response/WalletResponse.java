@@ -9,12 +9,13 @@ import java.util.List;
 @Data
 @Builder
 public class WalletResponse {
-    private Double availableBalance;
-    private Double pendingClearance;
-    private Double inEscrow;
-    private Double lifetimeEarnings;
-    private Double totalWithdrawn;
-    private Double totalSpent;
+    private Long availableBalance;
+    private Long pendingClearance;
+    private Long inEscrow;
+    private Long lifetimeEarnings;
+    private Long totalWithdrawn;
+    private Long totalSpent;
+    private String currency;
 
     private boolean stripeConnected;
     private String stripeAccountId;

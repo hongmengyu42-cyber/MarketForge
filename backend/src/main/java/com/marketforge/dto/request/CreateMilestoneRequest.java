@@ -1,5 +1,7 @@
 package com.marketforge.dto.request;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.marketforge.money.StrictMinorUnitsDeserializer;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,8 +15,11 @@ public class CreateMilestoneRequest {
     private String description;
 
     @NotNull(message = "Amount is required")
-    @Min(value = 1, message = "Amount must be at least $1")
-    private Double amount; // In dollars (e.g. 50.0)
+    @Min(value = 100, message = "Amount must be at least 100 cents ($1.00)")
+    @JsonDeserialize(using = StrictMinorUnitsDeserializer.class)
+    private Long amount; // integer minor units (USD cents)
+
+    private String currency;
 
     private Integer milestoneIndex;
 }

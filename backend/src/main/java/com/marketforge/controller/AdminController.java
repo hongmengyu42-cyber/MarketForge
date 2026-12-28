@@ -1,9 +1,13 @@
 package com.marketforge.controller;
 
 import com.marketforge.dto.response.ApiResponse;
+import com.marketforge.dto.response.ListingResponse;
+import com.marketforge.dto.response.OrderResponse;
 import com.marketforge.dto.response.PayoutRequestResponse;
+import com.marketforge.dto.response.UserResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.*;
 import com.marketforge.service.EmailService;
 import com.marketforge.service.NotificationService;
@@ -33,6 +37,23 @@ public class AdminController {
     private final OrderService orderService;
     private final NotificationService notificationService;
     private final PayoutRequestRepository payoutRequestRepository;
+    private final com.marketforge.service.PlatformControlService platformControlService;
+
+    @GetMapping("/controls")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getControls() {
+        return ResponseEntity.ok(ApiResponse.success(platformControlService.getControlsSnapshot()));
+    }
+
+    @PostMapping("/controls/payments-pause")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> togglePaymentsPause(
+            @AuthenticationPrincipal User admin,
+            @RequestBody Map<String, Object> body) {
+        boolean paused = body != null && Boolean.parseBoolean(String.valueOf(body.getOrDefault("paused", false)));
+        String reason = body != null && body.get("reason") != null ? String.valueOf(body.get("reason")) : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                paused ? "New payments and payouts paused" : "Payments and payouts resumed",
+                platformControlService.setPaymentsPaused(admin, paused, reason)));
+    }
 
     @GetMapping("/dashboard/stats")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getDashboardStats() {
@@ -46,7 +67,7 @@ public class AdminController {
         stats.put("openDisputes", disputeRepository.countOpenDisputes());
 
         Long totalRevenue = orderRepository.sumCompletedOrdersRevenue();
-        stats.put("totalRevenue", totalRevenue != null ? totalRevenue / 100.0 : 0);
+        stats.put("totalRevenue", totalRevenue != null ? totalRevenue : 0L);
 
         // Ledger account balances
         List<FinancialLedgerAccount> accounts = ledgerAccountRepository.findAll();
@@ -55,7 +76,7 @@ public class AdminController {
             m.put("code", a.getCode());
             m.put("name", a.getName());
             m.put("type", a.getType());
-            m.put("balance", a.getBalance() / 100.0);
+            m.put("balance", a.getBalance());
             return m;
         }).toList();
         stats.put("ledgerAccounts", ledgerBalances);
@@ -67,7 +88,7 @@ public class AdminController {
             m.put("id", e.getId());
             m.put("accountCode", e.getAccount().getCode());
             m.put("entryType", e.getEntryType());
-            m.put("amount", e.getAmount() / 100.0);
+            m.put("amount", e.getAmount());
             m.put("description", e.getDescription());
             m.put("createdAt", e.getCreatedAt());
             return m;
@@ -86,14 +107,15 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<ApiResponse<Page<User>>> getUsers(
+    public ResponseEntity<ApiResponse<Page<UserResponse>>> getUsers(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Boolean isAdmin,
             @RequestParam(required = false) Boolean flagged,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(ApiResponse.success(
-                userRepository.findUsersWithFilters(search, isAdmin, flagged, PageRequest.of(page, size, Sort.by("createdAt").descending()))));
+                userRepository.findUsersWithFilters(search, isAdmin, flagged, PageRequest.of(page, size, Sort.by("createdAt").descending()))
+                        .map(UserResponse::from)));
     }
 
     @PostMapping("/users/{id}/toggle-role")
@@ -125,12 +147,13 @@ public class AdminController {
     }
 
     @GetMapping("/listings")
-    public ResponseEntity<ApiResponse<Page<Listing>>> getListings(
+    public ResponseEntity<ApiResponse<Page<ListingResponse>>> getListings(
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(ApiResponse.success(
-                listingRepository.findAll(PageRequest.of(page, size, Sort.by("createdAt").descending()))));
+                listingRepository.findAll(PageRequest.of(page, size, Sort.by("createdAt").descending()))
+                        .map(ListingResponse::fromPublic)));
     }
 
     @PostMapping("/listings/{id}/moderate")
@@ -164,17 +187,15 @@ public class AdminController {
     // ─────────────────────────────────────────────────────────────────
 
     @GetMapping("/orders")
-    public ResponseEntity<ApiResponse<org.springframework.data.domain.Page<Order>>> getOrders(
+    public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrders(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        org.springframework.data.domain.Pageable pageable =
-                org.springframework.data.domain.PageRequest.of(page, size,
-                        Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
-        org.springframework.data.domain.Page<Order> orders;
+        Page<Order> orders;
         if (status != null && !status.isBlank()) {
             try {
                 Order.OrderStatus orderStatus = Order.OrderStatus.valueOf(status.toUpperCase());
@@ -186,14 +207,14 @@ public class AdminController {
             orders = orderRepository.findAll(pageable);
         }
 
-        return ResponseEntity.ok(ApiResponse.success(orders));
+        return ResponseEntity.ok(ApiResponse.success(orders.map(OrderResponse::from)));
     }
 
     @GetMapping("/orders/{id}")
-    public ResponseEntity<ApiResponse<Order>> getOrder(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<OrderResponse>> getOrder(@PathVariable Long id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", id));
-        return ResponseEntity.ok(ApiResponse.success(order));
+        return ResponseEntity.ok(ApiResponse.success(OrderResponse.from(order)));
     }
 
     @PostMapping("/orders/{id}/action")
@@ -202,40 +223,12 @@ public class AdminController {
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
 
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Order", id));
+        String action = body != null ? body.get("action") : null;
+        String reason = body != null ? body.get("reason") : null;
+        var updated = orderService.adminOrderAction(admin, id, action, reason);
 
-        String action = body.getOrDefault("action", "");
-        String reason = body.getOrDefault("reason", "Admin action");
-
-        switch (action) {
-            case "cancel" -> {
-                order.setStatus(Order.OrderStatus.CANCELLED);
-                orderRepository.save(order);
-                notificationService.send(order.getBuyer(), "order", "Order Cancelled by Admin",
-                        "Order #" + order.getOrderNumber() + " was cancelled by an administrator. Reason: " + reason,
-                        "/orders/" + order.getId());
-                notificationService.send(order.getSeller(), "order", "Order Cancelled by Admin",
-                        "Order #" + order.getOrderNumber() + " was cancelled. Reason: " + reason,
-                        "/orders/" + order.getId());
-            }
-            case "complete" -> {
-                order.setStatus(Order.OrderStatus.RELEASED);
-                orderRepository.save(order);
-            }
-            case "force_refund" -> {
-                order.setStatus(Order.OrderStatus.REFUNDED);
-                orderRepository.save(order);
-                notificationService.send(order.getBuyer(), "payment", "Refund Initiated",
-                        "A refund has been initiated for order #" + order.getOrderNumber() + ".",
-                        "/orders/" + order.getId());
-            }
-            default -> throw new com.marketforge.exception.BusinessException(
-                    "UNKNOWN_ACTION", "Unknown admin action: " + action);
-        }
-
-        return ResponseEntity.ok(ApiResponse.success("Action '" + action + "' applied to order #" + order.getOrderNumber(),
-                Map.of("orderId", order.getId(), "newStatus", order.getStatus())));
+        return ResponseEntity.ok(ApiResponse.success("Action '" + action + "' applied to order #" + updated.getOrderNumber(),
+                Map.of("orderId", updated.getId(), "newStatus", updated.getStatus())));
     }
 
     @GetMapping("/orders/stats")
@@ -247,7 +240,7 @@ public class AdminController {
         stats.put("cancelled", orderRepository.countByStatus(Order.OrderStatus.CANCELLED));
         stats.put("disputed", orderRepository.countByStatus(Order.OrderStatus.DISPUTED));
         Long revenue = orderRepository.sumCompletedOrdersRevenue();
-        stats.put("totalRevenue", revenue != null ? revenue / 100.0 : 0.0);
+        stats.put("totalRevenue", revenue != null ? revenue : 0L);
         return ResponseEntity.ok(ApiResponse.success(stats));
     }
 
@@ -278,7 +271,7 @@ public class AdminController {
             payoutRequestRepository.save(payout);
 
             notificationService.send(payout.getUser(), "wallet", "Payout Approved",
-                    "Your payout request for $" + String.format("%.2f", payout.getAmount() / 100.0) + " has been approved and disbursed.",
+                    "Your payout request for $" + MoneyMath.formatMinorUnitsAsUsdString(payout.getAmount()) + " has been approved and disbursed.",
                     "/wallet");
         } else if ("reject".equalsIgnoreCase(action)) {
             payout.setStatus("REJECTED");
@@ -287,7 +280,7 @@ public class AdminController {
             payoutRequestRepository.save(payout);
 
             notificationService.send(payout.getUser(), "wallet", "Payout Rejected",
-                    "Your payout request for $" + String.format("%.2f", payout.getAmount() / 100.0) + " was rejected" +
+                    "Your payout request for $" + MoneyMath.formatMinorUnitsAsUsdString(payout.getAmount()) + " was rejected" +
                             (notes != null && !notes.isBlank() ? ": " + notes : "."),
                     "/wallet");
         } else {
@@ -306,20 +299,22 @@ public class AdminController {
         long activeOrders = orderRepository.countActiveOrders();
         long completedOrders = orderRepository.countByStatus(Order.OrderStatus.RELEASED);
         long disputedOrders = orderRepository.countByStatus(Order.OrderStatus.DISPUTED);
-        Long gmvCents = orderRepository.sumCompletedOrdersRevenue();
-        double gmv = gmvCents != null ? gmvCents / 100.0 : 0.0;
-        double netRevenue = gmv * 0.10;
+        Long gmvCentsObj = orderRepository.sumCompletedOrdersRevenue();
+        long gmvCents = gmvCentsObj != null ? gmvCentsObj : 0L;
+        long netRevenueCents = MoneyMath.calculateFeeAndSeller(gmvCents, MoneyMath.DEFAULT_RATE_BPS).feeMinor();
 
         LocalDateTime now = LocalDateTime.now();
         java.time.format.DateTimeFormatter monthFmt = java.time.format.DateTimeFormatter.ofPattern("MMM yyyy");
 
-        Map<String, Double> monthlyGmvMap = new LinkedHashMap<>();
+        Map<String, Long> monthlyGmvMap = new LinkedHashMap<>();
+        Map<String, Long> monthlyRevenueMap = new LinkedHashMap<>();
         Map<String, Integer> monthlyOrderCountMap = new LinkedHashMap<>();
         Map<String, Integer> monthlyUsersMap = new LinkedHashMap<>();
 
         for (int i = 5; i >= 0; i--) {
             String mKey = now.minusMonths(i).format(monthFmt);
-            monthlyGmvMap.put(mKey, 0.0);
+            monthlyGmvMap.put(mKey, 0L);
+            monthlyRevenueMap.put(mKey, 0L);
             monthlyOrderCountMap.put(mKey, 0);
             monthlyUsersMap.put(mKey, 0);
         }
@@ -329,8 +324,12 @@ public class AdminController {
             if (o.getCreatedAt() != null) {
                 String mKey = o.getCreatedAt().format(monthFmt);
                 if (monthlyGmvMap.containsKey(mKey)) {
-                    if (o.getStatus() == Order.OrderStatus.RELEASED || o.getStatus() == Order.OrderStatus.CONFIRMED || o.getStatus() == Order.OrderStatus.PAID_OUT) {
-                        monthlyGmvMap.put(mKey, monthlyGmvMap.get(mKey) + (o.getAmountTotal() != null ? o.getAmountTotal() / 100.0 : 0.0));
+                    if (o.getStatus() == Order.OrderStatus.RELEASED || o.getStatus() == Order.OrderStatus.PAID_OUT) {
+                        long amt = o.getAmountTotal() != null ? o.getAmountTotal() : 0L;
+                        long fee = o.getPlatformFeeAmount() != null ? o.getPlatformFeeAmount()
+                                : MoneyMath.calculateFeeAndSeller(amt, MoneyMath.DEFAULT_RATE_BPS).feeMinor();
+                        monthlyGmvMap.put(mKey, monthlyGmvMap.get(mKey) + amt);
+                        monthlyRevenueMap.put(mKey, monthlyRevenueMap.get(mKey) + fee);
                     }
                     monthlyOrderCountMap.put(mKey, monthlyOrderCountMap.get(mKey) + 1);
                 }
@@ -350,10 +349,9 @@ public class AdminController {
         List<Map<String, Object>> monthlyTrend = new ArrayList<>();
         for (String mKey : monthlyGmvMap.keySet()) {
             Map<String, Object> item = new LinkedHashMap<>();
-            double mGmv = monthlyGmvMap.get(mKey);
             item.put("month", mKey);
-            item.put("gmv", Math.round(mGmv * 100.0) / 100.0);
-            item.put("revenue", Math.round((mGmv * 0.10) * 100.0) / 100.0);
+            item.put("gmv", monthlyGmvMap.get(mKey));
+            item.put("revenue", monthlyRevenueMap.get(mKey));
             item.put("orderCount", monthlyOrderCountMap.get(mKey));
             item.put("newUsers", monthlyUsersMap.get(mKey));
             monthlyTrend.add(item);
@@ -364,8 +362,8 @@ public class AdminController {
         response.put("activeOrders", activeOrders);
         response.put("completedOrders", completedOrders);
         response.put("disputedOrders", disputedOrders);
-        response.put("gmv", Math.round(gmv * 100.0) / 100.0);
-        response.put("netRevenue", Math.round(netRevenue * 100.0) / 100.0);
+        response.put("gmv", gmvCents);
+        response.put("netRevenue", netRevenueCents);
         response.put("completionRate", totalOrders > 0 ? Math.round(((double) completedOrders / totalOrders * 100.0) * 10.0) / 10.0 : 100.0);
         response.put("disputeRate", totalOrders > 0 ? Math.round(((double) disputedOrders / totalOrders * 100.0) * 10.0) / 10.0 : 0.0);
         response.put("monthlyTrend", monthlyTrend);

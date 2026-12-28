@@ -15,11 +15,11 @@ public class PaymentIntentResponse {
 
     private String clientSecret;
 
-    private Double amount;
+    private Long amount;
 
-    private Double platformFee;
+    private Long platformFee;
 
-    private Double totalAmount;
+    private Long totalAmount;
 
     private String currency;
 

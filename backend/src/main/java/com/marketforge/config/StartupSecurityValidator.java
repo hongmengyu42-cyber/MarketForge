@@ -1,5 +1,6 @@
 package com.marketforge.config;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -31,10 +32,26 @@ public class StartupSecurityValidator implements ApplicationListener<Application
     @Value("${stripe.webhook-secret:}")
     private String stripeWebhookSecret;
 
-    @Value("${app.security.strict:false}")
+    @Value("${spring.datasource.password:}")
+    private String dbPassword;
+
+    @Value("${google.client-id:}")
+    private String googleClientId;
+
+    @Value("${vault.secret:}")
+    private String vaultSecret;
+
+    @Value("${marketforge.features.ip-certificate-enabled:false}")
+    private boolean ipCertificateEnabled;
+
+    @Value("${app.security.strict:true}")
     private boolean strictSecurity;
 
+    @Value("${marketforge.payments.mock-enabled:false}")
+    private boolean mockPaymentsEnabled;
+
     private static final String JWT_DEFAULT = "marketforge-super-secret-key-please-change-in-production-2026";
+    private static final String JWT_COMPOSE_FALLBACK = "marketforge-production-high-entropy-jwt-secret-key-2026";
     private static final int JWT_MIN_LENGTH = 32;
 
     private final Environment environment;
@@ -43,13 +60,25 @@ public class StartupSecurityValidator implements ApplicationListener<Application
         this.environment = environment;
     }
 
+    @PostConstruct
+    public void validateOnInit() {
+        boolean isProd = Arrays.stream(environment.getActiveProfiles())
+                .anyMatch(p -> p.equalsIgnoreCase("prod") || p.equalsIgnoreCase("production"));
+        if (isProd && mockPaymentsEnabled) {
+            throw new IllegalStateException(
+                    "SECURITY: marketforge.payments.mock-enabled cannot be true when prod profile is active");
+        }
+    }
+
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
+        validateOnInit();
         boolean isProd = Arrays.stream(environment.getActiveProfiles())
                 .anyMatch(p -> p.equalsIgnoreCase("prod") || p.equalsIgnoreCase("production"));
 
         validateJwtSecret(isProd);
         validateStripe(isProd);
+        validateOperationalSecrets(isProd);
 
         if (!isProd) {
             log.warn("╔══════════════════════════════════════════════════════════════╗");
@@ -67,8 +96,8 @@ public class StartupSecurityValidator implements ApplicationListener<Application
             log.warn("[SECURITY WARNING] {}", msg);
             return;
         }
-        if (jwtSecret.equals(JWT_DEFAULT)) {
-            String msg = "SECURITY: JWT_SECRET is still the default placeholder value. Recommended: Set a unique secret via JWT_SECRET env var in Render.";
+        if (jwtSecret.equals(JWT_DEFAULT) || jwtSecret.equals(JWT_COMPOSE_FALLBACK)) {
+            String msg = "SECURITY: JWT_SECRET is still a known default/fallback value. Set a unique high-entropy secret via JWT_SECRET.";
             if (isProd && strictSecurity) throw new IllegalStateException(msg);
             log.warn("[SECURITY WARNING] {}", msg);
         }
@@ -89,6 +118,24 @@ public class StartupSecurityValidator implements ApplicationListener<Application
             String msg = "SECURITY: STRIPE_WEBHOOK_SECRET is not set. Mock escrow is active; live Stripe webhook verification disabled.";
             if (isProd && strictSecurity) throw new IllegalStateException(msg);
             log.warn("[SECURITY NOTICE] {}", msg);
+        }
+    }
+
+    private void validateOperationalSecrets(boolean isProd) {
+        if (dbPassword == null || dbPassword.isBlank()) {
+            String msg = "SECURITY: DB_PASSWORD must be configured in production.";
+            if (isProd && strictSecurity) throw new IllegalStateException(msg);
+            log.warn("[SECURITY WARNING] {}", msg);
+        }
+        if (googleClientId == null || googleClientId.isBlank()) {
+            String msg = "SECURITY: GOOGLE_CLIENT_ID is not configured; Google OAuth sign-in will fail closed.";
+            if (isProd && strictSecurity) throw new IllegalStateException(msg);
+            log.warn("[SECURITY NOTICE] {}", msg);
+        }
+        if (ipCertificateEnabled && (vaultSecret == null || vaultSecret.isBlank() || vaultSecret.equals(JWT_DEFAULT))) {
+            String msg = "SECURITY: VAULT_SECRET must be set to a strong unique value when IP certificates are enabled.";
+            if (isProd && strictSecurity) throw new IllegalStateException(msg);
+            log.warn("[SECURITY WARNING] {}", msg);
         }
     }
 }

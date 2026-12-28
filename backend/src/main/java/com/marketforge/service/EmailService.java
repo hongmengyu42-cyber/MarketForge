@@ -61,12 +61,16 @@ public class EmailService {
             log.info("Simulated Transactional Email to {}: \"{}\" ({})", toEmail, subject, templateType);
         }
 
+        boolean sensitiveTemplate = "EMAIL_VERIFICATION".equalsIgnoreCase(templateType)
+                || "PASSWORD_RESET".equalsIgnoreCase(templateType);
+        String loggedBody = sensitiveTemplate ? EmailLogDto.REDACTED_AUTH_BODY : htmlBody;
+
         EmailLog emailLog = EmailLog.builder()
                 .recipientEmail(toEmail)
                 .recipientName(toName)
                 .subject(subject)
                 .templateType(templateType)
-                .htmlBody(htmlBody)
+                .htmlBody(loggedBody)
                 .status(status)
                 .errorMessage(errorMsg)
                 .orderId(orderId)
@@ -175,21 +179,31 @@ public class EmailService {
                 "MILESTONE_APPROVED", sellerHtml, order.getId());
     }
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.marketforge.config.FeatureFlagsProperties featureFlags;
+
     public void sendOrderCompleted(Order order) {
         String orderUrl = frontendUrl + "/orders/" + order.getId();
+        boolean certEnabled = featureFlags != null && featureFlags.isIpCertificateEnabled();
 
-        // Email to Buyer with IP Ownership Transfer Notice
+        String ipNotice = certEnabled
+                ? "<strong>Intellectual Property Transfer:</strong> You are now the legal owner of all deliverables created under this contract. Your official <strong>MarketForge Intellectual Property Transfer Certificate</strong> has been generated and sealed."
+                : "<strong>Intellectual Property Transfer:</strong> Per the MarketForge Terms of Service, deliverable rights transfer to the client upon full escrow release.";
+        String ctaLabel = certEnabled ? "Download IP Certificate" : "View Completed Order";
+        String subject = certEnabled
+                ? "Completed: Order #" + order.getOrderNumber() + " (IP Certificate Ready)"
+                : "Completed: Order #" + order.getOrderNumber();
+
         String buyerHtml = wrapTemplate(
-                "Order Completed & IP Ownership Transferred",
+                "Order Completed & Escrow Settled",
                 "Hello " + order.getBuyer().getName() + ",<br><br>" +
-                "Your order <strong>#" + order.getOrderNumber() + "</strong> is officially complete and all milestone escrow releases have settled.<br><br>" +
-                "<strong>Intellectual Property Transfer:</strong> You are now the legal owner of all deliverables created under this contract. " +
-                "Your official <strong>MarketForge Intellectual Property Transfer Certificate</strong> has been generated and sealed.",
-                "Download IP Certificate",
+                "Your order <strong>#" + order.getOrderNumber() + "</strong> is officially complete and escrow has settled.<br><br>" +
+                ipNotice,
+                ctaLabel,
                 orderUrl
         );
         sendHtmlEmail(order.getBuyer().getEmail(), order.getBuyer().getName(),
-                "Completed: Order #" + order.getOrderNumber() + " (IP Certificate Ready)",
+                subject,
                 "ORDER_COMPLETED_BUYER", buyerHtml, order.getId());
     }
 

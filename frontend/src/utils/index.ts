@@ -5,11 +5,34 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(cents: number, currency = 'usd'): string {
+export function formatPrice(cents: number | null | undefined, currency = 'usd'): string {
+  const safeCents = typeof cents === 'number' && Number.isFinite(cents) ? cents : 0;
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: currency.toUpperCase(),
-  }).format(cents);
+  }).format(safeCents / 100);
+}
+
+/**
+ * Strictly parse a human-entered USD dollar input (e.g. "10.55" or 10) into integer minor units (cents).
+ * Rejects > 2 decimal places or non-numeric strings without silent rounding.
+ */
+export function parseUsdInputToCentsStrict(input: string | number): number {
+  const raw = String(input ?? '').trim();
+  if (!/^\d+(?:\.\d+)?$/.test(raw)) {
+    throw new Error('Enter a valid non-negative USD amount (e.g. 25.00).');
+  }
+  const [wholePart, fracPart = ''] = raw.split('.');
+  if (fracPart.length > 2) {
+    throw new Error('USD amounts cannot have more than 2 decimal places.');
+  }
+  const paddedFrac = fracPart.padEnd(2, '0');
+  return Number(wholePart) * 100 + Number(paddedFrac);
+}
+
+export function formatCentsAsInput(cents: number | null | undefined): string {
+  if (cents == null || !Number.isFinite(cents)) return '';
+  return (cents / 100).toFixed(2);
 }
 
 export function formatDate(dateStr: string): string {
@@ -38,7 +61,7 @@ export function getStatusColor(status: string): string {
     in_progress: 'badge-blue', delivered: 'badge-purple', confirmed: 'badge-green',
     released: 'badge-green', paid_out: 'badge-green', disputed: 'badge-red',
     cancelled: 'badge-gray', refunded: 'badge-red', pending_payment: 'badge-yellow',
-    authorized: 'badge-blue', failed: 'badge-red',
+    awaiting_payment: 'badge-yellow', failed: 'badge-red',
     open: 'badge-yellow', under_review: 'badge-blue',
     resolved_refund: 'badge-green', resolved_release: 'badge-green', resolved_partial: 'badge-green',
   };

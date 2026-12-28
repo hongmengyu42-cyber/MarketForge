@@ -19,8 +19,9 @@ public class JobResponse {
     private String slug;
     private String description;
     private String budgetType;
-    private Double budgetAmount;
-    private Double budgetMax;
+    private Long budgetAmount;
+    private Long budgetMax;
+    private String currency;
     private String experienceLevel;
     private String duration;
     private String status;
@@ -70,8 +71,9 @@ public class JobResponse {
                 .slug(j.getSlug())
                 .description(j.getDescription())
                 .budgetType(j.getBudgetType())
-                .budgetAmount(j.getBudgetAmount() != null ? j.getBudgetAmount() / 100.0 : 0)
-                .budgetMax(j.getBudgetMax() != null ? j.getBudgetMax() / 100.0 : null)
+                .budgetAmount(j.getBudgetAmount() != null ? j.getBudgetAmount() : 0L)
+                .budgetMax(j.getBudgetMax())
+                .currency(j.getCurrency())
                 .experienceLevel(j.getExperienceLevel())
                 .duration(j.getDuration())
                 .status(j.getStatus())

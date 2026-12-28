@@ -8,8 +8,11 @@ import com.marketforge.entity.*;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
 import com.marketforge.repository.*;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,10 +20,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Service
@@ -32,6 +37,16 @@ public class ReviewService {
     private final ListingRepository listingRepository;
     private final SellerProfileRepository sellerProfileRepository;
     private final NotificationService notificationService;
+    private final OrderSchedulerWorker schedulerWorker;
+
+    @Autowired(required = false)
+    private MeterRegistry meterRegistry;
+
+    @Autowired(required = false)
+    private com.marketforge.config.FeatureFlagsProperties featureFlags;
+
+    @Value("${marketforge.scheduler.batch-size:50}")
+    private int batchSize;
 
     @Transactional(readOnly = true)
     public Page<ReviewDto> getListingReviews(Long listingId, int page, int size) {
@@ -51,8 +66,7 @@ public class ReviewService {
                 .orElseThrow(() -> new ResourceNotFoundException("Order", req.getOrderId()));
 
         // Order must be completed
-        if (order.getStatus() != Order.OrderStatus.CONFIRMED
-                && order.getStatus() != Order.OrderStatus.RELEASED
+        if (order.getStatus() != Order.OrderStatus.RELEASED
                 && order.getStatus() != Order.OrderStatus.PAID_OUT) {
             throw new BusinessException("INVALID_STATE", "Order must be completed before reviewing");
         }
@@ -143,21 +157,23 @@ public class ReviewService {
             throw new BusinessException("FORBIDDEN", "You do not have access to this order's review status");
         }
 
-        boolean isCompleted = order.getStatus() == Order.OrderStatus.CONFIRMED
-                || order.getStatus() == Order.OrderStatus.RELEASED
+        boolean isCompleted = order.getStatus() == Order.OrderStatus.RELEASED
                 || order.getStatus() == Order.OrderStatus.PAID_OUT;
 
         List<Review> reviews = reviewRepository.findByOrderId(orderId);
 
-        // Check if any review has reached 14-day auto-reveal expiration
+        // Check if any review has reached 14-day auto-reveal expiration (only when flag is ON)
         LocalDateTime now = LocalDateTime.now();
+        boolean autoRevealEnabled = featureFlags != null && featureFlags.isBlindReviewAutoRevealEnabled();
         boolean hasExpiredReview = false;
-        for (Review r : reviews) {
-            if (!Boolean.TRUE.equals(r.getIsRevealed()) && r.getAutoRevealAt() != null && now.isAfter(r.getAutoRevealAt())) {
-                r.setIsRevealed(true);
-                r.setRevealedAt(now);
-                reviewRepository.save(r);
-                hasExpiredReview = true;
+        if (autoRevealEnabled) {
+            for (Review r : reviews) {
+                if (!Boolean.TRUE.equals(r.getIsRevealed()) && r.getAutoRevealAt() != null && now.isAfter(r.getAutoRevealAt())) {
+                    r.setIsRevealed(true);
+                    r.setRevealedAt(now);
+                    reviewRepository.save(r);
+                    hasExpiredReview = true;
+                }
             }
         }
         if (hasExpiredReview) {
@@ -181,11 +197,13 @@ public class ReviewService {
 
         LocalDateTime autoRevealAt = null;
         Long daysLeftToReveal = null;
-        for (Review r : reviews) {
-            if (!Boolean.TRUE.equals(r.getIsRevealed()) && r.getAutoRevealAt() != null) {
-                autoRevealAt = r.getAutoRevealAt();
-                daysLeftToReveal = Math.max(0, java.time.Duration.between(now, autoRevealAt).toDays());
-                break;
+        if (autoRevealEnabled) {
+            for (Review r : reviews) {
+                if (!Boolean.TRUE.equals(r.getIsRevealed()) && r.getAutoRevealAt() != null) {
+                    autoRevealAt = r.getAutoRevealAt();
+                    daysLeftToReveal = Math.max(0, java.time.Duration.between(now, autoRevealAt).toDays());
+                    break;
+                }
             }
         }
 
@@ -219,7 +237,8 @@ public class ReviewService {
 
         SellerProfile profile = sellerProfileRepository.findByUserId(sellerId).orElse(null);
         String sellerName = profile != null ? profile.getDisplayName() : "Seller";
-        Boolean isTopRated = profile != null ? Boolean.TRUE.equals(profile.getIsTopRated()) : false;
+        boolean topRatedEnabled = featureFlags != null && featureFlags.isTopRatedAutoPromotionEnabled();
+        Boolean isTopRated = topRatedEnabled && profile != null && Boolean.TRUE.equals(profile.getIsTopRated());
         Integer completedCount = profile != null ? profile.getCompletedOrdersCount() : 0;
 
         Map<Integer, Long> distribution = new HashMap<>();
@@ -262,18 +281,53 @@ public class ReviewService {
         return ReviewDto.from(reviewRepository.save(review));
     }
 
-    @Scheduled(fixedRate = 3600000)
-    @Transactional
+    @Scheduled(fixedRateString = "${marketforge.scheduler.warning-sweep-ms:3600000}")
     public void autoRevealExpiredReviews() {
+        if (featureFlags != null && !featureFlags.isBlindReviewAutoRevealEnabled()) {
+            return;
+        }
         LocalDateTime now = LocalDateTime.now();
-        List<Review> expired = reviewRepository.findByIsRevealedFalseAndAutoRevealAtBefore(now);
-        for (Review r : expired) {
-            r.setIsRevealed(true);
-            r.setRevealedAt(now);
-            reviewRepository.save(r);
-            if (r.getListing() != null) recalculateListingStats(r.getListing());
-            if (r.getSeller() != null) recalculateSellerReputation(r.getSeller().getId());
-            log.info("Auto-revealed review #{} after 14-day window", r.getId());
+        List<Long> excludedIds = new ArrayList<>();
+        excludedIds.add(-1L);
+
+        for (int attempt = 0; attempt < Math.max(1, batchSize); attempt++) {
+            AtomicReference<Long> claimedIdRef = new AtomicReference<>();
+            try {
+                Optional<OrderSchedulerWorker.ReviewRevealOutcome> revealedOpt =
+                        schedulerWorker.claimAndRevealNextReview(now, excludedIds, claimedIdRef);
+                if (revealedOpt.isEmpty()) {
+                    if (claimedIdRef.get() != null) {
+                        excludedIds.add(claimedIdRef.get());
+                        continue;
+                    }
+                    break;
+                }
+                OrderSchedulerWorker.ReviewRevealOutcome outcome = revealedOpt.get();
+                excludedIds.add(outcome.reviewId());
+                if (outcome.listingId() != null) {
+                    listingRepository.findById(outcome.listingId()).ifPresent(this::recalculateListingStats);
+                }
+                if (outcome.sellerId() != null) {
+                    recalculateSellerReputation(outcome.sellerId());
+                }
+                if (meterRegistry != null) {
+                    meterRegistry.counter("marketforge.scheduler.processed", "job", "review_reveal").increment();
+                }
+                log.info("Auto-revealed review #{} after 14-day window", outcome.reviewId());
+            } catch (Exception e) {
+                Long failedId = claimedIdRef.get();
+                if (failedId != null) {
+                    excludedIds.add(failedId);
+                }
+                if (meterRegistry != null) {
+                    meterRegistry.counter("marketforge.scheduler.failures", "job", "review_reveal").increment();
+                }
+                log.error("SCHEDULER_FAILURE job=review_reveal reviewId={} message={}",
+                        failedId, e.getMessage(), e);
+                if (failedId == null) {
+                    break;
+                }
+            }
         }
     }
 
@@ -297,11 +351,13 @@ public class ReviewService {
             profile.setAvgDeadlineRating(avgDeadline != null ? Math.round(avgDeadline * 100.0) / 100.0 : null);
             profile.setRecommendationRate(Math.round(recRate * 10.0) / 10.0);
 
-            int completed = profile.getCompletedOrdersCount() != null ? profile.getCompletedOrdersCount() : 0;
-            boolean isTopRated = completed >= 5
-                    && avgRating != null && avgRating >= 4.8
-                    && (recRate >= 90.0);
-            profile.setIsTopRated(isTopRated);
+            if (featureFlags != null && featureFlags.isTopRatedAutoPromotionEnabled()) {
+                int completed = profile.getCompletedOrdersCount() != null ? profile.getCompletedOrdersCount() : 0;
+                boolean isTopRated = completed >= 5
+                        && avgRating != null && avgRating >= 4.8
+                        && (recRate >= 90.0);
+                profile.setIsTopRated(isTopRated);
+            }
 
             sellerProfileRepository.save(profile);
         });

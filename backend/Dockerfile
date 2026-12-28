@@ -31,6 +31,9 @@ USER marketforge
 
 EXPOSE 8080
 
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \
+  CMD wget -q --spider http://127.0.0.1:8080/actuator/health/readiness || exit 1
+
 # Production JVM optimizations for containerized environments
 ENV JAVA_OPTS="-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
 

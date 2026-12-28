@@ -94,16 +94,16 @@ class AuthServiceTest {
             u.setId(10L);
             return u;
         });
-        when(jwtTokenProvider.generateToken(any(User.class))).thenReturn("jwt_mock_token");
-
+        // Assert no JWT issued until email is verified
         AuthResponse resp = authService.register(req);
 
         assertThat(resp).isNotNull();
-        assertThat(resp.getToken()).isEqualTo("jwt_mock_token");
+        assertThat(resp.getToken()).isNull();
         assertThat(resp.getUser().getEmail()).isEqualTo("newuser@marketforge.dev");
 
         verify(buyerProfileRepository).save(any(BuyerProfile.class));
         verify(emailService).sendEmailVerification(any(User.class), anyString());
+        verify(jwtTokenProvider, never()).generateToken(any());
     }
 
     @Test
@@ -157,9 +157,10 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("VerifyEmail: successfully sets emailVerifiedAt and clears token")
+    @DisplayName("VerifyEmail: successfully sets emailVerifiedAt and clears hashed token")
     void verifyEmail_success() {
-        when(userRepository.findByEmailVerificationToken("token_xyz_123"))
+        String expectedHash = RefreshTokenService.sha256Hex("token_xyz_123");
+        when(userRepository.findByEmailVerificationToken(expectedHash))
                 .thenReturn(Optional.of(unverifiedUser));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 

@@ -49,6 +49,10 @@ public class JobPost {
     @Column(name = "budget_max")
     private Long budgetMax; // in cents (optional upper bound)
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(name = "experience_level", length = 32)
     @Builder.Default
     private String experienceLevel = "INTERMEDIATE"; // ENTRY, INTERMEDIATE, EXPERT

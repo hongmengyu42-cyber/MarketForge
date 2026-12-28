@@ -30,6 +30,10 @@ public class JobProposal {
     @Column(name = "bid_amount", nullable = false)
     private Long bidAmount; // cents
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(name = "delivery_days", nullable = false)
     @Builder.Default
     private Integer deliveryDays = 7;

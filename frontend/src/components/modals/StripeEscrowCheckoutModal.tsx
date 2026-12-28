@@ -20,7 +20,7 @@ interface StripeEscrowCheckoutModalProps {
   listingId?: number;
   milestoneId?: number;
   title: string;
-  amount: number; // in dollars
+  amount: number; // integer minor units (USD cents)
   currency?: string;
   onSuccess?: (orderId: number) => void;
 }
@@ -33,7 +33,7 @@ export default function StripeEscrowCheckoutModal({
   milestoneId,
   title,
   amount,
-  currency = 'USD',
+  currency = 'usd',
   onSuccess,
 }: StripeEscrowCheckoutModalProps) {
   const navigate = useNavigate();
@@ -49,8 +49,9 @@ export default function StripeEscrowCheckoutModal({
 
   if (!isOpen) return null;
 
-  const platformFee = Math.round(amount * 0.05 * 100) / 100;
-  const totalAmount = Math.round((amount + platformFee) * 100) / 100;
+  // Buyer pays listed price; platform fee is deducted from seller payout (no buyer surcharge).
+  const platformFee = 0;
+  const totalAmount = amount;
 
   const handleFillTestCard = () => {
     setCardNumber('4242 •••• •••• 4242');
@@ -152,7 +153,7 @@ export default function StripeEscrowCheckoutModal({
             </div>
             <div className="flex justify-between text-gray-600 dark:text-slate-400">
               <span className="flex items-center gap-1">
-                MarketForge Escrow Protection Fee (5%)
+                Buyer Checkout Surcharge
                 <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400 inline" />
               </span>
               <span className="font-semibold text-gray-900 dark:text-white">{formatPrice(platformFee, currency)}</span>

@@ -17,7 +17,7 @@ public class ListingResponse {
     private String title;
     private String slug;
     private String description;
-    private Double priceAmount;
+    private Long priceAmount;
     private String currency;
     private Integer deliveryDays;
     private Integer revisionsIncluded;
@@ -63,7 +63,7 @@ public class ListingResponse {
                 .id(l.getId())
                 .title(l.getTitle())
                 .slug(l.getSlug())
-                .priceAmount(l.getPriceAmount() != null ? l.getPriceAmount() / 100.0 : 0)
+                .priceAmount(l.getPriceAmount() != null ? l.getPriceAmount() : 0L)
                 .currency(l.getCurrency())
                 .deliveryDays(l.getDeliveryDays())
                 .revisionsIncluded(l.getRevisionsIncluded())

@@ -14,7 +14,8 @@ public class JobProposalResponse {
     private Long jobId;
     private String jobTitle;
     private String jobSlug;
-    private Double bidAmount;
+    private Long bidAmount;
+    private String currency;
     private Integer deliveryDays;
     private String coverLetter;
     private String attachments;
@@ -41,7 +42,8 @@ public class JobProposalResponse {
                 .jobId(p.getJob().getId())
                 .jobTitle(p.getJob().getTitle())
                 .jobSlug(p.getJob().getSlug())
-                .bidAmount(p.getBidAmount() != null ? p.getBidAmount() / 100.0 : 0)
+                .bidAmount(p.getBidAmount() != null ? p.getBidAmount() : 0L)
+                .currency(p.getCurrency())
                 .deliveryDays(p.getDeliveryDays())
                 .coverLetter(p.getCoverLetter())
                 .attachments(p.getAttachments())

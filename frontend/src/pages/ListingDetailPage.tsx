@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { listingsApi, reviewsApi, ordersApi, messagingApi } from '@/api';
 import { useAuthStore, useUIStore } from '@/store';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { formatPrice, formatDate, getInitials } from '@/utils';
 import { Star, Clock, RefreshCw, CheckCircle, MessageSquare, ArrowLeft, Send, Trophy, ThumbsUp } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -14,6 +15,7 @@ export default function ListingDetailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isAuthenticated, user } = useAuthStore();
+  const featureFlags = useFeatureFlags();
   const { openModal } = useUIStore();
 
   const [messageOpen, setMessageOpen] = useState(false);
@@ -152,7 +154,7 @@ export default function ListingDetailPage() {
                 <span className="font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400">
                   {listing.seller?.displayName || listing.seller?.name}
                 </span>
-                {listing.seller?.isTopRated && (
+                {featureFlags.topRatedAutoPromotionEnabled && listing.seller?.isTopRated && (
                   <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-xs border border-amber-300">
                     <Trophy size={10} className="fill-amber-950" /> Top Rated
                   </span>
@@ -221,7 +223,7 @@ export default function ListingDetailPage() {
                   <h3 className="text-base font-bold text-gray-900 group-hover:text-primary-600 transition-colors">
                     {listing.seller?.displayName || listing.seller?.name}
                   </h3>
-                  {listing.seller?.isTopRated && (
+                  {featureFlags.topRatedAutoPromotionEnabled && listing.seller?.isTopRated && (
                     <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-xs border border-amber-300">
                       <Trophy size={10} className="fill-amber-950" /> Top Rated
                     </span>
@@ -418,7 +420,7 @@ export default function ListingDetailPage() {
           onClose={() => setIsCheckoutOpen(false)}
           listingId={listing.id}
           title={listing.title}
-          amount={listing.priceAmount / 100}
+          amount={listing.priceAmount}
           currency={listing.currency}
         />
       )}

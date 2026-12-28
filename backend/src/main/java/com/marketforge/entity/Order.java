@@ -35,6 +35,30 @@ public class Order {
     @JoinColumn(name = "seller_id", nullable = false)
     private User seller;
 
+    @Version
+    @Builder.Default
+    private Long version = 0L;
+
+    @Column(name = "refund_status", nullable = false, length = 32)
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private RefundStatus refundStatus = RefundStatus.NONE;
+
+    @Column(name = "payment_expires_at")
+    private LocalDateTime paymentExpiresAt;
+
+    @Column(name = "released_milestone_amount", nullable = false)
+    @Builder.Default
+    private Long releasedMilestoneAmount = 0L;
+
+    @Column(name = "released_milestone_fee_amount", nullable = false)
+    @Builder.Default
+    private Long releasedMilestoneFeeAmount = 0L;
+
+    @Column(name = "released_milestone_seller_amount", nullable = false)
+    @Builder.Default
+    private Long releasedMilestoneSellerAmount = 0L;
+
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     @Builder.Default
@@ -50,6 +74,18 @@ public class Order {
     @Column(name = "seller_payout_amount", nullable = false)
     private Long sellerPayoutAmount;
 
+    @Column(name = "platform_fee_rate_bps", nullable = false)
+    @Builder.Default
+    private Integer platformFeeRateBps = 1000;
+
+    @Column(name = "cumulative_refunded_amount", nullable = false)
+    @Builder.Default
+    private Long cumulativeRefundedAmount = 0L;
+
+    @Column(name = "fee_reversed_amount", nullable = false)
+    @Builder.Default
+    private Long feeReversedAmount = 0L;
+
     @Column(nullable = false, length = 3)
     @Builder.Default
     private String currency = "usd";
@@ -64,6 +100,23 @@ public class Order {
     @Column(name = "stripe_charge_id")
     private String stripeChargeId;
 
+    @Column(name = "stripe_refund_id", unique = true)
+    private String stripeRefundId;
+
+    @Column(name = "stripe_dispute_id", unique = true)
+    private String stripeDisputeId;
+
+    @Column(name = "chargeback_status", nullable = false, length = 32)
+    @Builder.Default
+    private String chargebackStatus = "NONE";
+
+    @Column(name = "refund_retry_count", nullable = false)
+    @Builder.Default
+    private Integer refundRetryCount = 0;
+
+    @Column(name = "refund_last_error", length = 500)
+    private String refundLastError;
+
     // Timeline
     @Column(name = "delivered_at")
     private LocalDateTime deliveredAt;
@@ -73,6 +126,9 @@ public class Order {
 
     @Column(name = "auto_release_at")
     private LocalDateTime autoReleaseAt;
+
+    @Column(name = "auto_release_warning_sent_at")
+    private LocalDateTime autoReleaseWarningSentAt;
 
     @Column(name = "released_at")
     private LocalDateTime releasedAt;
@@ -126,7 +182,11 @@ public class Order {
     }
 
     public enum OrderStatus {
-        PENDING_PAYMENT, AUTHORIZED, IN_PROGRESS, DELIVERED, REVISION_REQUESTED,
-        CONFIRMED, DISPUTED, RELEASED, PAID_OUT, REFUNDED, CANCELLED, FAILED
+        PENDING_PAYMENT, IN_PROGRESS, DELIVERED, REVISION_REQUESTED,
+        DISPUTED, RELEASED, PAID_OUT, REFUNDED, CANCELLED, FAILED
+    }
+
+    public enum RefundStatus {
+        NONE, PENDING_STRIPE_REFUND, REFUNDED, FAILED
     }
 }

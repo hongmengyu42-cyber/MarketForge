@@ -28,6 +28,9 @@ public class OrderStatusTransition {
     @JoinColumn(name = "triggered_by_id")
     private User triggeredBy;
 
+    @Column(length = 64)
+    private String actor;
+
     @Column
     private String reason;
 

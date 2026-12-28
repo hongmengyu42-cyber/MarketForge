@@ -22,10 +22,10 @@ public class InvoiceResponse {
     private String sellerEmail;
 
     private String serviceTitle;
-    private Double subtotal;
-    private Double platformFee;
-    private Double totalAmount;
-    private Double sellerPayoutAmount;
+    private Long subtotal;
+    private Long platformFee;
+    private Long totalAmount;
+    private Long sellerPayoutAmount;
     private String status;
     private String escrowStatus;
 }

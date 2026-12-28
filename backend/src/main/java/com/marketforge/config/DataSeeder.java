@@ -5,12 +5,15 @@ import com.marketforge.entity.FinancialLedgerAccount.AccountType;
 import com.marketforge.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -29,28 +32,82 @@ public class DataSeeder implements ApplicationRunner {
     private final UserSkillBadgeRepository badgeRepo;
     private final PortfolioItemRepository portfolioRepo;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
+
+    @Value("${app.bootstrap.admin-email:}")
+    private String bootstrapAdminEmail;
+
+    @Value("${app.bootstrap.admin-password:}")
+    private String bootstrapAdminPassword;
 
     @Override
     public void run(ApplicationArguments args) {
+        // Reference data is safe and idempotent in every environment
         seedLedgerAccounts();
         seedCategories();
         seedSkills();
-        seedAdminUser();
+
+        // Optional explicit env-var admin bootstrap (never uses hardcoded credentials)
+        seedBootstrapAdminFromEnv();
+
+        if (isProdProfile()) {
+            log.info("Skipping demo/sample seed data because prod profile is active");
+            return;
+        }
+
+        seedDevAdminUser();
         seedSampleListings();
         seedSampleJobs();
         seedSkillAssessments();
         seedSamplePortfolios();
-        log.info("✅ Data seeding completed");
+        log.info("Data seeding completed (non-prod)");
+    }
+
+    private boolean isProdProfile() {
+        return Arrays.stream(environment.getActiveProfiles())
+                .anyMatch(p -> p.equalsIgnoreCase("prod") || p.equalsIgnoreCase("production"));
+    }
+
+    private void seedBootstrapAdminFromEnv() {
+        if (bootstrapAdminEmail == null || bootstrapAdminEmail.isBlank()
+                || bootstrapAdminPassword == null || bootstrapAdminPassword.isBlank()) {
+            return;
+        }
+        String email = bootstrapAdminEmail.trim().toLowerCase();
+        if (bootstrapAdminPassword.length() < 12) {
+            throw new IllegalStateException("ADMIN_BOOTSTRAP_PASSWORD must be at least 12 characters");
+        }
+        if (!userRepo.existsByEmail(email)) {
+            userRepo.save(User.builder()
+                    .name("Platform Admin")
+                    .email(email)
+                    .password(passwordEncoder.encode(bootstrapAdminPassword))
+                    .emailVerifiedAt(java.time.LocalDateTime.now())
+                    .isAdmin(true)
+                    .build());
+            log.info("Bootstrapped initial admin user from environment: {}", email);
+        }
     }
 
     private void seedLedgerAccounts() {
-        if (ledgerAccountRepo.count() > 0) return;
-        log.info("Seeding ledger accounts...");
-        ledgerAccountRepo.save(FinancialLedgerAccount.builder().code("1010_ESCROW_HOLDING").name("Escrow Holding").type(AccountType.ASSET).build());
-        ledgerAccountRepo.save(FinancialLedgerAccount.builder().code("1020_BANK_SETTLEMENT").name("Bank Settlement").type(AccountType.ASSET).build());
-        ledgerAccountRepo.save(FinancialLedgerAccount.builder().code("2010_SELLER_PAYOUTS_PENDING").name("Seller Payouts Pending").type(AccountType.LIABILITY).build());
-        ledgerAccountRepo.save(FinancialLedgerAccount.builder().code("4010_PLATFORM_REVENUE").name("Platform Revenue").type(AccountType.REVENUE).build());
-        ledgerAccountRepo.save(FinancialLedgerAccount.builder().code("5010_BUYER_REFUND_EXPENSE").name("Buyer Refund Expense").type(AccountType.EXPENSE).build());
+        ensureLedgerAccount("1010_ESCROW_HOLDING", "Escrow Holding", AccountType.ASSET);
+        ensureLedgerAccount("1020_BANK_SETTLEMENT", "Bank Settlement", AccountType.ASSET);
+        ensureLedgerAccount("2005_ESCROW_LIABILITY", "Client Escrow Liability", AccountType.LIABILITY);
+        ensureLedgerAccount("2010_SELLER_PAYOUTS_PENDING", "Seller Payouts Pending", AccountType.LIABILITY);
+        ensureLedgerAccount("4010_PLATFORM_REVENUE", "Platform Revenue", AccountType.REVENUE);
+        ensureLedgerAccount("5010_BUYER_REFUND_EXPENSE", "Buyer Refund Expense", AccountType.EXPENSE);
+        ensureLedgerAccount("6020_CHARGEBACK_LOSS", "Chargeback Losses & Fees", AccountType.EXPENSE);
+    }
+
+    private void ensureLedgerAccount(String code, String name, AccountType type) {
+        if (ledgerAccountRepo.findByCode(code).isEmpty()) {
+            ledgerAccountRepo.save(FinancialLedgerAccount.builder()
+                    .code(code)
+                    .name(name)
+                    .type(type)
+                    .currency("usd")
+                    .build());
+        }
     }
 
     private void seedCategories() {
@@ -87,25 +144,17 @@ public class DataSeeder implements ApplicationRunner {
         }
     }
 
-    private void seedAdminUser() {
+    private void seedDevAdminUser() {
         if (!userRepo.existsByEmail("admin@marketforge.com")) {
-            log.info("Seeding admin user...");
+            log.info("Seeding dev admin user...");
             userRepo.save(User.builder()
                     .name("Admin")
                     .email("admin@marketforge.com")
                     .password(passwordEncoder.encode("admin123"))
+                    .emailVerifiedAt(java.time.LocalDateTime.now())
                     .isAdmin(true)
                     .build());
         }
-
-        // Ensure owner email is always assigned Admin role
-        userRepo.findByEmail("hongmengyu42@gmail.com").ifPresent(user -> {
-            if (!Boolean.TRUE.equals(user.getIsAdmin())) {
-                user.setIsAdmin(true);
-                userRepo.save(user);
-                log.info("Promoted hongmengyu42@gmail.com to Admin");
-            }
-        });
     }
 
     private void seedSampleListings() {
@@ -130,7 +179,7 @@ public class DataSeeder implements ApplicationRunner {
                 .averageRating(5.0)
                 .reviewCount(14)
                 .completedOrdersCount(18)
-                .hourlyRate(7500)
+                .hourlyRate(7500L)
                 .build()));
 
         // Seller 2: Sarah Chen
@@ -151,7 +200,7 @@ public class DataSeeder implements ApplicationRunner {
                 .averageRating(4.9)
                 .reviewCount(21)
                 .completedOrdersCount(27)
-                .hourlyRate(8500)
+                .hourlyRate(8500L)
                 .build()));
 
         // Seller 3: Marcus Vance
@@ -172,7 +221,7 @@ public class DataSeeder implements ApplicationRunner {
                 .averageRating(5.0)
                 .reviewCount(32)
                 .completedOrdersCount(45)
-                .hourlyRate(6000)
+                .hourlyRate(6000L)
                 .build()));
 
         // Seller 4: Elena Rostova
@@ -193,7 +242,7 @@ public class DataSeeder implements ApplicationRunner {
                 .averageRating(4.8)
                 .reviewCount(12)
                 .completedOrdersCount(15)
-                .hourlyRate(9000)
+                .hourlyRate(9000L)
                 .build()));
 
         // Lookup Categories

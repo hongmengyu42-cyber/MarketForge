@@ -2,23 +2,23 @@ package com.marketforge.service;
 
 import com.marketforge.entity.Order;
 import com.marketforge.repository.OrderRepository;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Phase 2 — Feature C: Order Auto-Release Scheduler.
- *
- * The Order entity has an `autoReleaseAt` field set when a freelancer delivers work.
- * If the client neither approves nor requests revisions within that window (default 3 days),
- * the order auto-completes: funds are released to the freelancer automatically.
- *
- * This scheduler runs every 5 minutes and processes any overdue orders.
+ * Multi-instance safe order scheduler coordinating bounded batches via
+ * PostgreSQL {@code FOR UPDATE SKIP LOCKED} and per-item {@code REQUIRES_NEW} transactions.
  */
 @Slf4j
 @Service
@@ -26,86 +26,189 @@ import java.util.List;
 public class OrderSchedulerService {
 
     private final OrderRepository orderRepository;
-    private final OrderService orderService;
-    private final LedgerService ledgerService;
+    private final OrderSchedulerWorker schedulerWorker;
     private final NotificationService notificationService;
     private final EmailService emailService;
 
+    @Autowired(required = false)
+    private MeterRegistry meterRegistry;
+
+    @Value("${marketforge.scheduler.batch-size:50}")
+    private int batchSize;
+
     /**
      * Auto-release DELIVERED orders where autoReleaseAt has passed.
-     * Runs every 5 minutes.
      */
-    @Scheduled(fixedDelay = 300_000) // 5 minutes
-    @Transactional
+    @Scheduled(fixedDelayString = "${marketforge.scheduler.auto-release-sweep-ms:300000}")
     public void autoReleaseExpiredDeliveries() {
-        List<Order> expiredOrders = orderRepository.findDeliveredOrdersReadyForAutoRelease(
-                LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        List<Long> excludedIds = new ArrayList<>();
+        excludedIds.add(-1L);
 
-        if (expiredOrders.isEmpty()) return;
-
-        log.info("Auto-release scheduler: processing {} expired order(s)", expiredOrders.size());
-
-        for (Order order : expiredOrders) {
+        int releasedCount = 0;
+        for (int attempt = 0; attempt < Math.max(1, batchSize); attempt++) {
+            AtomicReference<Long> claimedIdRef = new AtomicReference<>();
             try {
-                autoCompleteOrder(order);
+                Optional<OrderSchedulerWorker.AutoReleaseOutcome> outcomeOpt =
+                        schedulerWorker.claimAndAutoReleaseNext(now, excludedIds, claimedIdRef);
+                if (outcomeOpt.isEmpty()) {
+                    if (claimedIdRef.get() != null) {
+                        excludedIds.add(claimedIdRef.get());
+                        continue;
+                    }
+                    break;
+                }
+                OrderSchedulerWorker.AutoReleaseOutcome outcome = outcomeOpt.get();
+                excludedIds.add(outcome.orderId());
+                releasedCount++;
+                incrementMetric("marketforge.scheduler.processed", "auto_release");
+                dispatchPostCommitAutoReleaseNotifications(outcome.orderId());
             } catch (Exception e) {
-                log.error("Failed to auto-release order #{}: {}", order.getOrderNumber(), e.getMessage(), e);
+                Long failedId = claimedIdRef.get();
+                if (failedId != null) {
+                    excludedIds.add(failedId);
+                }
+                incrementMetric("marketforge.scheduler.failures", "auto_release");
+                log.error("SCHEDULER_FAILURE job=auto_release orderId={} message={}",
+                        failedId, e.getMessage(), e);
+                if (failedId == null) {
+                    break;
+                }
             }
         }
+        if (releasedCount > 0) {
+            log.info("Auto-release scheduler: committed {} order release(s)", releasedCount);
+        }
+    }
+
+    @Scheduled(fixedDelayString = "${marketforge.orders.pending-payment-sweep-ms:300000}")
+    public void expirePendingPaymentOrders() {
+        expirePendingPaymentOrders(LocalDateTime.now());
+    }
+
+    public int expirePendingPaymentOrders(LocalDateTime cutoff) {
+        List<Long> excludedIds = new ArrayList<>();
+        excludedIds.add(-1L);
+
+        int cancelledCount = 0;
+        for (int attempt = 0; attempt < Math.max(1, batchSize); attempt++) {
+            AtomicReference<Long> claimedIdRef = new AtomicReference<>();
+            try {
+                Optional<Long> expiredOpt = schedulerWorker.claimAndExpireNextPendingOrder(cutoff, excludedIds, claimedIdRef);
+                if (expiredOpt.isEmpty()) {
+                    if (claimedIdRef.get() != null) {
+                        excludedIds.add(claimedIdRef.get());
+                        continue;
+                    }
+                    break;
+                }
+                excludedIds.add(expiredOpt.get());
+                cancelledCount++;
+                incrementMetric("marketforge.scheduler.processed", "pending_expiry");
+            } catch (Exception e) {
+                Long failedId = claimedIdRef.get();
+                if (failedId != null) {
+                    excludedIds.add(failedId);
+                }
+                incrementMetric("marketforge.scheduler.failures", "pending_expiry");
+                log.error("SCHEDULER_FAILURE job=pending_expiry orderId={} message={}",
+                        failedId, e.getMessage(), e);
+                if (failedId == null) {
+                    break;
+                }
+            }
+        }
+        if (cancelledCount > 0) {
+            log.info("Pending-payment expiry scheduler: cancelled {} overdue unpaid order(s)", cancelledCount);
+        }
+        return cancelledCount;
     }
 
     /**
-     * Send a 24-hour warning notification before auto-release triggers.
-     * Runs every hour.
+     * Send a 24-hour warning notification at most once before auto-release triggers.
      */
-    @Scheduled(fixedDelay = 3_600_000) // 1 hour
-    @Transactional
+    @Scheduled(fixedDelayString = "${marketforge.scheduler.warning-sweep-ms:3600000}")
     public void sendAutoReleaseWarnings() {
-        LocalDateTime warningThreshold = LocalDateTime.now().plusHours(24);
-        LocalDateTime warningFloor    = LocalDateTime.now().plusHours(23);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime warningThreshold = now.plusHours(24);
+        LocalDateTime warningFloor = now.plusHours(23);
 
-        List<Order> soonToRelease = orderRepository
-                .findDeliveredOrdersAutoReleaseBetween(warningFloor, warningThreshold);
+        List<Long> excludedIds = new ArrayList<>();
+        excludedIds.add(-1L);
 
-        for (Order order : soonToRelease) {
+        for (int attempt = 0; attempt < Math.max(1, batchSize); attempt++) {
+            AtomicReference<Long> claimedIdRef = new AtomicReference<>();
             try {
-                notificationService.send(order.getBuyer(), "order",
-                        "Action Required: Review Delivery",
-                        "Order #" + order.getOrderNumber() + " will auto-complete in ~24 hours. " +
-                        "Please review the delivery and approve or request revisions.",
-                        "/orders/" + order.getId());
-                log.info("Auto-release 24h warning sent for order #{}", order.getOrderNumber());
+                Optional<OrderSchedulerWorker.WarningOutcome> warnOpt =
+                        schedulerWorker.claimAndMarkNextWarning(now, warningFloor, warningThreshold, excludedIds, claimedIdRef);
+                if (warnOpt.isEmpty()) {
+                    if (claimedIdRef.get() != null) {
+                        excludedIds.add(claimedIdRef.get());
+                        continue;
+                    }
+                    break;
+                }
+                OrderSchedulerWorker.WarningOutcome warn = warnOpt.get();
+                excludedIds.add(warn.orderId());
+                incrementMetric("marketforge.scheduler.processed", "auto_warning");
+                dispatchPostCommitWarningNotification(warn.orderId());
             } catch (Exception e) {
-                log.warn("Failed to send auto-release warning for order #{}: {}", order.getOrderNumber(), e.getMessage());
+                Long failedId = claimedIdRef.get();
+                if (failedId != null) {
+                    excludedIds.add(failedId);
+                }
+                incrementMetric("marketforge.scheduler.failures", "auto_warning");
+                log.error("SCHEDULER_FAILURE job=auto_warning orderId={} message={}",
+                        failedId, e.getMessage(), e);
+                if (failedId == null) {
+                    break;
+                }
             }
         }
     }
 
-    private void autoCompleteOrder(Order order) {
-        log.info("Auto-completing order #{} (autoReleaseAt={})", order.getOrderNumber(), order.getAutoReleaseAt());
+    private void dispatchPostCommitAutoReleaseNotifications(Long orderId) {
+        try {
+            Order order = orderRepository.findByIdWithParties(orderId).orElse(null);
+            if (order == null) return;
 
-        order.setStatus(Order.OrderStatus.RELEASED);
-        order.setAutoReleaseAt(null); // clear the trigger — updatedAt handled by @PreUpdate
-        orderRepository.save(order);
+            notificationService.send(order.getSeller(), "order",
+                    "Payment Released — Order Completed!",
+                    "Order #" + order.getOrderNumber() + " was auto-completed. " +
+                    "Your earnings of $" + String.format("%.2f", order.getSellerPayoutAmount() / 100.0) +
+                    " have been released to your wallet.",
+                    "/wallet");
 
-        // Release escrow to freelancer via double-entry ledger
-        ledgerService.recordOrderCompletion(order);
+            notificationService.send(order.getBuyer(), "order",
+                    "Order Auto-Completed",
+                    "Order #" + order.getOrderNumber() + " was automatically marked complete " +
+                    "as the review window passed. You can still leave a review.",
+                    "/orders/" + order.getId());
 
-        // Notify both parties
-        notificationService.send(order.getSeller(), "order",
-                "Payment Released — Order Completed!",
-                "Order #" + order.getOrderNumber() + " was auto-completed. " +
-                "Your earnings of $" + String.format("%.2f", order.getSellerPayoutAmount() / 100.0) +
-                " have been released to your wallet.",
-                "/wallet");
+            emailService.sendOrderCompleted(order);
+        } catch (Exception e) {
+            log.warn("Post-commit auto-release notification failed for orderId={}: {}", orderId, e.getMessage());
+        }
+    }
 
-        notificationService.send(order.getBuyer(), "order",
-                "Order Auto-Completed",
-                "Order #" + order.getOrderNumber() + " was automatically marked complete " +
-                "as the review window passed. You can still leave a review.",
-                "/orders/" + order.getId());
+    private void dispatchPostCommitWarningNotification(Long orderId) {
+        try {
+            Order order = orderRepository.findByIdWithParties(orderId).orElse(null);
+            if (order == null) return;
+            notificationService.send(order.getBuyer(), "order",
+                    "Action Required: Review Delivery",
+                    "Order #" + order.getOrderNumber() + " will auto-complete in ~24 hours. " +
+                    "Please review the delivery and approve or request revisions.",
+                    "/orders/" + order.getId());
+            log.info("Auto-release 24h warning sent for order #{}", order.getOrderNumber());
+        } catch (Exception e) {
+            log.warn("Post-commit warning notification failed for orderId={}: {}", orderId, e.getMessage());
+        }
+    }
 
-        emailService.sendOrderCompleted(order);
-        log.info("Order #{} auto-completed and earnings released.", order.getOrderNumber());
+    private void incrementMetric(String name, String job) {
+        if (meterRegistry != null) {
+            meterRegistry.counter(name, "job", job).increment();
+        }
     }
 }

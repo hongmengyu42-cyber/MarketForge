@@ -1,6 +1,8 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore, useUIStore } from '@/store';
+import { authApi } from '@/api';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import MainLayout from '@/layouts/MainLayout';
 import AuthModal from '@/components/modals/AuthModal';
 
@@ -44,8 +46,50 @@ function ProtectedRoute({ children, adminOnly = false }: { children: React.React
   return <>{children}</>;
 }
 
+function AssessmentsGate() {
+  const { assessmentsEnabled } = useFeatureFlags();
+  if (!assessmentsEnabled) return <Navigate to="/" replace />;
+  return <AssessmentsPage />;
+}
+
 export default function App() {
   const { activeModal, closeModal } = useUIStore();
+  const { token, user, setAuth, logout } = useAuthStore();
+  const [bootstrapping, setBootstrapping] = useState(() => !token && !!user);
+
+  useEffect(() => {
+    if (token || !user) {
+      setBootstrapping(false);
+      return;
+    }
+    let cancelled = false;
+    authApi
+      .refresh()
+      .then((res) => {
+        if (cancelled) return;
+        const data = res.data?.data;
+        if (data?.token && data?.user) {
+          setAuth(data.user, data.token);
+        } else {
+          logout();
+        }
+      })
+      .catch(() => {
+        if (!cancelled) logout();
+      })
+      .finally(() => {
+        if (!cancelled) setBootstrapping(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Run once on initial mount to restore in-memory access token from HttpOnly refresh cookie
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (bootstrapping) {
+    return <PageLoader />;
+  }
 
   return (
     <>
@@ -89,7 +133,7 @@ export default function App() {
             <Route path="/saved" element={
               <ProtectedRoute><SavedServicesPage /></ProtectedRoute>
             } />
-            <Route path="/assessments" element={<AssessmentsPage />} />
+            <Route path="/assessments" element={<AssessmentsGate />} />
             <Route path="/seller-studio" element={
               <ProtectedRoute><SellerStudioPage /></ProtectedRoute>
             } />

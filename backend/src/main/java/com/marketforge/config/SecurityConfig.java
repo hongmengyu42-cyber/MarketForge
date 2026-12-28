@@ -45,19 +45,24 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
+            .headers(headers -> headers
+                .contentTypeOptions(c -> {})
+                .frameOptions(f -> f.deny())
+                .httpStrictTransportSecurity(h -> h.includeSubDomains(true).maxAgeInSeconds(31536000))
+                .referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter(
+                        "Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
+                .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
+            )
             .cors(cors -> cors.configurationSource(request -> {
                 List<String> origins = Arrays.stream(allowedOriginsRaw.split(","))
                         .map(String::trim)
-                        .filter(s -> !s.isBlank())
+                        .filter(s -> !s.isBlank() && !s.equals("*"))
                         .toList();
                 CorsConfiguration corsConfig = new CorsConfiguration();
-                if (origins.contains("*")) {
-                    corsConfig.addAllowedOriginPattern("*");
-                } else {
-                    corsConfig.setAllowedOrigins(origins);
-                }
+                corsConfig.setAllowedOrigins(origins);
                 corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-                corsConfig.setAllowedHeaders(List.of("*"));
+                corsConfig.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
                 corsConfig.setAllowCredentials(true);
                 corsConfig.setMaxAge(3600L);
                 return corsConfig;
@@ -66,18 +71,23 @@ public class SecurityConfig {
                 // Public endpoints
                 .requestMatchers(HttpMethod.POST,
                     "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/google",
+                    "/api/v1/auth/refresh", "/api/v1/auth/logout",
                     "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password",
                     "/api/v1/auth/resend-verification").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/verify-email").permitAll()
                 .requestMatchers("/ws/**", "/ws", "/ws-raw/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/jobs/my/**", "/api/v1/jobs/*/proposals").authenticated()
                 .requestMatchers(HttpMethod.GET,
+                    "/api/v1/seller/listings", "/api/v1/seller/profile",
+                    "/api/v1/seller/dashboard", "/api/v1/seller/analytics").authenticated()
+                .requestMatchers(HttpMethod.GET,
+                    "/api/v1/config/features",
                     "/api/v1/listings", "/api/v1/listings/**",
                     "/api/v1/categories", "/api/v1/skills",
-                    "/api/v1/sellers/**", "/api/v1/seller/*", "/api/v1/search/**",
+                    "/api/v1/sellers/**", "/api/v1/seller/{id:\\d+}", "/api/v1/search/**",
                     "/api/v1/jobs", "/api/v1/jobs/*",
                     "/api/v1/portfolio/users/**",
-                    "/api/v1/assessments", "/api/v1/assessments/*", "/api/v1/assessments/badges/user/**"
+                    "/api/v1/assessments", "/api/v1/assessments/badges/user/**"
                 ).permitAll()
                 // Stripe webhooks — public (Stripe signs with webhook secret instead of JWT)
                 .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/stripe").permitAll()

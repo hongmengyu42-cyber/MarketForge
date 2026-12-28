@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { authApi, listingsApi, uploadApi, portfolioApi, assessmentsApi } from '@/api';
 import { useAuthStore } from '@/store';
-import { formatDate, formatPrice, getInitials, getMediaUrl } from '@/utils';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
+import { formatDate, formatPrice, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
 import {
   User as UserIcon,
   Mail,
@@ -67,6 +68,7 @@ const AVATAR_PRESETS = [
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuthStore();
+  const featureFlags = useFeatureFlags();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'overview' | 'edit' | 'portfolio' | 'badges' | 'security'>('overview');
 
@@ -93,10 +95,11 @@ export default function ProfilePage() {
   });
   const myPortfolio: PortfolioItem[] = portfolioData?.data?.data || [];
 
-  // Fetch my skill badges
+  // Fetch my skill badges (only when assessments flag is ON)
   const { data: badgesData } = useQuery({
     queryKey: ['my-skill-badges'],
     queryFn: () => assessmentsApi.getMyBadges(),
+    enabled: featureFlags.assessmentsEnabled,
   });
   const myBadges: UserSkillBadge[] = badgesData?.data?.data || [];
 
@@ -115,7 +118,9 @@ export default function ProfilePage() {
   const [displayName, setDisplayName] = useState(profileUser?.sellerProfile?.displayName || '');
   const [phone, setPhone] = useState(profileUser?.phone || '');
   const [bio, setBio] = useState(profileUser?.sellerProfile?.bio || '');
-  const [hourlyRate, setHourlyRate] = useState<number | ''>(profileUser?.sellerProfile?.hourlyRate || '');
+  const [hourlyRate, setHourlyRate] = useState<number | ''>(
+    profileUser?.sellerProfile?.hourlyRate != null ? profileUser.sellerProfile.hourlyRate / 100 : ''
+  );
   const currentAvatar = profileUser?.avatarUrl || profileUser?.sellerProfile?.avatarUrl || '';
   const [avatarUrl, setAvatarUrl] = useState(currentAvatar);
   const [avatarLoadError, setAvatarLoadError] = useState(false);
@@ -187,7 +192,7 @@ export default function ProfilePage() {
       if (profileUser.sellerProfile) {
         setDisplayName(profileUser.sellerProfile.displayName || '');
         setBio(profileUser.sellerProfile.bio || '');
-        setHourlyRate(profileUser.sellerProfile.hourlyRate || '');
+        setHourlyRate(profileUser.sellerProfile.hourlyRate != null ? profileUser.sellerProfile.hourlyRate / 100 : '');
       }
     }
   }, [profileUser]);
@@ -469,13 +474,22 @@ export default function ProfilePage() {
 
   const handleProfileSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    let hourlyRateCents: number | null = null;
+    if (hourlyRate !== '') {
+      try {
+        hourlyRateCents = parseUsdInputToCentsStrict(hourlyRate);
+      } catch (err) {
+        toast.error((err as Error).message);
+        return;
+      }
+    }
     updateProfileMutation.mutate({
       name: name.trim(),
       phone: phone.trim() || null,
       displayName: displayName.trim() || name.trim(),
       bio: bio.trim(),
       avatarUrl: avatarUrl.trim() || null,
-      hourlyRate: hourlyRate ? Number(hourlyRate) : null,
+      hourlyRate: hourlyRateCents,
     });
   };
 
@@ -729,17 +743,19 @@ export default function ProfilePage() {
               <span>Portfolio ({myPortfolio.length})</span>
             </button>
 
-            <button
-              onClick={() => setActiveTab('badges')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                activeTab === 'badges'
-                  ? 'bg-primary-600 text-white shadow-sm'
-                  : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              <Award size={14} />
-              <span>Skill Badges ({myBadges.length})</span>
-            </button>
+            {featureFlags.assessmentsEnabled && (
+              <button
+                onClick={() => setActiveTab('badges')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                  activeTab === 'badges'
+                    ? 'bg-primary-600 text-white shadow-sm'
+                    : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Award size={14} />
+                <span>Skill Badges ({myBadges.length})</span>
+              </button>
+            )}
 
             <button
               onClick={() => setActiveTab('security')}
@@ -948,6 +964,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Verified Skill Badges Preview */}
+            {featureFlags.assessmentsEnabled && (
             <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
                 <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -988,6 +1005,7 @@ export default function ProfilePage() {
                 </div>
               )}
             </div>
+            )}
 
             {/* If Buyer: High-Converting Seller Invitation Card */}
             {!isSeller ? (

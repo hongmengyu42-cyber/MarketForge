@@ -8,6 +8,7 @@ import com.marketforge.dto.response.UserResponse;
 import com.marketforge.entity.BuyerProfile;
 import com.marketforge.entity.User;
 import com.marketforge.exception.BusinessException;
+import com.marketforge.exception.ConflictException;
 import com.marketforge.repository.BuyerProfileRepository;
 import com.marketforge.repository.UserRepository;
 import com.marketforge.security.JwtTokenProvider;
@@ -35,45 +36,48 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final GoogleAuthService googleAuthService;
     private final EmailService emailService;
+    private final RefreshTokenService refreshTokenService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private PlatformControlService platformControlService;
 
     /**
-     * Register a new user. Creates both the user and a default buyer profile.
+     * Register a new user. Does NOT issue an access token until email is verified.
      */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail().toLowerCase())) {
+        if (platformControlService != null) {
+            platformControlService.enforceInviteAccess(request.getEmail(), request.getInviteCode());
+        }
+        if (userRepository.existsByEmail(request.getEmail().toLowerCase().trim())) {
             throw new BusinessException("EMAIL_TAKEN", "An account with this email already exists");
         }
 
+        String rawVerificationToken = RefreshTokenService.generateOpaqueToken();
         User user = User.builder()
                 .name(request.getName().trim())
                 .email(request.getEmail().toLowerCase().trim())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .isAdmin("hongmengyu42@gmail.com".equalsIgnoreCase(request.getEmail().trim()))
+                .isAdmin(false)
                 .riskScore(0)
                 .isFlaggedForReview(false)
+                .emailVerificationToken(RefreshTokenService.sha256Hex(rawVerificationToken))
                 .build();
 
-        // Generate email verification token
-        String verificationToken = UUID.randomUUID().toString();
-        user.setEmailVerificationToken(verificationToken);
         user = userRepository.save(user);
 
-        // Send verification email (async, non-blocking)
-        emailService.sendEmailVerification(user, verificationToken);
+        // Send verification email with raw token (only hash stored in DB)
+        emailService.sendEmailVerification(user, rawVerificationToken);
 
-        // Auto-create buyer profile
         BuyerProfile buyerProfile = BuyerProfile.builder()
                 .user(user)
                 .build();
         buyerProfileRepository.save(buyerProfile);
 
-        String token = jwtTokenProvider.generateToken(user);
-
         return AuthResponse.builder()
-                .token(token)
+                .token(null)
                 .user(UserResponse.from(user))
-                .message("Account created successfully")
+                .message("Account created successfully. Please verify your email before logging in.")
                 .build();
     }
 
@@ -120,6 +124,10 @@ public class AuthService {
             throw new BusinessException("INVALID_REQUEST", "A valid Google ID token is required");
         }
         googleUser = googleAuthService.verifyGoogleIdToken(request.getIdToken());
+        if (!googleUser.emailVerified()) {
+            throw new BusinessException("GOOGLE_EMAIL_UNVERIFIED",
+                    "Your Google email address must be verified before signing in.");
+        }
 
         String email = googleUser.email().trim().toLowerCase();
 
@@ -127,22 +135,25 @@ public class AuthService {
         User user = userRepository.findByEmail(email).orElse(null);
 
         if (user != null) {
-            // Update Google link and details if not set
+            if (user.getGoogleId() != null && !user.getGoogleId().equals(googleUser.googleId())) {
+                throw new ConflictException("GOOGLE_ACCOUNT_MISMATCH",
+                        "This email is already linked to a different Google account.");
+            }
             if (user.getGoogleId() == null && googleUser.googleId() != null) {
                 user.setGoogleId(googleUser.googleId());
             }
             if (user.getAvatarUrl() == null && googleUser.picture() != null) {
                 user.setAvatarUrl(googleUser.picture());
             }
-            if (user.getEmailVerifiedAt() == null && googleUser.emailVerified()) {
+            if (user.getEmailVerifiedAt() == null) {
                 user.setEmailVerifiedAt(LocalDateTime.now());
             }
-            if ("hongmengyu42@gmail.com".equalsIgnoreCase(user.getEmail()) && !Boolean.TRUE.equals(user.getIsAdmin())) {
-                user.setIsAdmin(true);
-            }
             userRepository.save(user);
-            log.info("User logged in via Google: id={}, email={}", user.getId(), user.getEmail());
+            log.info("User logged in via Google: id={}", user.getId());
         } else {
+            if (platformControlService != null) {
+                platformControlService.enforceInviteAccess(email, request.getInviteCode());
+            }
             // Register new user via Google
             user = User.builder()
                     .name(StringUtils.hasText(googleUser.name()) ? googleUser.name() : email.split("@")[0])
@@ -152,7 +163,7 @@ public class AuthService {
                     .googleId(googleUser.googleId())
                     .authProvider("GOOGLE")
                     .emailVerifiedAt(googleUser.emailVerified() ? LocalDateTime.now() : null)
-                    .isAdmin("hongmengyu42@gmail.com".equalsIgnoreCase(email))
+                    .isAdmin(false)
                     .riskScore(0)
                     .isFlaggedForReview(false)
                     .build();
@@ -163,7 +174,7 @@ public class AuthService {
             user.setBuyerProfile(buyerProfile);
 
             userRepository.save(user);
-            log.info("Registered new user via Google Sign-In: id={}, email={}", user.getId(), user.getEmail());
+            log.info("Registered new user via Google Sign-In: id={}", user.getId());
         }
 
         String token = jwtTokenProvider.generateToken(user);
@@ -178,6 +189,12 @@ public class AuthService {
     /**
      * Get the currently authenticated user profile.
      */
+    @Transactional(readOnly = true)
+    public User requireUserByEmail(String email) {
+        return userRepository.findByEmail(email.toLowerCase().trim())
+                .orElseThrow(() -> new BusinessException("USER_NOT_FOUND", "User not found"));
+    }
+
     @Transactional(readOnly = true)
     public UserResponse me(User currentUser) {
         // Re-fetch with relationships loaded
@@ -213,7 +230,7 @@ public class AuthService {
                 String trimmed = request.getAvatarUrl().trim();
                 sp.setAvatarUrl(trimmed.isEmpty() ? null : trimmed);
             }
-            if (request.getHourlyRate() != null) sp.setHourlyRate(request.getHourlyRate() * 100); // dollars→cents
+            if (request.getHourlyRate() != null) sp.setHourlyRate(request.getHourlyRate()); // minor units (cents)
         }
 
         userRepository.save(user);
@@ -247,80 +264,71 @@ public class AuthService {
         if (!request.getNewPassword().equals(request.getNewPasswordConfirmation())) {
             throw new BusinessException("PASSWORD_MISMATCH", "New passwords do not match");
         }
-        currentUser.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(currentUser);
+        User managed = userRepository.findById(currentUser.getId()).orElse(currentUser);
+        managed.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(managed);
+        refreshTokenService.revokeAllForUser(managed);
     }
 
     // ─────────────────────────────────────────────────────────────────
     // EMAIL VERIFICATION
     // ─────────────────────────────────────────────────────────────────
 
-    /**
-     * Verify a users email address using the token sent on registration.
-     */
     @Transactional
     public void verifyEmail(String token) {
-        User user = userRepository.findByEmailVerificationToken(token)
+        if (!StringUtils.hasText(token)) {
+            throw new BusinessException("INVALID_TOKEN",
+                    "Verification link is invalid or has already been used");
+        }
+        String tokenHash = RefreshTokenService.sha256Hex(token);
+        User user = userRepository.findByEmailVerificationToken(tokenHash)
                 .orElseThrow(() -> new BusinessException("INVALID_TOKEN",
                         "Verification link is invalid or has already been used"));
 
         user.setEmailVerifiedAt(LocalDateTime.now());
-        user.setEmailVerificationToken(null); // consume token
+        user.setEmailVerificationToken(null);
         userRepository.save(user);
-        log.info("Email verified for user {}", user.getEmail());
+        log.info("Email verified for userId={}", user.getId());
     }
 
-    /**
-     * Re-send a new verification email (e.g. if original expired or was missed).
-     */
     @Transactional
     public void resendVerificationEmail(String email) {
-        User user = userRepository.findByEmail(email.toLowerCase().trim())
-                .orElseThrow(() -> new BusinessException("USER_NOT_FOUND", "No account found with that email"));
-
-        if (user.getEmailVerifiedAt() != null) {
-            throw new BusinessException("ALREADY_VERIFIED", "Your email address is already verified");
-        }
-
-        String newToken = UUID.randomUUID().toString();
-        user.setEmailVerificationToken(newToken);
-        userRepository.save(user);
-        emailService.sendEmailVerification(user, newToken);
+        // Silent no-op when user is absent or already verified to prevent email enumeration
+        userRepository.findByEmail(email.toLowerCase().trim()).ifPresent(user -> {
+            if (user.getEmailVerifiedAt() == null) {
+                String rawToken = RefreshTokenService.generateOpaqueToken();
+                user.setEmailVerificationToken(RefreshTokenService.sha256Hex(rawToken));
+                userRepository.save(user);
+                emailService.sendEmailVerification(user, rawToken);
+            }
+        });
     }
 
     // ─────────────────────────────────────────────────────────────────
     // PASSWORD RESET
     // ─────────────────────────────────────────────────────────────────
 
-    /**
-     * Generate a password-reset token and email it to the user.
-     * Always responds with success to prevent user enumeration.
-     */
     @Transactional
     public void forgotPassword(ForgotPasswordRequest request) {
         userRepository.findByEmail(request.getEmail().toLowerCase().trim()).ifPresent(user -> {
-            String resetToken = UUID.randomUUID().toString();
-            user.setResetPasswordToken(resetToken);
-            user.setResetPasswordExpiresAt(LocalDateTime.now().plusHours(1)); // 1 hour window
+            String rawResetToken = RefreshTokenService.generateOpaqueToken();
+            user.setResetPasswordToken(RefreshTokenService.sha256Hex(rawResetToken));
+            user.setResetPasswordExpiresAt(LocalDateTime.now().plusHours(1));
             userRepository.save(user);
-            emailService.sendPasswordReset(user, resetToken);
-            log.info("Password reset requested for {}", user.getEmail());
+            emailService.sendPasswordReset(user, rawResetToken);
+            log.info("Password reset requested for userId={}", user.getId());
         });
-        // No-op if user not found — silent success prevents email enumeration
     }
 
-    /**
-     * Validate the reset token and set a new password.
-     */
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
-        User user = userRepository.findByResetPasswordToken(request.getToken())
+        String tokenHash = RefreshTokenService.sha256Hex(request.getToken());
+        User user = userRepository.findByResetPasswordToken(tokenHash)
                 .orElseThrow(() -> new BusinessException("INVALID_TOKEN",
                         "Reset link is invalid or has already been used"));
 
         if (user.getResetPasswordExpiresAt() == null
                 || user.getResetPasswordExpiresAt().isBefore(LocalDateTime.now())) {
-            // Clear the expired token
             user.setResetPasswordToken(null);
             user.setResetPasswordExpiresAt(null);
             userRepository.save(user);
@@ -329,10 +337,11 @@ public class AuthService {
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        user.setResetPasswordToken(null);       // consume token
+        user.setResetPasswordToken(null);
         user.setResetPasswordExpiresAt(null);
         userRepository.save(user);
-        log.info("Password reset successful for {}", user.getEmail());
+        refreshTokenService.revokeAllForUser(user);
+        log.info("Password reset successful for userId={}", user.getId());
     }
 
 }

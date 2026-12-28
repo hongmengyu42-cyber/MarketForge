@@ -8,6 +8,7 @@ import com.marketforge.exception.ResourceNotFoundException;
 import com.marketforge.repository.PortfolioItemRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,7 +65,7 @@ public class PortfolioService {
                 .orElseThrow(() -> new ResourceNotFoundException("Portfolio item not found: " + id));
 
         if (!item.getUser().getId().equals(user.getId()) && !Boolean.TRUE.equals(user.getIsAdmin())) {
-            throw new IllegalArgumentException("You are not authorized to update this portfolio item");
+            throw new AccessDeniedException("You are not authorized to update this portfolio item");
         }
 
         String imagesJoined = (req.getImageUrls() != null && !req.getImageUrls().isEmpty())
@@ -98,7 +99,7 @@ public class PortfolioService {
                 .orElseThrow(() -> new ResourceNotFoundException("Portfolio item not found: " + id));
 
         if (!item.getUser().getId().equals(user.getId()) && !Boolean.TRUE.equals(user.getIsAdmin())) {
-            throw new IllegalArgumentException("You are not authorized to delete this portfolio item");
+            throw new AccessDeniedException("You are not authorized to delete this portfolio item");
         }
 
         portfolioRepo.delete(item);

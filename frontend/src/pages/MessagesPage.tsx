@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { messagingApi } from '@/api';
+import StripeEscrowCheckoutModal from '@/components/modals/StripeEscrowCheckoutModal';
 import { useAuthStore } from '@/store';
-import { formatPrice, getInitials, formatDate } from '@/utils';
+import { formatPrice, getInitials, formatDate, parseUsdInputToCentsStrict } from '@/utils';
 import type { Conversation, Message, CustomOffer } from '@/types';
 import { wsService } from '@/services/websocket';
 import {
@@ -23,6 +24,7 @@ import toast from 'react-hot-toast';
 
 export default function MessagesPage() {
   const { user } = useAuthStore();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
 
@@ -41,6 +43,12 @@ export default function MessagesPage() {
   const [offerDescription, setOfferDescription] = useState('');
   const [offerPrice, setOfferPrice] = useState<number | ''>(100);
   const [offerDays, setOfferDays] = useState<number>(3);
+  const [pendingOfferCheckout, setPendingOfferCheckout] = useState<{
+    orderId: number;
+    amount: number;
+    currency: string;
+    title: string;
+  } | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -243,14 +251,21 @@ export default function MessagesPage() {
       toast.error('Offer title is required');
       return;
     }
-    if (!offerPrice || Number(offerPrice) < 5) {
-      toast.error('Minimum offer price is $5');
+    let priceCents: number;
+    try {
+      priceCents = parseUsdInputToCentsStrict(offerPrice);
+    } catch (err) {
+      toast.error((err as Error).message);
+      return;
+    }
+    if (priceCents < 500) {
+      toast.error('Minimum offer price is $5.00');
       return;
     }
     createOfferMutation.mutate({
       title: offerTitle.trim(),
       description: offerDescription.trim() || undefined,
-      priceAmount: Number(offerPrice),
+      priceAmount: priceCents,
       deliveryDays: Number(offerDays) || 3,
     });
   };
@@ -258,11 +273,22 @@ export default function MessagesPage() {
   // 6. Accept Custom Offer Mutation
   const acceptOfferMutation = useMutation({
     mutationFn: (offerId: number) => messagingApi.acceptCustomOffer(offerId),
-    onSuccess: () => {
-      toast.success('Offer accepted! Order created successfully.');
+    onSuccess: (res) => {
+      const offer = res.data?.data as (CustomOffer & { orderStatus?: string }) | undefined;
       refetchOffers();
       refetchMessages();
       queryClient.invalidateQueries({ queryKey: ['orders'] });
+      if (offer?.orderId && (offer.status === 'awaiting_payment' || offer.orderStatus === 'pending_payment')) {
+        setPendingOfferCheckout({
+          orderId: offer.orderId,
+          amount: offer.priceAmount,
+          currency: offer.currency || 'usd',
+          title: `Custom Offer: ${offer.title}`,
+        });
+        toast.success('Offer accepted! Complete Stripe escrow payment to start the order.');
+        return;
+      }
+      toast.success('Offer accepted! Order created successfully.');
     },
     onError: (err: unknown) => {
       const msg =
@@ -621,6 +647,26 @@ export default function MessagesPage() {
                     </div>
                   )}
 
+                  {offer.status === 'awaiting_payment' && offer.buyerId === user?.id && offer.orderId && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPendingOfferCheckout({
+                            orderId: offer.orderId!,
+                            amount: offer.priceAmount,
+                            currency: offer.currency || 'usd',
+                            title: `Custom Offer: ${offer.title}`,
+                          })
+                        }
+                        className="btn-primary w-full py-2 text-xs font-bold bg-amber-500 hover:bg-amber-600 border-none shadow-md flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle2 size={15} />
+                        <span>Complete Escrow Payment</span>
+                      </button>
+                    </div>
+                  )}
+
                   {offer.status === 'accepted' && offer.orderId && (
                     <div className="text-center pt-1">
                       <Link
@@ -854,6 +900,23 @@ export default function MessagesPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {pendingOfferCheckout && (
+        <StripeEscrowCheckoutModal
+          isOpen={true}
+          onClose={() => setPendingOfferCheckout(null)}
+          orderId={pendingOfferCheckout.orderId}
+          title={pendingOfferCheckout.title}
+          amount={pendingOfferCheckout.amount}
+          currency={pendingOfferCheckout.currency}
+          onSuccess={(paidOrderId) => {
+            setPendingOfferCheckout(null);
+            refetchOffers();
+            refetchMessages();
+            navigate(`/orders/${paidOrderId}`);
+          }}
+        />
       )}
     </div>
   );

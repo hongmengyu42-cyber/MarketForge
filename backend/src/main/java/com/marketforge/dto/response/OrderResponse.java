@@ -14,9 +14,15 @@ public class OrderResponse {
     private Long id;
     private String orderNumber;
     private String status;
-    private Double amountTotal;
-    private Double platformFeeAmount;
-    private Double sellerPayoutAmount;
+    private String refundStatus;
+    private LocalDateTime paymentExpiresAt;
+    private Long releasedMilestoneAmount;
+    private Long amountTotal;
+    private Long platformFeeAmount;
+    private Long sellerPayoutAmount;
+    private Integer platformFeeRateBps;
+    private Long cumulativeRefundedAmount;
+    private Long feeReversedAmount;
     private String currency;
     private LocalDateTime deliveredAt;
     private LocalDateTime confirmedAt;
@@ -79,9 +85,10 @@ public class OrderResponse {
         private Integer milestoneIndex;
         private String title;
         private String description;
-        private Double amount;
-        private Double platformFeeAmount;
-        private Double sellerPayoutAmount;
+        private Long amount;
+        private Long platformFeeAmount;
+        private Long sellerPayoutAmount;
+        private String currency;
         private String status;
         private String deliverableNotes;
         private String deliverableUrl;
@@ -98,6 +105,7 @@ public class OrderResponse {
         private String fromStatus;
         private String toStatus;
         private String reason;
+        private String actor;
         private String triggeredByName;
         private LocalDateTime createdAt;
     }
@@ -135,9 +143,15 @@ public class OrderResponse {
                 .id(o.getId())
                 .orderNumber(o.getOrderNumber())
                 .status(o.getStatus() != null ? o.getStatus().name().toLowerCase() : null)
-                .amountTotal(o.getAmountTotal() != null ? o.getAmountTotal() / 100.0 : 0)
-                .platformFeeAmount(o.getPlatformFeeAmount() != null ? o.getPlatformFeeAmount() / 100.0 : 0)
-                .sellerPayoutAmount(o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() / 100.0 : 0)
+                .refundStatus(o.getRefundStatus() != null ? o.getRefundStatus().name() : null)
+                .paymentExpiresAt(o.getPaymentExpiresAt())
+                .releasedMilestoneAmount(o.getReleasedMilestoneAmount() != null ? o.getReleasedMilestoneAmount() : 0L)
+                .amountTotal(o.getAmountTotal() != null ? o.getAmountTotal() : 0L)
+                .platformFeeAmount(o.getPlatformFeeAmount() != null ? o.getPlatformFeeAmount() : 0L)
+                .sellerPayoutAmount(o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() : 0L)
+                .platformFeeRateBps(o.getPlatformFeeRateBps())
+                .cumulativeRefundedAmount(o.getCumulativeRefundedAmount() != null ? o.getCumulativeRefundedAmount() : 0L)
+                .feeReversedAmount(o.getFeeReversedAmount() != null ? o.getFeeReversedAmount() : 0L)
                 .currency(o.getCurrency())
                 .deliveredAt(o.getDeliveredAt())
                 .confirmedAt(o.getConfirmedAt())
@@ -217,9 +231,10 @@ public class OrderResponse {
                         .milestoneIndex(m.getMilestoneIndex())
                         .title(m.getTitle())
                         .description(m.getDescription())
-                        .amount(m.getAmountTotal() != null ? m.getAmountTotal() / 100.0 : 0)
-                        .platformFeeAmount(m.getPlatformFeeAmount() != null ? m.getPlatformFeeAmount() / 100.0 : 0)
-                        .sellerPayoutAmount(m.getSellerPayoutAmount() != null ? m.getSellerPayoutAmount() / 100.0 : 0)
+                        .amount(m.getAmountTotal() != null ? m.getAmountTotal() : 0L)
+                        .platformFeeAmount(m.getPlatformFeeAmount() != null ? m.getPlatformFeeAmount() : 0L)
+                        .sellerPayoutAmount(m.getSellerPayoutAmount() != null ? m.getSellerPayoutAmount() : 0L)
+                        .currency(m.getCurrency())
                         .status(m.getStatus())
                         .deliverableNotes(m.getDeliverableNotes())
                         .deliverableUrl(m.getDeliverableUrl())
@@ -241,6 +256,7 @@ public class OrderResponse {
                         .fromStatus(t.getFromStatus())
                         .toStatus(t.getToStatus())
                         .reason(t.getReason())
+                        .actor(t.getActor())
                         .triggeredByName(t.getTriggeredBy() != null ? t.getTriggeredBy().getName() : "System")
                         .createdAt(t.getCreatedAt())
                         .build());

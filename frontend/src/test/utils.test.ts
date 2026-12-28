@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatPrice, getInitials, getStatusColor, formatRelativeTime, cn, getMediaUrl } from '../utils';
+import { formatPrice, parseUsdInputToCentsStrict, getInitials, getStatusColor, formatRelativeTime, cn, getMediaUrl } from '../utils';
 
 describe('Utility Functions', () => {
   describe('cn (Tailwind class merger)', () => {
@@ -17,14 +17,29 @@ describe('Utility Functions', () => {
   });
 
   describe('formatPrice', () => {
-    it('formats USD currency correctly', () => {
-      expect(formatPrice(100)).toBe('$100.00');
-      expect(formatPrice(49.99)).toBe('$49.99');
+    it('formats USD minor units (cents) correctly', () => {
+      expect(formatPrice(10000)).toBe('$100.00');
+      expect(formatPrice(4999)).toBe('$49.99');
       expect(formatPrice(0)).toBe('$0.00');
     });
 
-    it('formats large amounts with thousands commas', () => {
-      expect(formatPrice(12500)).toBe('$12,500.00');
+    it('formats large minor-unit amounts with thousands commas', () => {
+      expect(formatPrice(1250000)).toBe('$12,500.00');
+    });
+  });
+
+  describe('parseUsdInputToCentsStrict', () => {
+    it('parses valid USD inputs into exact integer cents', () => {
+      expect(parseUsdInputToCentsStrict('10')).toBe(1000);
+      expect(parseUsdInputToCentsStrict('10.5')).toBe(1050);
+      expect(parseUsdInputToCentsStrict('10.55')).toBe(1055);
+      expect(parseUsdInputToCentsStrict('0.00')).toBe(0);
+    });
+
+    it('rejects > 2 decimal places or invalid inputs without silent rounding', () => {
+      expect(() => parseUsdInputToCentsStrict('10.555')).toThrow();
+      expect(() => parseUsdInputToCentsStrict('-5.00')).toThrow();
+      expect(() => parseUsdInputToCentsStrict('abc')).toThrow();
     });
   });
 

@@ -33,6 +33,20 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     List<Review> findByIsRevealedFalseAndAutoRevealAtBefore(LocalDateTime threshold);
 
+    @Query(value = """
+            SELECT id FROM reviews
+            WHERE is_revealed = FALSE
+              AND auto_reveal_at IS NOT NULL
+              AND auto_reveal_at < :threshold
+              AND id NOT IN (:excludedIds)
+            ORDER BY auto_reveal_at ASC, id ASC
+            FOR UPDATE SKIP LOCKED
+            LIMIT 1
+            """, nativeQuery = true)
+    Optional<Long> claimNextExpiredReviewForReveal(
+            @Param("threshold") LocalDateTime threshold,
+            @Param("excludedIds") List<Long> excludedIds);
+
     @Query("SELECT AVG(r.rating) FROM Review r WHERE r.listing.id = :listingId AND r.isRevealed = true AND r.reviewType = 'BUYER_TO_SELLER'")
     Double calculateListingAverageRating(@Param("listingId") Long listingId);
 

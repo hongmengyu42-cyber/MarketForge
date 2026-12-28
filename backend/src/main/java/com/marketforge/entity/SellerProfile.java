@@ -37,7 +37,7 @@ public class SellerProfile {
     private String onboardingStatus = "pending"; // pending, onboarding, active
 
     @Column(name = "hourly_rate")
-    private Integer hourlyRate; // cents
+    private Long hourlyRate; // cents
 
     @Column(name = "average_rating")
     private Double averageRating;

@@ -30,7 +30,7 @@ public class IpCertificateResponse {
 
     // Contract terms & deliverables
     private String projectTitle;
-    private Double contractAmount;
+    private Long contractAmount;
     private String currency;
     private String escrowSettlementReference;
     private List<String> deliverableArtifacts;

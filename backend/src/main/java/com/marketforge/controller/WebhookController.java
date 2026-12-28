@@ -1,30 +1,33 @@
 package com.marketforge.controller;
 
-import com.marketforge.entity.Order;
-import com.marketforge.repository.OrderRepository;
-import com.marketforge.service.LedgerService;
-import com.marketforge.service.NotificationService;
+import com.marketforge.entity.ProcessedStripeEvent;
+import com.marketforge.repository.ProcessedStripeEventRepository;
+import com.marketforge.service.OrderPaymentTxService;
 import com.stripe.exception.SignatureVerificationException;
+import com.stripe.model.Charge;
+import com.stripe.model.Dispute;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
 import com.stripe.net.Webhook;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
- * FIX #5: Stripe Webhook Controller with cryptographic signature verification.
- *
- * Every event arriving at /api/v1/webhooks/stripe is verified against the
- * STRIPE_WEBHOOK_SECRET before being processed. Requests that fail signature
- * verification are rejected with HTTP 400 — they are never acted upon.
- *
- * This prevents an attacker from faking payment success by posting crafted JSON.
+ * Stripe Webhook Controller:
+ * - Verifies Stripe-Signature HMAC against exact raw request body bytes
+ * - Enforces exact-once processing via processed_stripe_events table
+ * - Handles payment_intent.*, charge.dispute.*, and charge.refunded safely
  */
 @Slf4j
 @RestController
@@ -32,20 +35,22 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class WebhookController {
 
-    private final OrderRepository orderRepository;
-    private final LedgerService ledgerService;
-    private final NotificationService notificationService;
+    private final OrderPaymentTxService orderPaymentTxService;
+    private final ProcessedStripeEventRepository processedEventRepository;
+    private final JdbcTemplate jdbcTemplate;
+
+    @Autowired(required = false)
+    private MeterRegistry meterRegistry;
 
     @Value("${stripe.webhook-secret:whsec_placeholder}")
     private String webhookSecret;
 
-    /**
-     * Stripe sends the raw request body and a Stripe-Signature header.
-     * We MUST read the raw body bytes and verify the HMAC before deserializing.
-     */
+    @Value("${marketforge.payments.mock-enabled:false}")
+    private boolean mockPaymentsEnabled;
+
     @PostMapping(value = "/stripe", consumes = "application/json")
     public ResponseEntity<String> handleStripeWebhook(
-            @RequestBody String payload,
+            @RequestBody byte[] rawBody,
             @RequestHeader(value = "Stripe-Signature", required = false) String sigHeader) {
 
         if (sigHeader == null || sigHeader.isBlank()) {
@@ -53,106 +58,182 @@ public class WebhookController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing signature header");
         }
 
-        // If running in mock mode (placeholder secret), skip verification but still log.
-        boolean isMock = webhookSecret == null || webhookSecret.isBlank() || webhookSecret.contains("placeholder");
-        if (isMock) {
-            log.warn("Stripe webhook signature verification SKIPPED (mock mode — set STRIPE_WEBHOOK_SECRET in production)");
-            return ResponseEntity.ok("mock_ack");
+        boolean placeholderSecret = webhookSecret == null || webhookSecret.isBlank() || webhookSecret.contains("placeholder");
+        if (placeholderSecret) {
+            if (mockPaymentsEnabled) {
+                log.warn("Stripe webhook signature verification SKIPPED (explicit mock-enabled mode)");
+                return ResponseEntity.ok("mock_ack");
+            }
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Webhook secret not configured");
         }
 
-        // Cryptographic signature verification
+        String rawPayload = new String(rawBody, StandardCharsets.UTF_8);
         Event event;
         try {
-            event = Webhook.constructEvent(payload, sigHeader, webhookSecret);
+            event = Webhook.constructEvent(rawPayload, sigHeader, webhookSecret);
         } catch (SignatureVerificationException e) {
             log.error("Stripe webhook signature verification FAILED: {}", e.getMessage());
+            incrementMetric("marketforge.stripe.webhook.failures", "invalid_signature");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid signature");
         }
 
-        log.info("Verified Stripe webhook event: {} ({})", event.getType(), event.getId());
+        String eventId = event.getId();
+        String eventType = event.getType();
+        if (eventId == null || eventId.isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing event id");
+        }
 
-        // Process events
-        switch (event.getType()) {
+        // Atomic exact-once claim across replicas
+        List<String> claimed = jdbcTemplate.query(
+                "INSERT INTO processed_stripe_events (event_id, event_type, status, created_at) " +
+                        "VALUES (?, ?, 'PROCESSING', NOW()) " +
+                        "ON CONFLICT (event_id) DO NOTHING RETURNING event_id",
+                (rs, rowNum) -> rs.getString(1),
+                eventId,
+                eventType
+        );
+        if (claimed.isEmpty()) {
+            ProcessedStripeEvent existing = processedEventRepository.findById(eventId).orElse(null);
+            if (existing != null && ("PROCESSED".equals(existing.getStatus()) || "IGNORED".equals(existing.getStatus()))) {
+                log.info("Duplicate Stripe webhook ignored: {} ({})", eventType, eventId);
+                return ResponseEntity.ok("duplicate_ignored");
+            }
+            if (existing != null && "PROCESSING".equals(existing.getStatus())) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Event currently processing");
+            }
+            // Previous FAILED attempt -> re-claim for retry
+            int updated = jdbcTemplate.update(
+                    "UPDATE processed_stripe_events SET status = 'PROCESSING', error_message = NULL " +
+                            "WHERE event_id = ? AND status = 'FAILED'",
+                    eventId);
+            if (updated == 0) {
+                return ResponseEntity.ok("duplicate_ignored");
+            }
+        }
+
+        log.info("Verified Stripe webhook event: {} ({})", eventType, eventId);
+
+        try {
+            String objectId = dispatchEvent(event);
+            markEventProcessed(eventId, "PROCESSED", objectId, null);
+            return ResponseEntity.ok("received");
+        } catch (Exception e) {
+            log.error("Failed processing Stripe webhook {} ({}): {}", eventType, eventId, e.getMessage(), e);
+            markEventProcessed(eventId, "FAILED", null, truncate(e.getMessage(), 1000));
+            incrementMetric("marketforge.stripe.webhook.failures", "handler_error");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Webhook processing error");
+        }
+    }
+
+    private String dispatchEvent(Event event) {
+        return switch (event.getType()) {
             case "payment_intent.succeeded" -> handlePaymentIntentSucceeded(event);
             case "payment_intent.payment_failed" -> handlePaymentIntentFailed(event);
             case "payment_intent.canceled" -> handlePaymentIntentCanceled(event);
-            default -> log.debug("Unhandled Stripe event type: {}", event.getType());
-        }
-
-        return ResponseEntity.ok("received");
-    }
-
-    private void handlePaymentIntentSucceeded(Event event) {
-        try {
-            PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer()
-                    .getObject().orElseThrow();
-            String orderId = pi.getMetadata().get("order_id");
-            if (orderId == null) return;
-
-            Optional<Order> orderOpt = orderRepository.findById(Long.parseLong(orderId));
-            if (orderOpt.isEmpty()) {
-                log.warn("Webhook: payment_intent.succeeded for unknown order_id={}", orderId);
-                return;
+            case "charge.dispute.created" -> handleDisputeCreated(event);
+            case "charge.dispute.closed" -> handleDisputeClosed(event);
+            case "charge.refunded" -> handleChargeRefunded(event);
+            default -> {
+                log.debug("Unhandled Stripe event type: {}", event.getType());
+                yield null;
             }
-            Order order = orderOpt.get();
+        };
+    }
 
-            // Idempotency guard — only transition if still pending
-            if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT
-                    || order.getStatus() == Order.OrderStatus.AUTHORIZED) {
-                order.setStatus(Order.OrderStatus.IN_PROGRESS);
-                order.setStripePaymentIntentId(pi.getId());
-                orderRepository.save(order);
-                ledgerService.recordEscrowCapture(order);
-                notificationService.send(order.getSeller(), "order", "Payment Confirmed",
-                        "Payment confirmed for order #" + order.getOrderNumber() + ". You may begin work!",
-                        "/orders/" + order.getId());
-                log.info("Webhook: Order #{} moved to IN_PROGRESS via payment_intent.succeeded", order.getOrderNumber());
-            }
-        } catch (Exception e) {
-            log.error("Error processing payment_intent.succeeded webhook", e);
+    private String handlePaymentIntentSucceeded(Event event) {
+        PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer().getObject().orElseThrow();
+        String orderIdStr = pi.getMetadata() != null ? pi.getMetadata().get("order_id") : null;
+        if (orderIdStr != null && !orderIdStr.isBlank()) {
+            orderPaymentTxService.confirmVerifiedPayment(
+                    null,
+                    Long.parseLong(orderIdStr.trim()),
+                    pi.getId(),
+                    pi.getAmount(),
+                    pi.getCurrency(),
+                    pi.getLatestCharge(),
+                    true
+            );
+        }
+        return pi.getId();
+    }
+
+    private String handlePaymentIntentFailed(Event event) {
+        PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer().getObject().orElseThrow();
+        String orderIdStr = pi.getMetadata() != null ? pi.getMetadata().get("order_id") : null;
+        if (orderIdStr != null && !orderIdStr.isBlank()) {
+            orderPaymentTxService.cancelPendingPaymentFromWebhook(
+                    Long.parseLong(orderIdStr.trim()),
+                    "Stripe webhook payment_intent.payment_failed");
+        }
+        return pi.getId();
+    }
+
+    private String handlePaymentIntentCanceled(Event event) {
+        PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer().getObject().orElseThrow();
+        String orderIdStr = pi.getMetadata() != null ? pi.getMetadata().get("order_id") : null;
+        if (orderIdStr != null && !orderIdStr.isBlank()) {
+            orderPaymentTxService.cancelPendingPaymentFromWebhook(
+                    Long.parseLong(orderIdStr.trim()),
+                    "Stripe webhook payment_intent.canceled");
+        }
+        return pi.getId();
+    }
+
+    private String handleDisputeCreated(Event event) {
+        Dispute dispute = (Dispute) event.getDataObjectDeserializer().getObject().orElseThrow();
+        long amount = dispute.getAmount() != null ? dispute.getAmount() : 0L;
+        orderPaymentTxService.handleChargebackCreated(
+                dispute.getId(),
+                dispute.getCharge(),
+                dispute.getPaymentIntent(),
+                amount
+        );
+        return dispute.getId();
+    }
+
+    private String handleDisputeClosed(Event event) {
+        Dispute dispute = (Dispute) event.getDataObjectDeserializer().getObject().orElseThrow();
+        orderPaymentTxService.handleChargebackClosed(
+                dispute.getId(),
+                dispute.getCharge(),
+                dispute.getPaymentIntent(),
+                dispute.getStatus()
+        );
+        return dispute.getId();
+    }
+
+    private String handleChargeRefunded(Event event) {
+        Charge charge = (Charge) event.getDataObjectDeserializer().getObject().orElseThrow();
+        String refundId = (charge.getRefunds() != null && charge.getRefunds().getData() != null
+                && !charge.getRefunds().getData().isEmpty())
+                ? charge.getRefunds().getData().get(0).getId()
+                : null;
+        orderPaymentTxService.reconcileExternalRefundFromWebhook(
+                charge.getId(),
+                charge.getPaymentIntent(),
+                refundId
+        );
+        return charge.getId();
+    }
+
+    private void markEventProcessed(String eventId, String status, String objectId, String errorMsg) {
+        processedEventRepository.findById(eventId).ifPresent(ev -> {
+            ev.setStatus(status);
+            ev.setStripeObjectId(objectId);
+            ev.setErrorMessage(errorMsg);
+            ev.setProcessedAt(LocalDateTime.now());
+            processedEventRepository.save(ev);
+        });
+    }
+
+    private void incrementMetric(String name, String reason) {
+        if (meterRegistry != null) {
+            meterRegistry.counter(name, "reason", reason).increment();
         }
     }
 
-    private void handlePaymentIntentFailed(Event event) {
-        try {
-            PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer()
-                    .getObject().orElseThrow();
-            String orderId = pi.getMetadata().get("order_id");
-            if (orderId == null) return;
-
-            orderRepository.findById(Long.parseLong(orderId)).ifPresent(order -> {
-                if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT
-                        || order.getStatus() == Order.OrderStatus.AUTHORIZED) {
-                    order.setStatus(Order.OrderStatus.CANCELLED);
-                    orderRepository.save(order);
-                    notificationService.send(order.getBuyer(), "order", "Payment Failed",
-                            "Payment for order #" + order.getOrderNumber() + " failed. Please try again.",
-                            "/orders/" + order.getId());
-                    log.info("Webhook: Order #{} CANCELLED due to payment failure", order.getOrderNumber());
-                }
-            });
-        } catch (Exception e) {
-            log.error("Error processing payment_intent.payment_failed webhook", e);
-        }
-    }
-
-    private void handlePaymentIntentCanceled(Event event) {
-        try {
-            PaymentIntent pi = (PaymentIntent) event.getDataObjectDeserializer()
-                    .getObject().orElseThrow();
-            String orderId = pi.getMetadata().get("order_id");
-            if (orderId == null) return;
-
-            orderRepository.findById(Long.parseLong(orderId)).ifPresent(order -> {
-                if (order.getStatus() == Order.OrderStatus.PENDING_PAYMENT
-                        || order.getStatus() == Order.OrderStatus.AUTHORIZED) {
-                    order.setStatus(Order.OrderStatus.CANCELLED);
-                    orderRepository.save(order);
-                    log.info("Webhook: Order #{} CANCELLED due to payment_intent.canceled", order.getOrderNumber());
-                }
-            });
-        } catch (Exception e) {
-            log.error("Error processing payment_intent.canceled webhook", e);
-        }
+    private String truncate(String s, int maxLen) {
+        if (s == null) return null;
+        return s.length() <= maxLen ? s : s.substring(0, maxLen);
     }
 }

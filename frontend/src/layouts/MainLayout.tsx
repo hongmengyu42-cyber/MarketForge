@@ -3,6 +3,7 @@ import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore, useUIStore, useThemeStore } from '@/store';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationsApi, messagingApi, authApi } from '@/api';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { wsService } from '@/services/websocket';
 import toast from 'react-hot-toast';
 import ThemeToggle from '@/components/common/ThemeToggle';
@@ -33,6 +34,7 @@ export default function MainLayout() {
   const { isAuthenticated, user, logout, updateUser } = useAuthStore();
   const { openModal } = useUIStore();
   const { theme, setTheme } = useThemeStore();
+  const featureFlags = useFeatureFlags();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -304,16 +306,18 @@ export default function MainLayout() {
               >
                 Job Board
               </Link>
-              <Link
-                to="/assessments"
-                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
-                  location.pathname === '/assessments'
-                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
-                }`}
-              >
-                Skill Badges
-              </Link>
+              {featureFlags.assessmentsEnabled && (
+                <Link
+                  to="/assessments"
+                  className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
+                    location.pathname === '/assessments'
+                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                  }`}
+                >
+                  Skill Badges
+                </Link>
+              )}
               <Link
                 to="/contact"
                 className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
@@ -588,12 +592,14 @@ export default function MainLayout() {
                       >
                         <Wallet size={16} /> Wallet & Escrow
                       </Link>
-                      <Link
-                        to="/assessments"
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
-                      >
-                        <Award size={16} /> Skill Assessments
-                      </Link>
+                      {featureFlags.assessmentsEnabled && (
+                        <Link
+                          to="/assessments"
+                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                        >
+                          <Award size={16} /> Skill Assessments
+                        </Link>
+                      )}
                       <Link
                         to="/jobs/new"
                         className="w-full flex items-center gap-2 px-4 py-2 text-sm text-primary-600 dark:text-primary-400 font-medium hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-colors"
@@ -688,15 +694,17 @@ export default function MainLayout() {
             >
               Job Board
             </Link>
-            <Link
-              to="/assessments"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center px-3 py-2 rounded-xl text-sm font-semibold ${
-                location.pathname === '/assessments' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              Skill Badges
-            </Link>
+            {featureFlags.assessmentsEnabled && (
+              <Link
+                to="/assessments"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex items-center px-3 py-2 rounded-xl text-sm font-semibold ${
+                  location.pathname === '/assessments' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                Skill Badges
+              </Link>
+            )}
             <Link
               to="/contact"
               onClick={() => setIsMobileMenuOpen(false)}

@@ -1,5 +1,7 @@
 package com.marketforge.dto.request;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.marketforge.money.StrictMinorUnitsDeserializer;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.util.List;
@@ -14,8 +16,12 @@ public class CreateListingRequest {
     @Size(min = 50)
     private String description;
 
-    @NotNull @DecimalMin("5.0")
-    private Double priceAmount;
+    @NotNull
+    @Min(value = 500, message = "Price must be at least 500 cents ($5.00)")
+    @JsonDeserialize(using = StrictMinorUnitsDeserializer.class)
+    private Long priceAmount; // integer minor units (USD cents)
+
+    private String currency;
 
     @NotNull @Min(1) @Max(90)
     private Integer deliveryDays;

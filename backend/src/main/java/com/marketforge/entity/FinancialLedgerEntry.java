@@ -23,6 +23,10 @@ public class FinancialLedgerEntry {
     private UUID transactionGroupId;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "transaction_id", nullable = false)
+    private FinancialLedgerTransaction transaction;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "account_id", nullable = false)
     private FinancialLedgerAccount account;
 
@@ -36,6 +40,10 @@ public class FinancialLedgerEntry {
 
     @Column(nullable = false)
     private Long amount; // cents, strictly positive
+
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
 
     @Column(nullable = false, length = 255)
     private String description;

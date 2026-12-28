@@ -39,6 +39,7 @@ public class User implements UserDetails {
     @Column(name = "avatar_url")
     private String avatarUrl;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "google_id")
     private String googleId;
 
@@ -52,16 +53,23 @@ public class User implements UserDetails {
     @Column(name = "email_verified_at")
     private LocalDateTime emailVerifiedAt;
 
-    // Email verification token (UUID, cleared after use)
+    // Email verification token (cleared after use)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "email_verification_token", unique = true)
     private String emailVerificationToken;
 
     // Password reset token and its expiry
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "reset_password_token", unique = true)
     private String resetPasswordToken;
 
     @Column(name = "reset_password_expires_at")
     private LocalDateTime resetPasswordExpiresAt;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "token_version", nullable = false)
+    @Builder.Default
+    private Integer tokenVersion = 0;
 
     @Column(name = "is_admin", nullable = false)
     @Builder.Default

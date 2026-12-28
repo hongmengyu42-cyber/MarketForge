@@ -16,6 +16,10 @@ public class Dispute {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Builder.Default
+    private Long version = 0L;
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
@@ -48,6 +52,10 @@ public class Dispute {
     @Column(name = "release_amount")
     @Builder.Default
     private Long releaseAmount = 0L;
+
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
 
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;

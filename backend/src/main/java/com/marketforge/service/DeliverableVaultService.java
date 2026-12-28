@@ -7,6 +7,7 @@ import com.marketforge.entity.OrderMilestone;
 import com.marketforge.entity.User;
 import com.marketforge.exception.BusinessException;
 import com.marketforge.exception.ResourceNotFoundException;
+import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.OrderDeliveryRepository;
 import com.marketforge.repository.OrderMilestoneRepository;
 import com.marketforge.repository.OrderRepository;
@@ -16,6 +17,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
@@ -30,7 +33,7 @@ public class DeliverableVaultService {
     private final OrderDeliveryRepository deliveryRepository;
     private final OrderMilestoneRepository milestoneRepository;
 
-    @Value("${jwt.secret:marketforge-super-secret-key-please-change-in-production-2026}")
+    @Value("${vault.secret:${jwt.secret:}}")
     private String vaultSecret;
 
     @Transactional(readOnly = true)
@@ -49,7 +52,6 @@ public class DeliverableVaultService {
         List<OrderMilestone> milestones = milestoneRepository.findByOrderIdOrderByMilestoneIndexAsc(orderId);
         boolean hasApprovedMilestone = milestones.stream().anyMatch(m -> "approved".equals(m.getStatus()));
         boolean isOrderReleased = order.getStatus() == Order.OrderStatus.RELEASED ||
-                                  order.getStatus() == Order.OrderStatus.CONFIRMED ||
                                   order.getStatus() == Order.OrderStatus.PAID_OUT;
 
         if (!isOrderReleased && !hasApprovedMilestone) {
@@ -85,7 +87,7 @@ public class DeliverableVaultService {
                 sha256.substring(8, 12).toUpperCase();
 
         String projectTitle = order.getListing() != null ? order.getListing().getTitle() : "Custom Contract Project Delivery";
-        double totalPaid = (order.getAmountTotal() != null ? order.getAmountTotal() : 0) / 100.0;
+        long totalPaidCents = order.getAmountTotal() != null ? order.getAmountTotal() : 0L;
         String escrowRef = order.getStripePaymentIntentId() != null
                 ? order.getStripePaymentIntentId()
                 : "escrow_tr_" + order.getOrderNumber();
@@ -93,7 +95,7 @@ public class DeliverableVaultService {
         String legalTerms = "DEED OF INTELLECTUAL PROPERTY ASSIGNMENT AND COPYRIGHT GRANT:\n\n" +
                 "1. PARTIES: Made and entered into by and between " + order.getSeller().getName() + " ('Assignor / Creator') " +
                 "and " + order.getBuyer().getName() + " ('Assignee / Client'), facilitated by the MarketForge Smart Escrow Platform.\n\n" +
-                "2. ASSIGNMENT: In full consideration of the escrow settlement payment of " + String.format("%.2f", totalPaid) + " " +
+                "2. ASSIGNMENT: In full consideration of the escrow settlement payment of " + MoneyMath.formatMinorUnitsAsUsdString(totalPaidCents) + " " +
                 (order.getCurrency() != null ? order.getCurrency().toUpperCase() : "USD") + " (Escrow Ref: " + escrowRef + "), " +
                 "Assignor hereby irrevocably assigns, transfers, and conveys to Assignee all worldwide right, title, and interest in and to the Deliverables, " +
                 "including all copyrights, patent rights, trade secret rights, and all other proprietary rights therein.\n\n" +
@@ -112,7 +114,7 @@ public class DeliverableVaultService {
                 .licenseeEmail(order.getBuyer().getEmail())
                 .licenseeId(order.getBuyer().getId())
                 .projectTitle(projectTitle)
-                .contractAmount(totalPaid)
+                .contractAmount(totalPaidCents)
                 .currency(order.getCurrency() != null ? order.getCurrency().toUpperCase() : "USD")
                 .escrowSettlementReference(escrowRef)
                 .deliverableArtifacts(artifacts)
@@ -133,11 +135,15 @@ public class DeliverableVaultService {
             throw new BusinessException("FORBIDDEN", "You are not authorized to generate vault tokens for this order");
         }
 
+        if (vaultSecret == null || vaultSecret.isBlank()) {
+            throw new IllegalStateException("Vault signing secret is not configured");
+        }
         long expiresAt = System.currentTimeMillis() + (60 * 60 * 1000); // 60 minutes
         String tokenPayload = orderId + "|" + user.getId() + "|" + expiresAt + "|" + (assetUrl != null ? assetUrl : "");
-        String signature = computeSha256(tokenPayload + ":" + vaultSecret);
+        String signature = computeHmacSha256(tokenPayload, vaultSecret);
 
-        String signedToken = Base64.getUrlEncoder().encodeToString((tokenPayload + "|" + signature).getBytes(StandardCharsets.UTF_8));
+        String signedToken = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString((tokenPayload + "|" + signature).getBytes(StandardCharsets.UTF_8));
 
         return Map.of(
                 "token", signedToken,
@@ -145,6 +151,17 @@ public class DeliverableVaultService {
                 "orderNumber", order.getOrderNumber(),
                 "assetUrl", assetUrl != null ? assetUrl : ""
         );
+    }
+
+    private String computeHmacSha256(String data, String secret) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] hash = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to sign vault token", e);
+        }
     }
 
     private String computeSha256(String input) {

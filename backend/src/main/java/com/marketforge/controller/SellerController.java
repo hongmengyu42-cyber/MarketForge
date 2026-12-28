@@ -56,7 +56,7 @@ public class SellerController {
         data.put("averageRating", sp.getAverageRating() != null ? sp.getAverageRating() : 5.0);
         data.put("reviewCount", sp.getReviewCount());
         data.put("completedOrdersCount", sp.getCompletedOrdersCount());
-        data.put("hourlyRate", sp.getHourlyRate() != null ? sp.getHourlyRate() / 100.0 : null);
+        data.put("hourlyRate", sp.getHourlyRate());
         data.put("createdAt", sp.getCreatedAt());
         data.put("listings", listings.stream().map(ListingResponse::fromPublic).toList());
         return ResponseEntity.ok(ApiResponse.success(data));
@@ -111,29 +111,29 @@ public class SellerController {
         long cancelledCount = 0;
         long disputedCount = 0;
 
-        Map<String, Double> monthlyEarningsMap = new LinkedHashMap<>();
+        Map<String, Long> monthlyEarningsMap = new LinkedHashMap<>();
         Map<String, Integer> monthlyOrdersMap = new LinkedHashMap<>();
 
         LocalDateTime now = LocalDateTime.now();
         DateTimeFormatter monthFmt = DateTimeFormatter.ofPattern("MMM yyyy");
         for (int i = 5; i >= 0; i--) {
             String mKey = now.minusMonths(i).format(monthFmt);
-            monthlyEarningsMap.put(mKey, 0.0);
+            monthlyEarningsMap.put(mKey, 0L);
             monthlyOrdersMap.put(mKey, 0);
         }
 
         for (Order o : orders) {
             Order.OrderStatus st = o.getStatus();
-            if (st == Order.OrderStatus.RELEASED || st == Order.OrderStatus.CONFIRMED || st == Order.OrderStatus.PAID_OUT) {
+            if (st == Order.OrderStatus.RELEASED || st == Order.OrderStatus.PAID_OUT) {
                 completedCount++;
                 if (o.getCreatedAt() != null) {
                     String mKey = o.getCreatedAt().format(monthFmt);
                     if (monthlyEarningsMap.containsKey(mKey)) {
-                        double current = monthlyEarningsMap.get(mKey);
-                        monthlyEarningsMap.put(mKey, current + (o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() / 100.0 : 0.0));
+                        long current = monthlyEarningsMap.get(mKey);
+                        monthlyEarningsMap.put(mKey, current + (o.getSellerPayoutAmount() != null ? o.getSellerPayoutAmount() : 0L));
                     }
                 }
-            } else if (st == Order.OrderStatus.IN_PROGRESS || st == Order.OrderStatus.DELIVERED || st == Order.OrderStatus.REVISION_REQUESTED || st == Order.OrderStatus.AUTHORIZED) {
+            } else if (st == Order.OrderStatus.IN_PROGRESS || st == Order.OrderStatus.DELIVERED || st == Order.OrderStatus.REVISION_REQUESTED) {
                 activeCount++;
             } else if (st == Order.OrderStatus.CANCELLED || st == Order.OrderStatus.FAILED) {
                 cancelledCount++;
@@ -153,25 +153,25 @@ public class SellerController {
         for (String mKey : monthlyEarningsMap.keySet()) {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("month", mKey);
-            item.put("earnings", Math.round(monthlyEarningsMap.get(mKey) * 100.0) / 100.0);
+            item.put("earnings", monthlyEarningsMap.get(mKey));
             item.put("orderCount", monthlyOrdersMap.get(mKey));
             monthlyTrend.add(item);
         }
 
         long totalOrders = orders.size();
         double completionRate = totalOrders > 0 ? (double) completedCount / totalOrders * 100.0 : 100.0;
-        double avgOrderValue = completedCount > 0 ? (double) totalEarnedCents / completedCount / 100.0 : 0.0;
+        long avgOrderValueCents = completedCount > 0 ? totalEarnedCents / completedCount : 0L;
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put("totalEarnings", totalEarnedCents / 100.0);
-        response.put("inEscrow", inEscrowCents / 100.0);
+        response.put("totalEarnings", totalEarnedCents);
+        response.put("inEscrow", inEscrowCents);
         response.put("completedOrders", completedCount);
         response.put("activeOrders", activeCount);
         response.put("cancelledOrders", cancelledCount);
         response.put("disputedOrders", disputedCount);
         response.put("totalOrders", totalOrders);
         response.put("completionRate", Math.round(completionRate * 10.0) / 10.0);
-        response.put("averageOrderValue", Math.round(avgOrderValue * 100.0) / 100.0);
+        response.put("averageOrderValue", avgOrderValueCents);
         response.put("rating", sp != null && sp.getAverageRating() != null ? sp.getAverageRating() : 5.0);
         response.put("reviewCount", sp != null && sp.getReviewCount() != null ? sp.getReviewCount() : 0);
         response.put("monthlyTrend", monthlyTrend);

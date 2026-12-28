@@ -172,7 +172,7 @@ export default function OrdersPage() {
           {orders.map((order) => {
             const isDelivered = order.status === 'delivered';
             const isConfirmed = order.status === 'confirmed' || order.status === 'released' || order.status === 'paid_out';
-            const canDeliver = role === 'seller' && (order.status === 'in_progress' || order.status === 'authorized');
+            const canDeliver = role === 'seller' && (order.status === 'in_progress' || order.status === 'revision_requested');
             const canConfirm = role === 'buyer' && isDelivered;
             const canCancel = (order.status === 'pending_payment' || order.status === 'in_progress');
 

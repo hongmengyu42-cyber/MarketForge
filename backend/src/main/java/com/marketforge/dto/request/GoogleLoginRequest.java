@@ -23,4 +23,5 @@ public class GoogleLoginRequest {
     private String name;
     private String picture;
     private String googleId;
+    private String inviteCode;
 }

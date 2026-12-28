@@ -27,6 +27,10 @@ public class WorkSession {
     @Column(name = "amount_billed")
     private Long amountBilled; // cents
 
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
+
     @Column(nullable = false)
     @Builder.Default
     private String status = "pending"; // pending, approved, rejected

@@ -17,12 +17,26 @@ public class PayoutRequest {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Builder.Default
+    private Long version = 0L;
+
+    @Column(name = "idempotency_key", unique = true, length = 128)
+    private String idempotencyKey;
+
+    @Column(name = "failure_reason", length = 500)
+    private String failureReason;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @Column(nullable = false)
     private Long amount; // in cents
+
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
 
     @Column(name = "payout_method", nullable = false, length = 32)
     @Builder.Default

@@ -14,6 +14,10 @@ public class OrderMilestone {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Builder.Default
+    private Long version = 0L;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
@@ -38,6 +42,10 @@ public class OrderMilestone {
     @Column(name = "seller_payout_amount")
     @Builder.Default
     private Long sellerPayoutAmount = 0L;
+
+    @Column(nullable = false, length = 3)
+    @Builder.Default
+    private String currency = "usd";
 
     @Column(nullable = false, length = 32)
     @Builder.Default
