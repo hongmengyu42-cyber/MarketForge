@@ -1,7 +1,10 @@
 package com.marketforge.controller;
 
 import com.marketforge.dto.response.ApiResponse;
+import com.marketforge.dto.response.ListingResponse;
+import com.marketforge.dto.response.OrderResponse;
 import com.marketforge.dto.response.PayoutRequestResponse;
+import com.marketforge.dto.response.UserResponse;
 import com.marketforge.entity.*;
 import com.marketforge.exception.ResourceNotFoundException;
 import com.marketforge.money.MoneyMath;
@@ -87,14 +90,15 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<ApiResponse<Page<User>>> getUsers(
+    public ResponseEntity<ApiResponse<Page<UserResponse>>> getUsers(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Boolean isAdmin,
             @RequestParam(required = false) Boolean flagged,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(ApiResponse.success(
-                userRepository.findUsersWithFilters(search, isAdmin, flagged, PageRequest.of(page, size, Sort.by("createdAt").descending()))));
+                userRepository.findUsersWithFilters(search, isAdmin, flagged, PageRequest.of(page, size, Sort.by("createdAt").descending()))
+                        .map(UserResponse::from)));
     }
 
     @PostMapping("/users/{id}/toggle-role")
@@ -126,12 +130,13 @@ public class AdminController {
     }
 
     @GetMapping("/listings")
-    public ResponseEntity<ApiResponse<Page<Listing>>> getListings(
+    public ResponseEntity<ApiResponse<Page<ListingResponse>>> getListings(
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(ApiResponse.success(
-                listingRepository.findAll(PageRequest.of(page, size, Sort.by("createdAt").descending()))));
+                listingRepository.findAll(PageRequest.of(page, size, Sort.by("createdAt").descending()))
+                        .map(ListingResponse::fromPublic)));
     }
 
     @PostMapping("/listings/{id}/moderate")
@@ -165,17 +170,15 @@ public class AdminController {
     // ─────────────────────────────────────────────────────────────────
 
     @GetMapping("/orders")
-    public ResponseEntity<ApiResponse<org.springframework.data.domain.Page<Order>>> getOrders(
+    public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrders(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        org.springframework.data.domain.Pageable pageable =
-                org.springframework.data.domain.PageRequest.of(page, size,
-                        Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
-        org.springframework.data.domain.Page<Order> orders;
+        Page<Order> orders;
         if (status != null && !status.isBlank()) {
             try {
                 Order.OrderStatus orderStatus = Order.OrderStatus.valueOf(status.toUpperCase());
@@ -187,14 +190,14 @@ public class AdminController {
             orders = orderRepository.findAll(pageable);
         }
 
-        return ResponseEntity.ok(ApiResponse.success(orders));
+        return ResponseEntity.ok(ApiResponse.success(orders.map(OrderResponse::from)));
     }
 
     @GetMapping("/orders/{id}")
-    public ResponseEntity<ApiResponse<Order>> getOrder(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<OrderResponse>> getOrder(@PathVariable Long id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", id));
-        return ResponseEntity.ok(ApiResponse.success(order));
+        return ResponseEntity.ok(ApiResponse.success(OrderResponse.from(order)));
     }
 
     @PostMapping("/orders/{id}/action")

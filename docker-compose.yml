@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-marketforge}
       POSTGRES_USER: ${DB_USERNAME:-marketforge}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-marketforge_secure_pw_2026}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
     ports:
       - "${HOST_DB_PORT:-5432}:5432"
     volumes:
@@ -35,8 +35,8 @@ services:
       DB_PORT: 5432
       DB_NAME: ${DB_NAME:-marketforge}
       DB_USERNAME: ${DB_USERNAME:-marketforge}
-      DB_PASSWORD: ${DB_PASSWORD:-marketforge_secure_pw_2026}
-      JWT_SECRET: ${JWT_SECRET:-marketforge-production-high-entropy-jwt-secret-key-2026}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost,http://localhost:80,https://marketforge.dev}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_placeholder}

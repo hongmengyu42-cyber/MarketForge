@@ -5,12 +5,15 @@ import com.marketforge.entity.FinancialLedgerAccount.AccountType;
 import com.marketforge.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -29,18 +32,61 @@ public class DataSeeder implements ApplicationRunner {
     private final UserSkillBadgeRepository badgeRepo;
     private final PortfolioItemRepository portfolioRepo;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
+
+    @Value("${app.bootstrap.admin-email:}")
+    private String bootstrapAdminEmail;
+
+    @Value("${app.bootstrap.admin-password:}")
+    private String bootstrapAdminPassword;
 
     @Override
     public void run(ApplicationArguments args) {
+        // Reference data is safe and idempotent in every environment
         seedLedgerAccounts();
         seedCategories();
         seedSkills();
-        seedAdminUser();
+
+        // Optional explicit env-var admin bootstrap (never uses hardcoded credentials)
+        seedBootstrapAdminFromEnv();
+
+        if (isProdProfile()) {
+            log.info("Skipping demo/sample seed data because prod profile is active");
+            return;
+        }
+
+        seedDevAdminUser();
         seedSampleListings();
         seedSampleJobs();
         seedSkillAssessments();
         seedSamplePortfolios();
-        log.info("✅ Data seeding completed");
+        log.info("Data seeding completed (non-prod)");
+    }
+
+    private boolean isProdProfile() {
+        return Arrays.stream(environment.getActiveProfiles())
+                .anyMatch(p -> p.equalsIgnoreCase("prod") || p.equalsIgnoreCase("production"));
+    }
+
+    private void seedBootstrapAdminFromEnv() {
+        if (bootstrapAdminEmail == null || bootstrapAdminEmail.isBlank()
+                || bootstrapAdminPassword == null || bootstrapAdminPassword.isBlank()) {
+            return;
+        }
+        String email = bootstrapAdminEmail.trim().toLowerCase();
+        if (bootstrapAdminPassword.length() < 12) {
+            throw new IllegalStateException("ADMIN_BOOTSTRAP_PASSWORD must be at least 12 characters");
+        }
+        if (!userRepo.existsByEmail(email)) {
+            userRepo.save(User.builder()
+                    .name("Platform Admin")
+                    .email(email)
+                    .password(passwordEncoder.encode(bootstrapAdminPassword))
+                    .emailVerifiedAt(java.time.LocalDateTime.now())
+                    .isAdmin(true)
+                    .build());
+            log.info("Bootstrapped initial admin user from environment: {}", email);
+        }
     }
 
     private void seedLedgerAccounts() {
@@ -98,25 +144,17 @@ public class DataSeeder implements ApplicationRunner {
         }
     }
 
-    private void seedAdminUser() {
+    private void seedDevAdminUser() {
         if (!userRepo.existsByEmail("admin@marketforge.com")) {
-            log.info("Seeding admin user...");
+            log.info("Seeding dev admin user...");
             userRepo.save(User.builder()
                     .name("Admin")
                     .email("admin@marketforge.com")
                     .password(passwordEncoder.encode("admin123"))
+                    .emailVerifiedAt(java.time.LocalDateTime.now())
                     .isAdmin(true)
                     .build());
         }
-
-        // Ensure owner email is always assigned Admin role
-        userRepo.findByEmail("hongmengyu42@gmail.com").ifPresent(user -> {
-            if (!Boolean.TRUE.equals(user.getIsAdmin())) {
-                user.setIsAdmin(true);
-                userRepo.save(user);
-                log.info("Promoted hongmengyu42@gmail.com to Admin");
-            }
-        });
     }
 
     private void seedSampleListings() {

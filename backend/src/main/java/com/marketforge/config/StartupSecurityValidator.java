@@ -32,13 +32,14 @@ public class StartupSecurityValidator implements ApplicationListener<Application
     @Value("${stripe.webhook-secret:}")
     private String stripeWebhookSecret;
 
-    @Value("${app.security.strict:false}")
+    @Value("${app.security.strict:true}")
     private boolean strictSecurity;
 
     @Value("${marketforge.payments.mock-enabled:false}")
     private boolean mockPaymentsEnabled;
 
     private static final String JWT_DEFAULT = "marketforge-super-secret-key-please-change-in-production-2026";
+    private static final String JWT_COMPOSE_FALLBACK = "marketforge-production-high-entropy-jwt-secret-key-2026";
     private static final int JWT_MIN_LENGTH = 32;
 
     private final Environment environment;
@@ -82,8 +83,8 @@ public class StartupSecurityValidator implements ApplicationListener<Application
             log.warn("[SECURITY WARNING] {}", msg);
             return;
         }
-        if (jwtSecret.equals(JWT_DEFAULT)) {
-            String msg = "SECURITY: JWT_SECRET is still the default placeholder value. Recommended: Set a unique secret via JWT_SECRET env var in Render.";
+        if (jwtSecret.equals(JWT_DEFAULT) || jwtSecret.equals(JWT_COMPOSE_FALLBACK)) {
+            String msg = "SECURITY: JWT_SECRET is still a known default/fallback value. Set a unique high-entropy secret via JWT_SECRET.";
             if (isProd && strictSecurity) throw new IllegalStateException(msg);
             log.warn("[SECURITY WARNING] {}", msg);
         }

@@ -61,12 +61,16 @@ public class EmailService {
             log.info("Simulated Transactional Email to {}: \"{}\" ({})", toEmail, subject, templateType);
         }
 
+        boolean sensitiveTemplate = "EMAIL_VERIFICATION".equalsIgnoreCase(templateType)
+                || "PASSWORD_RESET".equalsIgnoreCase(templateType);
+        String loggedBody = sensitiveTemplate ? EmailLogDto.REDACTED_AUTH_BODY : htmlBody;
+
         EmailLog emailLog = EmailLog.builder()
                 .recipientEmail(toEmail)
                 .recipientName(toName)
                 .subject(subject)
                 .templateType(templateType)
-                .htmlBody(htmlBody)
+                .htmlBody(loggedBody)
                 .status(status)
                 .errorMessage(errorMsg)
                 .orderId(orderId)
