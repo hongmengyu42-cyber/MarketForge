@@ -79,15 +79,15 @@ export default function MainLayout() {
               }}
               className={`${
                 t.visible ? 'animate-in fade-in zoom-in-95' : 'animate-out fade-out'
-              } max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black/5 p-3.5 cursor-pointer border-l-4 border-primary-600 transition-all hover:scale-[1.02] duration-150`}
+              } max-w-sm w-full bg-surface shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black/5 p-3.5 cursor-pointer border-l-4 border-primary-600 transition-all hover:scale-[1.02] duration-150`}
             >
               <div className="flex items-start gap-3 w-full">
                 <div className="w-8 h-8 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   <Bell size={16} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-gray-900 truncate">{notif.title}</p>
-                  <p className="text-xs text-gray-600 line-clamp-2 mt-0.5">{notif.message}</p>
+                  <p className="text-xs font-bold text-fg truncate">{notif.title}</p>
+                  <p className="text-xs text-fg-muted line-clamp-2 mt-0.5">{notif.message}</p>
                 </div>
               </div>
             </div>
@@ -115,7 +115,7 @@ export default function MainLayout() {
                   <span className="font-bold text-xs text-primary-600 block truncate">
                     {msg.sender?.name ? `Message from ${msg.sender.name}` : 'New message in chat'}
                   </span>
-                  <span className="text-xs text-gray-600 line-clamp-1">
+                  <span className="text-xs text-fg-muted line-clamp-1">
                     {msg.body || 'Proposed a custom offer'}
                   </span>
                 </div>
@@ -253,9 +253,9 @@ export default function MainLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-150">
+    <div className="min-h-screen flex flex-col bg-surface-muted dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-150">
       {/* Navbar */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-gray-200 dark:border-slate-800 shadow-sm transition-colors duration-150">
+      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-border-subtle shadow-sm transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-4">
             {/* Left: Brand Logo */}
@@ -352,7 +352,7 @@ export default function MainLayout() {
                   {/* Seller Studio Pill */}
                   <Link
                     to="/seller-studio"
-                    className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:border-primary-400 hover:text-primary-600 hover:bg-primary-50/50 transition-all whitespace-nowrap shrink-0"
+                    className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border-subtle text-xs font-semibold text-fg hover:border-primary-400 hover:text-primary-600 hover:bg-primary-50/50 transition-all whitespace-nowrap shrink-0"
                   >
                     <Palette size={14} className="text-primary-600" />
                     <span>Seller Studio</span>
@@ -361,7 +361,7 @@ export default function MainLayout() {
                   {/* Wishlist Link */}
                   <Link
                     to="/saved"
-                    className="p-2 text-gray-500 hover:text-red-500 transition-colors rounded-xl hover:bg-gray-100 shrink-0"
+                    className="p-2 text-fg-muted hover:text-red-500 transition-colors rounded-xl hover:bg-surface-muted shrink-0"
                     title="Saved Services & Wishlist"
                   >
                     <Heart size={19} />
@@ -370,7 +370,7 @@ export default function MainLayout() {
                   {/* Messages Link */}
                   <Link
                     to="/messages"
-                    className="relative p-2 text-gray-500 hover:text-primary-600 transition-colors rounded-xl hover:bg-gray-100 shrink-0"
+                    className="relative p-2 text-fg-muted hover:text-primary-600 transition-colors rounded-xl hover:bg-surface-muted shrink-0"
                     title="Messages & Chat"
                   >
                     <MessageSquare size={19} />
@@ -388,7 +388,7 @@ export default function MainLayout() {
                       className={`relative p-2 transition-colors rounded-xl ${
                         isNotificationsOpen
                           ? 'bg-primary-50 text-primary-600'
-                          : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
+                          : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
                       }`}
                       title="Notifications"
                     >
@@ -401,11 +401,11 @@ export default function MainLayout() {
                     </button>
 
                     {isNotificationsOpen && (
-                      <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-100 dark:border-slate-800 py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface rounded-2xl shadow-2xl border border-border-subtle py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
                         {/* Popover Header */}
-                        <div className="flex items-center justify-between px-4 pb-3 border-b border-gray-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between px-4 pb-3 border-b border-border-subtle">
                           <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-gray-900 dark:text-white text-sm">Notifications</h3>
+                            <h3 className="font-bold text-fg text-sm">Notifications</h3>
                             {unreadCount > 0 && (
                               <span className="bg-primary-100 dark:bg-primary-950 text-primary-700 dark:text-primary-300 text-xs px-2 py-0.5 rounded-full font-semibold">
                                 {unreadCount} new
@@ -424,13 +424,13 @@ export default function MainLayout() {
                         </div>
 
                         {/* Popover Filter Tabs */}
-                        <div className="flex items-center gap-2 px-4 py-2 bg-gray-50/70 dark:bg-slate-800/60 border-b border-gray-100 dark:border-slate-800">
+                        <div className="flex items-center gap-2 px-4 py-2 bg-surface-muted border-b border-border-subtle">
                           <button
                             onClick={() => setNotificationTab('all')}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                               notificationTab === 'all'
-                                ? 'bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-sm'
-                                : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
+                                ? 'bg-surface text-fg shadow-sm'
+                                : 'text-fg-muted hover:text-fg'
                             }`}
                           >
                             All ({notifications.length})
@@ -439,8 +439,8 @@ export default function MainLayout() {
                             onClick={() => setNotificationTab('unread')}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                               notificationTab === 'unread'
-                                ? 'bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm'
-                                : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
+                                ? 'bg-surface text-primary-600 dark:text-primary-400 shadow-sm'
+                                : 'text-fg-muted hover:text-fg'
                             }`}
                           >
                             Unread ({unreadCount})
@@ -453,21 +453,21 @@ export default function MainLayout() {
                             <div className="p-4 space-y-3">
                               {[1, 2, 3].map((i) => (
                                 <div key={i} className="animate-pulse flex items-start gap-3">
-                                  <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-slate-800 shrink-0" />
+                                  <div className="w-8 h-8 rounded-full bg-surface-muted shrink-0" />
                                   <div className="space-y-1.5 flex-1">
-                                    <div className="h-3 bg-gray-200 dark:bg-slate-800 rounded w-3/4" />
-                                    <div className="h-2.5 bg-gray-100 dark:bg-slate-800/60 rounded w-1/2" />
+                                    <div className="h-3 bg-surface-muted rounded w-3/4" />
+                                    <div className="h-2.5 bg-surface-muted rounded w-1/2" />
                                   </div>
                                 </div>
                               ))}
                             </div>
                           ) : filteredNotifications.length === 0 ? (
                             <div className="py-8 text-center px-4">
-                              <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-2">
+                              <div className="w-10 h-10 rounded-full bg-surface-muted text-fg-muted flex items-center justify-center mx-auto mb-2">
                                 <Bell size={18} />
                               </div>
-                              <p className="text-sm font-medium text-gray-700 dark:text-slate-200">No notifications</p>
-                              <p className="text-xs text-gray-400 dark:text-slate-400 mt-0.5">
+                              <p className="text-sm font-medium text-fg">No notifications</p>
+                              <p className="text-xs text-fg-muted mt-0.5">
                                 {notificationTab === 'unread'
                                   ? "You're all caught up with unread messages!"
                                   : 'Activity on orders and chats will appear here.'}
@@ -480,23 +480,23 @@ export default function MainLayout() {
                                 <div
                                   key={notif.id}
                                   onClick={() => handleNotificationClick(notif)}
-                                  className={`p-3.5 flex items-start gap-3 cursor-pointer transition-colors relative hover:bg-gray-50 dark:hover:bg-slate-800/60 ${
-                                    isUnread ? 'bg-primary-50/30 dark:bg-primary-950/20' : 'bg-white dark:bg-slate-900'
+                                  className={`p-3.5 flex items-start gap-3 cursor-pointer transition-colors relative hover:bg-surface-muted ${
+                                    isUnread ? 'bg-primary-50/30 dark:bg-primary-950/20' : 'bg-surface'
                                   }`}
                                 >
-                                  <div className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5 shadow-sm text-gray-700 dark:text-slate-300">
+                                  <div className="w-8 h-8 rounded-xl bg-surface-muted flex items-center justify-center shrink-0 mt-0.5 shadow-sm text-fg">
                                     {getNotificationIcon(notif.type, notif.title)}
                                   </div>
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center justify-between gap-2">
-                                      <p className={`text-xs font-semibold truncate ${isUnread ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-slate-300'}`}>
+                                      <p className={`text-xs font-semibold truncate ${isUnread ? 'text-fg' : 'text-fg'}`}>
                                         {notif.title}
                                       </p>
-                                      <span className="text-[10px] text-gray-400 dark:text-slate-500 shrink-0">
+                                      <span className="text-[10px] text-fg-muted shrink-0">
                                         {formatRelativeTime(notif.createdAt)}
                                       </span>
                                     </div>
-                                    <p className="text-xs text-gray-600 dark:text-slate-400 line-clamp-2 mt-0.5">
+                                    <p className="text-xs text-fg-muted line-clamp-2 mt-0.5">
                                       {notif.message}
                                     </p>
                                   </div>
@@ -514,7 +514,7 @@ export default function MainLayout() {
 
                   {/* User Profile Menu */}
                   <div className="relative group shrink-0">
-                    <button className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+                    <button className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-surface-muted transition-colors">
                       {userAvatarToRender ? (
                         <img
                           src={getMediaUrl(userAvatarToRender)}
@@ -534,14 +534,14 @@ export default function MainLayout() {
                           {getInitials(user?.name || 'U')}
                         </div>
                       )}
-                      <span className="hidden sm:inline-block text-xs font-semibold text-gray-800 dark:text-slate-100 max-w-[110px] truncate whitespace-nowrap">
+                      <span className="hidden sm:inline-block text-xs font-semibold text-fg max-w-[110px] truncate whitespace-nowrap">
                         {user?.name}
                       </span>
-                      <ChevronDown size={14} className="text-gray-400 dark:text-slate-400 hidden sm:block shrink-0" />
+                      <ChevronDown size={14} className="text-fg-muted hidden sm:block shrink-0" />
                     </button>
 
-                    <div className="absolute right-0 mt-1 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-100 dark:border-slate-800 py-1.5 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-150 z-50">
-                      <div className="px-4 py-2.5 border-b border-gray-100 dark:border-slate-800 flex items-center gap-2.5">
+                    <div className="absolute right-0 mt-1 w-56 bg-surface rounded-2xl shadow-xl border border-border-subtle py-1.5 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-150 z-50">
+                      <div className="px-4 py-2.5 border-b border-border-subtle flex items-center gap-2.5">
                         {userAvatarToRender ? (
                           <img
                             src={getMediaUrl(userAvatarToRender)}
@@ -558,44 +558,44 @@ export default function MainLayout() {
                           </div>
                         )}
                         <div className="overflow-hidden min-w-0">
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{user?.name}</p>
-                          <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{user?.email}</p>
+                          <p className="text-sm font-semibold text-fg truncate">{user?.name}</p>
+                          <p className="text-xs text-fg-muted truncate">{user?.email}</p>
                         </div>
                       </div>
                       <Link
                         to="/profile"
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-fg hover:bg-surface-muted transition-colors"
                       >
                         <User size={16} /> View Profile
                       </Link>
                       <Link
                         to="/seller-studio"
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-fg hover:bg-surface-muted transition-colors"
                       >
                         <Palette size={16} /> Seller Studio
                       </Link>
                       <Link
                         to="/orders"
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-fg hover:bg-surface-muted transition-colors"
                       >
                         <ShoppingBag size={16} /> My Orders
                       </Link>
                       <Link
                         to="/saved"
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-fg hover:bg-surface-muted transition-colors"
                       >
                         <Heart size={16} /> Saved Services
                       </Link>
                       <Link
                         to="/wallet"
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-fg hover:bg-surface-muted transition-colors"
                       >
                         <Wallet size={16} /> Wallet & Escrow
                       </Link>
                       {featureFlags.assessmentsEnabled && (
                         <Link
                           to="/assessments"
-                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-fg hover:bg-surface-muted transition-colors"
                         >
                           <Award size={16} /> Skill Assessments
                         </Link>
@@ -608,7 +608,7 @@ export default function MainLayout() {
                       </Link>
                       <Link
                         to="/messages"
-                        className="w-full flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                        className="w-full flex items-center justify-between px-4 py-2 text-sm text-fg hover:bg-surface-muted transition-colors"
                       >
                         <span className="flex items-center gap-2">
                           <MessageSquare size={16} /> Messages & Chat
@@ -655,7 +655,7 @@ export default function MainLayout() {
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-                className="lg:hidden p-2 text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+                className="lg:hidden p-2 text-fg-muted hover:text-fg rounded-xl hover:bg-surface-muted transition-colors"
                 aria-label="Toggle navigation menu"
               >
                 {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -666,12 +666,12 @@ export default function MainLayout() {
 
         {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden border-t border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1 shadow-lg animate-in slide-in-from-top-2 duration-150">
+          <div className="lg:hidden border-t border-border-subtle bg-surface px-4 py-3 space-y-1 shadow-lg animate-in slide-in-from-top-2 duration-150">
             <Link
               to="/"
               onClick={() => setIsMobileMenuOpen(false)}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold ${
-                location.pathname === '/' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                location.pathname === '/' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-fg hover:bg-surface-muted'
               }`}
             >
               Home
@@ -680,7 +680,7 @@ export default function MainLayout() {
               to="/services"
               onClick={() => setIsMobileMenuOpen(false)}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold ${
-                location.pathname === '/services' || location.pathname === '/explore' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                location.pathname === '/services' || location.pathname === '/explore' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-fg hover:bg-surface-muted'
               }`}
             >
               Services
@@ -689,7 +689,7 @@ export default function MainLayout() {
               to="/jobs"
               onClick={() => setIsMobileMenuOpen(false)}
               className={`flex items-center px-3 py-2 rounded-xl text-sm font-semibold ${
-                location.pathname.startsWith('/jobs') ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                location.pathname.startsWith('/jobs') ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-fg hover:bg-surface-muted'
               }`}
             >
               Job Board
@@ -699,7 +699,7 @@ export default function MainLayout() {
                 to="/assessments"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex items-center px-3 py-2 rounded-xl text-sm font-semibold ${
-                  location.pathname === '/assessments' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                  location.pathname === '/assessments' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-fg hover:bg-surface-muted'
                 }`}
               >
                 Skill Badges
@@ -709,7 +709,7 @@ export default function MainLayout() {
               to="/contact"
               onClick={() => setIsMobileMenuOpen(false)}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold ${
-                location.pathname === '/contact' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                location.pathname === '/contact' ? 'text-primary-600 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-950/40' : 'text-fg hover:bg-surface-muted'
               }`}
             >
               Contact Us
@@ -719,28 +719,28 @@ export default function MainLayout() {
                 <Link
                   to="/orders"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-fg hover:bg-surface-muted"
                 >
                   <ShoppingBag size={16} /> Orders
                 </Link>
                 <Link
                   to="/seller-studio"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-fg hover:bg-surface-muted"
                 >
                   <Palette size={16} /> Seller Studio
                 </Link>
                 <Link
                   to="/saved"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-fg hover:bg-surface-muted"
                 >
                   <Heart size={16} /> Saved Services
                 </Link>
                 <Link
                   to="/wallet"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-fg hover:bg-surface-muted"
                 >
                   <Wallet size={16} /> Wallet & Escrow
                 </Link>
@@ -748,14 +748,14 @@ export default function MainLayout() {
             )}
 
             {/* Mobile Theme Appearance Row */}
-            <div className="pt-2 mt-2 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between px-3 py-1.5 text-xs text-gray-500 dark:text-slate-400">
+            <div className="pt-2 mt-2 border-t border-border-subtle flex items-center justify-between px-3 py-1.5 text-xs text-fg-muted">
               <span className="font-semibold">Theme</span>
-              <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-800 p-1 rounded-xl">
+              <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setTheme('light')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    theme === 'light' ? 'bg-white dark:bg-slate-700 text-amber-500 shadow-sm' : 'text-gray-500 dark:text-slate-400'
+                    theme === 'light' ? 'bg-surface dark:bg-slate-700 text-amber-500 shadow-sm' : 'text-fg-muted'
                   }`}
                   title="Light mode"
                 >
@@ -765,7 +765,7 @@ export default function MainLayout() {
                   type="button"
                   onClick={() => setTheme('dark')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    theme === 'dark' ? 'bg-white dark:bg-slate-700 text-primary-400 shadow-sm' : 'text-gray-500 dark:text-slate-400'
+                    theme === 'dark' ? 'bg-surface dark:bg-slate-700 text-primary-400 shadow-sm' : 'text-fg-muted'
                   }`}
                   title="Dark mode"
                 >
@@ -775,7 +775,7 @@ export default function MainLayout() {
                   type="button"
                   onClick={() => setTheme('system')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    theme === 'system' ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-sm' : 'text-gray-500 dark:text-slate-400'
+                    theme === 'system' ? 'bg-surface dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-sm' : 'text-fg-muted'
                   }`}
                   title="System mode"
                 >
@@ -795,21 +795,21 @@ export default function MainLayout() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 py-8 mt-auto transition-colors duration-150">
+      <footer className="bg-surface border-t border-border-subtle py-8 mt-auto transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <img src="/logo.png" alt="MarketForge" className="h-7 w-auto object-contain opacity-90 dark:hidden" />
               <img src="/logo-dark.png" alt="MarketForge" className="h-7 w-auto object-contain opacity-90 hidden dark:block" />
-              <span className="text-xs text-gray-300 dark:text-slate-600">|</span>
-              <p className="text-xs text-gray-500 dark:text-slate-400">© 2026 MarketForge. All rights reserved.</p>
+              <span className="text-xs text-slate-300 dark:text-slate-600">|</span>
+              <p className="text-xs text-fg-muted">© 2026 MarketForge. All rights reserved.</p>
             </div>
             <div className="flex flex-wrap items-center gap-6">
-              <Link to="/about" className="text-sm font-medium text-gray-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">About Us</Link>
-              <Link to="/services" className="text-sm font-medium text-gray-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Services</Link>
-              <Link to="/contact" className="text-sm font-medium text-gray-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Contact</Link>
-              <a href="#" className="text-sm font-medium text-gray-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Terms</a>
-              <a href="#" className="text-sm font-medium text-gray-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Privacy</a>
+              <Link to="/about" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">About Us</Link>
+              <Link to="/services" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Services</Link>
+              <Link to="/contact" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Contact</Link>
+              <a href="#" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Terms</a>
+              <a href="#" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Privacy</a>
             </div>
           </div>
         </div>

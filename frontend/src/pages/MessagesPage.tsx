@@ -330,30 +330,30 @@ export default function MessagesPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Container Card */}
-      <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row h-[calc(100vh-140px)] min-h-[580px]">
+      <div className="bg-surface border border-border-subtle rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row h-[calc(100vh-140px)] min-h-[580px]">
         {/* ──── LEFT PANE: CONVERSATION LIST ──── */}
-        <div className="w-full md:w-80 lg:w-96 border-r border-gray-200 dark:border-slate-800 flex flex-col bg-gray-50/50 dark:bg-slate-900/50 flex-shrink-0">
+        <div className="w-full md:w-80 lg:w-96 border-r border-border-subtle flex flex-col bg-surface-muted flex-shrink-0">
           {/* Header & Search */}
-          <div className="p-4 border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+          <div className="p-4 border-b border-border-subtle bg-surface space-y-3">
             <div className="flex items-center justify-between">
-              <h1 className="text-xl font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
+              <h1 className="text-xl font-extrabold text-fg flex items-center gap-2">
                 <MessageSquare className="text-primary-600 dark:text-primary-400" size={22} />
                 Messages
               </h1>
-              <span className="text-xs bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 border border-gray-200/50 dark:border-slate-700 px-2.5 py-1 rounded-full font-bold">
+              <span className="text-xs bg-surface-muted text-fg-muted border border-border-subtle px-2.5 py-1 rounded-full font-bold">
                 {conversations.length}
               </span>
             </div>
 
             {/* Search Input */}
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
               <input
                 type="text"
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Search conversations..."
-                className="input text-xs pl-9 py-2 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 dark:text-white w-full"
+                className="input text-xs pl-9 py-2 bg-surface-muted border-border-subtle focus:bg-surface w-full"
               />
             </div>
 
@@ -364,7 +364,7 @@ export default function MessagesPage() {
                 className={`text-xs px-3 py-1 rounded-lg font-semibold transition-colors ${
                   activeFilterTab === 'all'
                     ? 'bg-primary-600 text-white'
-                    : 'text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
+                    : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
                 }`}
               >
                 All Messages
@@ -374,7 +374,7 @@ export default function MessagesPage() {
                 className={`text-xs px-3 py-1 rounded-lg font-semibold transition-colors flex items-center gap-1.5 ${
                   activeFilterTab === 'unread'
                     ? 'bg-primary-600 text-white'
-                    : 'text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
+                    : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
                 }`}
               >
                 <span>Unread</span>
@@ -386,17 +386,17 @@ export default function MessagesPage() {
           </div>
 
           {/* Conversations Scroll Area */}
-          <div className="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-slate-800">
+          <div className="flex-1 overflow-y-auto divide-y divide-border-subtle">
             {isConversationsLoading ? (
-              <div className="p-8 text-center text-xs text-gray-400 dark:text-slate-500 flex flex-col items-center gap-2">
+              <div className="p-8 text-center text-xs text-fg-muted flex flex-col items-center gap-2">
                 <RefreshCw size={20} className="animate-spin text-primary-500" />
                 <span>Loading conversations...</span>
               </div>
             ) : filteredConversations.length === 0 ? (
-              <div className="p-8 text-center text-xs text-gray-400 dark:text-slate-500 space-y-2">
-                <MessageSquare size={32} className="mx-auto text-gray-300 dark:text-slate-600" />
-                <p className="font-medium text-gray-600 dark:text-slate-300">No conversations found</p>
-                <p className="text-[11px] text-gray-400 dark:text-slate-500">
+              <div className="p-8 text-center text-xs text-fg-muted space-y-2">
+                <MessageSquare size={32} className="mx-auto text-slate-300 dark:text-slate-600" />
+                <p className="font-medium text-fg-muted">No conversations found</p>
+                <p className="text-[11px] text-fg-muted">
                   When clients or freelancers contact you, messages will appear here.
                 </p>
               </div>
@@ -411,8 +411,8 @@ export default function MessagesPage() {
                     onClick={() => selectConversation(conv.id)}
                     className={`w-full text-left p-3.5 transition-all flex items-start gap-3 relative group ${
                       isActive
-                        ? 'bg-white dark:bg-slate-800/90 border-l-4 border-l-primary-600 shadow-sm'
-                        : 'hover:bg-white/80 dark:hover:bg-slate-800/40'
+                        ? 'bg-surface border-l-4 border-l-primary-600 shadow-sm'
+                        : 'hover:bg-surface/80'
                     }`}
                   >
                     {/* User Avatar with status */}
@@ -434,10 +434,10 @@ export default function MessagesPage() {
                     {/* Details */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <p className={`text-sm truncate ${hasUnread ? 'font-bold text-gray-900 dark:text-white' : 'font-semibold text-gray-800 dark:text-slate-200'}`}>
+                        <p className={`text-sm truncate ${hasUnread ? 'font-bold text-fg' : 'font-semibold text-fg'}`}>
                           {conv.otherUserName}
                         </p>
-                        <span className="text-[10px] text-gray-400 dark:text-slate-500 flex-shrink-0">
+                        <span className="text-[10px] text-fg-muted flex-shrink-0">
                           {conv.lastMessageAt ? formatDate(conv.lastMessageAt) : ''}
                         </span>
                       </div>
@@ -453,7 +453,7 @@ export default function MessagesPage() {
                       {/* Last Message Snippet */}
                       <p
                         className={`text-xs truncate ${
-                          hasUnread ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-500 dark:text-slate-400'
+                          hasUnread ? 'text-fg font-semibold' : 'text-fg-muted'
                         }`}
                       >
                         {conv.lastMessage || 'Conversation started'}
@@ -475,9 +475,9 @@ export default function MessagesPage() {
 
         {/* ──── RIGHT PANE: ACTIVE CHAT THREAD ──── */}
         {activeConversation ? (
-          <div className="flex-1 flex flex-col bg-white dark:bg-slate-900">
+          <div className="flex-1 flex flex-col bg-surface">
             {/* Chat Header */}
-            <div className="p-4 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 z-10 shadow-sm">
+            <div className="p-4 border-b border-border-subtle flex items-center justify-between bg-surface z-10 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="relative">
                   {activeConversation.otherUserAvatar ? (
@@ -496,10 +496,10 @@ export default function MessagesPage() {
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                    <h2 className="text-base font-bold text-fg">
                       {activeConversation.otherUserName}
                     </h2>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 border border-gray-200/50 dark:border-slate-700">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-surface-muted text-fg-muted border border-border-subtle">
                       {activeConversation.otherUserRole}
                     </span>
                   </div>
@@ -539,15 +539,15 @@ export default function MessagesPage() {
             </div>
 
             {/* Chat Thread Messages */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50/30 dark:bg-slate-950/40">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-surface-muted dark:bg-slate-950/40">
               {/* Linked Service Card Notice */}
               {activeConversation.listingTitle && (
-                <div className="max-w-md mx-auto p-3 rounded-2xl bg-white dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 shadow-sm flex items-center gap-3">
+                <div className="max-w-md mx-auto p-3 rounded-2xl bg-surface border border-border-subtle shadow-sm flex items-center gap-3">
                   {activeConversation.listingImageUrl ? (
                     <img
                       src={activeConversation.listingImageUrl}
                       alt=""
-                      className="w-12 h-12 rounded-xl object-cover border border-gray-200 dark:border-slate-700 flex-shrink-0"
+                      className="w-12 h-12 rounded-xl object-cover border border-border-subtle flex-shrink-0"
                     />
                   ) : (
                     <div className="w-12 h-12 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold flex-shrink-0">
@@ -555,7 +555,7 @@ export default function MessagesPage() {
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-gray-900 dark:text-white truncate">
+                    <p className="text-xs font-bold text-fg truncate">
                       {activeConversation.listingTitle}
                     </p>
                     <p className="text-xs text-primary-600 dark:text-primary-400 font-bold">
@@ -590,7 +590,7 @@ export default function MessagesPage() {
                           ? 'bg-emerald-500 text-white'
                           : offer.status === 'declined'
                           ? 'bg-red-500 text-white'
-                          : 'bg-amber-400 text-gray-900'
+                          : 'bg-amber-400 text-fg'
                       }`}
                     >
                       {offer.status}
@@ -683,12 +683,12 @@ export default function MessagesPage() {
 
               {/* Message Bubbles */}
               {isMessagesLoading ? (
-                <div className="text-center py-8 text-xs text-gray-400 dark:text-slate-500">Loading messages...</div>
+                <div className="text-center py-8 text-xs text-fg-muted">Loading messages...</div>
               ) : messages.length === 0 ? (
-                <div className="text-center py-12 text-xs text-gray-400 dark:text-slate-500 space-y-2">
-                  <MessageSquare size={32} className="mx-auto text-gray-300 dark:text-slate-600" />
-                  <p className="font-semibold text-gray-600 dark:text-slate-300">Start the conversation</p>
-                  <p className="text-gray-400 dark:text-slate-500">Ask questions, discuss details, or negotiate project terms.</p>
+                <div className="text-center py-12 text-xs text-fg-muted space-y-2">
+                  <MessageSquare size={32} className="mx-auto text-slate-300 dark:text-slate-600" />
+                  <p className="font-semibold text-fg-muted">Start the conversation</p>
+                  <p className="text-fg-muted">Ask questions, discuss details, or negotiate project terms.</p>
                 </div>
               ) : (
                 messages.map((msg) => (
@@ -697,7 +697,7 @@ export default function MessagesPage() {
                     className={`flex items-end gap-2.5 ${msg.isMine ? 'justify-end' : 'justify-start'}`}
                   >
                     {!msg.isMine && (
-                      <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-slate-700 overflow-hidden flex-shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-surface-muted overflow-hidden flex-shrink-0">
                         {msg.senderAvatar ? (
                           <img src={msg.senderAvatar} alt="" className="w-full h-full object-cover" />
                         ) : (
@@ -712,7 +712,7 @@ export default function MessagesPage() {
                       className={`max-w-[75%] sm:max-w-md rounded-2xl px-4 py-3 shadow-sm space-y-1 ${
                         msg.isMine
                           ? 'bg-primary-600 text-white rounded-br-none'
-                          : 'bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-100 dark:border-slate-700 rounded-bl-none'
+                          : 'bg-surface text-fg border border-border-subtle rounded-bl-none'
                       }`}
                     >
                       <p className="text-sm leading-relaxed whitespace-pre-wrap font-normal break-words">
@@ -720,7 +720,7 @@ export default function MessagesPage() {
                       </p>
                       <div
                         className={`text-[10px] text-right font-medium ${
-                          msg.isMine ? 'text-primary-100' : 'text-gray-400 dark:text-slate-400'
+                          msg.isMine ? 'text-primary-100' : 'text-fg-muted'
                         }`}
                       >
                         {formatDate(msg.createdAt)}
@@ -731,13 +731,13 @@ export default function MessagesPage() {
               )}
               {/* Live Typing Indicator Bubble */}
               {partnerTyping && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-300 text-xs w-fit animate-pulse mb-2 border border-gray-200/60 dark:border-slate-700 shadow-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-muted text-fg-muted text-xs w-fit animate-pulse mb-2 border border-border-subtle shadow-sm">
                   <div className="flex gap-1 items-center">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-bounce" />
                     <span className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-bounce [animation-delay:0.2s]" />
                     <span className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-bounce [animation-delay:0.4s]" />
                   </div>
-                  <span className="font-medium text-gray-700 dark:text-slate-200">{partnerTyping} is typing...</span>
+                  <span className="font-medium text-fg">{partnerTyping} is typing...</span>
                 </div>
               )}
 
@@ -745,7 +745,7 @@ export default function MessagesPage() {
             </div>
 
             {/* Bottom Message Input Bar */}
-            <form onSubmit={handleSendMessage} className="p-3 sm:p-4 border-t border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-end gap-2">
+            <form onSubmit={handleSendMessage} className="p-3 sm:p-4 border-t border-border-subtle bg-surface flex items-end gap-2">
               <textarea
                 value={messageInput}
                 onChange={handleInputChange}
@@ -772,12 +772,12 @@ export default function MessagesPage() {
           </div>
         ) : (
           /* Empty Right Pane when no conversation is selected */
-          <div className="flex-1 hidden md:flex flex-col items-center justify-center p-8 text-center bg-gray-50/30 dark:bg-slate-900/60">
+          <div className="flex-1 hidden md:flex flex-col items-center justify-center p-8 text-center bg-surface-muted">
             <div className="w-16 h-16 rounded-3xl bg-blue-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center mb-4 shadow-sm">
               <MessageSquare size={32} />
             </div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Your Messages & Custom Offers</h2>
-            <p className="text-xs text-gray-500 dark:text-slate-400 max-w-sm mt-1">
+            <h2 className="text-lg font-bold text-fg">Your Messages & Custom Offers</h2>
+            <p className="text-xs text-fg-muted max-w-sm mt-1">
               Select a conversation from the sidebar to chat, negotiate project details, or review custom offers.
             </p>
           </div>
@@ -788,19 +788,19 @@ export default function MessagesPage() {
       {isOfferModalOpen && (
         <div className="modal-overlay" onClick={() => setIsOfferModalOpen(false)}>
           <div className="modal-content max-w-lg w-full relative" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header border-b border-gray-100 dark:border-slate-800 pb-4">
+            <div className="modal-header border-b border-border-subtle pb-4">
               <div className="flex items-center gap-2">
                 <Sparkles size={20} className="text-primary-600 dark:text-primary-400" />
                 <div>
-                  <h3 className="text-base font-bold text-gray-900 dark:text-white">Create Custom Project Offer</h3>
-                  <p className="text-xs text-gray-500 dark:text-slate-400">
+                  <h3 className="text-base font-bold text-fg">Create Custom Project Offer</h3>
+                  <p className="text-xs text-fg-muted">
                     Propose a personalized scope, milestone budget, and timeline to this client.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOfferModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-400 hover:text-gray-700 dark:hover:text-slate-200"
+                className="p-1 rounded-lg hover:bg-surface-muted text-fg-muted hover:text-fg"
               >
                 <X size={18} />
               </button>
@@ -808,7 +808,7 @@ export default function MessagesPage() {
 
             <form onSubmit={handleCreateOffer} className="modal-body py-5 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 mb-1">Offer Title</label>
+                <label className="block text-xs font-bold text-fg mb-1">Offer Title</label>
                 <input
                   type="text"
                   required
@@ -820,7 +820,7 @@ export default function MessagesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 mb-1">Scope & Description</label>
+                <label className="block text-xs font-bold text-fg mb-1">Scope & Description</label>
                 <textarea
                   value={offerDescription}
                   onChange={(e) => setOfferDescription(e.target.value)}
@@ -832,11 +832,11 @@ export default function MessagesPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-fg mb-1">
                     Price Amount ($ USD)
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500 font-bold">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted font-bold">$</span>
                     <input
                       type="number"
                       required
@@ -851,7 +851,7 @@ export default function MessagesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-fg mb-1">
                     Delivery Timeline (Days)
                   </label>
                   <div className="relative">
@@ -865,7 +865,7 @@ export default function MessagesPage() {
                       placeholder="3"
                       className="input text-sm py-2.5 w-full font-bold"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-slate-500 font-semibold">
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-fg-muted font-semibold">
                       days
                     </span>
                   </div>

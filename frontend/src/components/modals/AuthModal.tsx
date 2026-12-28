@@ -178,7 +178,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content max-w-md w-full relative overflow-hidden" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="modal-header pb-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
+        <div className="modal-header pb-4 border-b border-border-subtle flex items-center justify-between">
           <div className="flex items-center gap-3">
             {showGoogleRealEmailInput || showClientIdConfig ? (
               <button
@@ -187,7 +187,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
                   setShowGoogleRealEmailInput(false);
                   setShowClientIdConfig(false);
                 }}
-                className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500 dark:text-slate-400 mr-1"
+                className="p-1 rounded-lg hover:bg-surface-muted text-fg-muted mr-1"
                 title="Back to login"
               >
                 <ArrowLeft size={18} />
@@ -196,7 +196,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
               <img src="/logo-icon.png" alt="MarketForge" className="w-9 h-9 object-contain shrink-0 rounded-lg shadow-sm" />
             )}
             <div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-xl font-bold text-fg">
                 {showClientIdConfig
                   ? 'Configure Google OAuth'
                   : showGoogleRealEmailInput
@@ -205,7 +205,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
                   ? 'Welcome Back to MarketForge'
                   : 'Create your MarketForge Account'}
               </h2>
-              <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 {showClientIdConfig
                   ? 'Connect official Google Cloud Console credentials'
                   : showGoogleRealEmailInput
@@ -218,7 +218,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted transition-colors"
           >
             <X size={20} />
           </button>
@@ -229,20 +229,20 @@ export default function AuthModal({ onClose }: AuthModalProps) {
           {showClientIdConfig ? (
             /* Configure Google OAuth Client ID Form */
             <form onSubmit={handleSaveClientId} className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 space-y-1">
-                <p className="font-semibold flex items-center gap-1.5 text-blue-800">
+              <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 space-y-1 dark:bg-blue-950/35 dark:text-blue-300 dark:border-blue-800/40">
+                <p className="font-semibold flex items-center gap-1.5 text-blue-800 dark:text-blue-300">
                   <ShieldCheck size={16} /> Official Google OAuth Setup
                 </p>
                 <p>
                   To enable Google&apos;s real popup dialog for your domain, provide a Web OAuth Client ID from Google Cloud Console.
                 </p>
-                <p className="text-[11px] text-blue-700">
-                  Authorized JavaScript origins must include: <code className="bg-blue-100 px-1 py-0.5 rounded">http://localhost:5173</code>
+                <p className="text-[11px] text-blue-700 dark:text-blue-300">
+                  Authorized JavaScript origins must include: <code className="bg-blue-100 px-1 py-0.5 rounded dark:bg-blue-950/35">http://localhost:5173</code>
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-fg mb-1">
                   Google Client ID (e.g. *.apps.googleusercontent.com)
                 </label>
                 <input
@@ -281,7 +281,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">Your Full Name</label>
+                <label className="block text-xs font-semibold text-fg mb-1">Your Full Name</label>
                 <input
                   type="text"
                   value={realGoogleName}
@@ -293,7 +293,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-fg mb-1">
                   Your Real Google Email Address
                 </label>
                 <input
@@ -386,8 +386,8 @@ export default function AuthModal({ onClose }: AuthModalProps) {
 
               {/* Divider */}
               <div className="relative flex items-center justify-center my-4">
-                <div className="border-t border-gray-200 dark:border-slate-800 w-full"></div>
-                <span className="bg-white dark:bg-slate-900 px-3 text-xs uppercase tracking-wider text-gray-400 dark:text-slate-500 font-medium absolute">
+                <div className="border-t border-border-subtle w-full"></div>
+                <span className="bg-surface px-3 text-xs uppercase tracking-wider text-fg-muted font-medium absolute">
                   or
                 </span>
               </div>
@@ -402,7 +402,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
                     <button
                       type="button"
                       onClick={() => setShowClientIdConfig(true)}
-                      className="text-[11px] text-gray-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                      className="text-[11px] text-fg-muted hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                     >
                       Configured with Google OAuth • <span className="underline">Change ID</span>
                     </button>
@@ -413,7 +413,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
                   type="button"
                   onClick={handleGoogleClick}
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 hover:border-gray-400 dark:hover:border-slate-600 text-gray-700 dark:text-slate-200 font-semibold text-sm shadow-sm transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border border-border-subtle bg-surface hover:bg-surface-muted hover:border-gray-400 dark:hover:border-slate-600 text-fg font-semibold text-sm shadow-sm transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
                 >
                   <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
                     <path
@@ -441,8 +441,8 @@ export default function AuthModal({ onClose }: AuthModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="modal-footer justify-center pt-3 border-t border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-900/40">
-          <p className="text-xs text-gray-600 dark:text-slate-400">
+        <div className="modal-footer justify-center pt-3 border-t border-border-subtle bg-surface-muted">
+          <p className="text-xs text-fg-muted">
             {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
             <button
               type="button"
