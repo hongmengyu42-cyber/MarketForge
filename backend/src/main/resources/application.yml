@@ -48,12 +48,15 @@ server:
 app:
   cors:
     allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  auth:
+    cookie-secure: ${AUTH_COOKIE_SECURE:false}
+    cookie-same-site: ${AUTH_COOKIE_SAME_SITE:Lax}
 
 # JWT Configuration
 jwt:
   secret: ${JWT_SECRET:marketforge-super-secret-key-please-change-in-production-2026}
-  expiration-ms: 86400000   # 24 hours
-  refresh-expiration-ms: 604800000  # 7 days
+  expiration-ms: ${JWT_EXPIRATION_MS:900000}          # 15 minutes
+  refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}  # 7 days
 
 # Stripe Configuration
 stripe:

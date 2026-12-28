@@ -20,13 +20,14 @@ const getStoredUser = (): User | null => {
   }
 };
 
+// Access JWT is kept strictly in memory (Option A: HttpOnly cookie holds refresh token).
 export const useAuthStore = create<AuthState>((set) => ({
   user: getStoredUser(),
-  token: localStorage.getItem('token'),
-  isAuthenticated: !!localStorage.getItem('token'),
+  token: null,
+  isAuthenticated: false,
   setAuth: (user, token) => {
     localStorage.setItem('user', JSON.stringify(user));
-    localStorage.setItem('token', token);
+    localStorage.removeItem('token');
     set({ user, token, isAuthenticated: true });
   },
   logout: () => {

@@ -28,14 +28,14 @@ describe('Zustand Global State Stores', () => {
       expect(state.token).toBeNull();
     });
 
-    it('sets authentication and stores token/user in localStorage', () => {
+    it('sets authentication in memory without storing JWT token in localStorage', () => {
       useAuthStore.getState().setAuth(mockUser, 'mock-jwt-token-12345');
 
       const state = useAuthStore.getState();
       expect(state.isAuthenticated).toBe(true);
       expect(state.user?.name).toBe('Alice Developer');
       expect(state.token).toBe('mock-jwt-token-12345');
-      expect(localStorage.getItem('token')).toBe('mock-jwt-token-12345');
+      expect(localStorage.getItem('token')).toBeNull();
       expect(JSON.parse(localStorage.getItem('user')!)).toEqual(mockUser);
     });
 

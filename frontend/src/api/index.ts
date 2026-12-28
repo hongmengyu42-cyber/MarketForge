@@ -4,11 +4,12 @@ import { useAuthStore } from '@/store';
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api/v1',
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
 });
 
-// Request interceptor: attach JWT token and handle multipart
+// Request interceptor: attach in-memory access JWT token and handle multipart
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = useAuthStore.getState().token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -19,11 +20,53 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Response interceptor: handle 401
+let refreshPromise: Promise<string | null> | null = null;
+
+// Response interceptor: attempt single silent HttpOnly-cookie refresh on 401
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
+  async (error) => {
+    const originalRequest = error.config as (typeof error.config & { _retry?: boolean }) | undefined;
+    const url = originalRequest?.url || '';
+    const isAuthRoute =
+      url.includes('/auth/login') ||
+      url.includes('/auth/register') ||
+      url.includes('/auth/google') ||
+      url.includes('/auth/refresh') ||
+      url.includes('/auth/logout');
+
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthRoute) {
+      originalRequest._retry = true;
+      try {
+        if (!refreshPromise) {
+          refreshPromise = axios
+            .post(
+              `${import.meta.env.VITE_API_URL || '/api/v1'}/auth/refresh`,
+              {},
+              { withCredentials: true }
+            )
+            .then((res) => {
+              const data = res.data?.data;
+              if (data?.token && data?.user) {
+                useAuthStore.getState().setAuth(data.user, data.token);
+                return data.token as string;
+              }
+              return null;
+            })
+            .catch(() => null)
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
+        const newToken = await refreshPromise;
+        if (newToken) {
+          originalRequest.headers = originalRequest.headers || {};
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          return api(originalRequest);
+        }
+      } catch {
+        // fall through to logout
+      }
       useAuthStore.getState().logout();
       if (window.location.pathname !== '/' && window.location.pathname !== '/explore') {
         window.location.href = '/';
@@ -41,6 +84,7 @@ export const authApi = {
     api.post('/auth/login', data),
   googleLogin: (data: { idToken?: string; email?: string; name?: string; picture?: string; googleId?: string }) =>
     api.post('/auth/google', data),
+  refresh: () => api.post('/auth/refresh', {}),
   logout: () => api.post('/auth/logout'),
   me: () => api.get('/auth/me'),
   updateProfile: (data: Record<string, unknown>) => api.patch('/auth/me', data),

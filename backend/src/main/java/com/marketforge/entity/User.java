@@ -66,6 +66,11 @@ public class User implements UserDetails {
     @Column(name = "reset_password_expires_at")
     private LocalDateTime resetPasswordExpiresAt;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "token_version", nullable = false)
+    @Builder.Default
+    private Integer tokenVersion = 0;
+
     @Column(name = "is_admin", nullable = false)
     @Builder.Default
     private Boolean isAdmin = false;
