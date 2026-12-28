@@ -143,7 +143,7 @@ public class AuthService {
                 user.setEmailVerifiedAt(LocalDateTime.now());
             }
             userRepository.save(user);
-            log.info("User logged in via Google: id={}, email={}", user.getId(), user.getEmail());
+            log.info("User logged in via Google: id={}", user.getId());
         } else {
             // Register new user via Google
             user = User.builder()
@@ -165,7 +165,7 @@ public class AuthService {
             user.setBuyerProfile(buyerProfile);
 
             userRepository.save(user);
-            log.info("Registered new user via Google Sign-In: id={}, email={}", user.getId(), user.getEmail());
+            log.info("Registered new user via Google Sign-In: id={}", user.getId());
         }
 
         String token = jwtTokenProvider.generateToken(user);
@@ -279,7 +279,7 @@ public class AuthService {
         user.setEmailVerifiedAt(LocalDateTime.now());
         user.setEmailVerificationToken(null);
         userRepository.save(user);
-        log.info("Email verified for user {}", user.getEmail());
+        log.info("Email verified for userId={}", user.getId());
     }
 
     @Transactional
@@ -307,7 +307,7 @@ public class AuthService {
             user.setResetPasswordExpiresAt(LocalDateTime.now().plusHours(1));
             userRepository.save(user);
             emailService.sendPasswordReset(user, rawResetToken);
-            log.info("Password reset requested for {}", user.getEmail());
+            log.info("Password reset requested for userId={}", user.getId());
         });
     }
 
@@ -332,7 +332,7 @@ public class AuthService {
         user.setResetPasswordExpiresAt(null);
         userRepository.save(user);
         refreshTokenService.revokeAllForUser(user);
-        log.info("Password reset successful for {}", user.getEmail());
+        log.info("Password reset successful for userId={}", user.getId());
     }
 
 }

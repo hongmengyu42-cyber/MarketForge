@@ -108,13 +108,13 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             }
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);
             if (!jwtTokenProvider.isTokenValid(token, userDetails)) {
-                log.warn("WebSocket CONNECT rejected: token invalid or expired for {}", email);
+                log.warn("WebSocket CONNECT rejected: token invalid or expired");
                 throw new AccessDeniedException("WebSocket token is invalid or expired");
             }
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
             accessor.setUser(authentication);
-            log.info("WebSocket authenticated: {}", email);
+            log.info("WebSocket authenticated: userId={}", (userDetails instanceof User u ? u.getId() : "unknown"));
         } catch (AccessDeniedException ade) {
             throw ade;
         } catch (Exception e) {

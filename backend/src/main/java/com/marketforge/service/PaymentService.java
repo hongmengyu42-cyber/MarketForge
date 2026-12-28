@@ -13,8 +13,10 @@ import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
 import com.stripe.param.PaymentIntentCreateParams;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +28,9 @@ import java.util.UUID;
 public class PaymentService {
 
     private final OrderPaymentTxService orderPaymentTxService;
+
+    @Autowired(required = false)
+    private MeterRegistry meterRegistry;
 
     @Value("${stripe.api-key:sk_test_placeholder}")
     private String stripeApiKey;
@@ -114,6 +119,7 @@ public class PaymentService {
                     .description("MarketForge 100% Escrow Protected Hold")
                     .build();
         } catch (StripeException e) {
+            incrementPaymentFailure("create_intent", "stripe_error");
             throw new PaymentGatewayException("PAYMENT_INTENT_FAILED",
                     "Unable to initialize Stripe payment intent: " + e.getMessage(), e);
         }
@@ -136,9 +142,11 @@ public class PaymentService {
             Stripe.apiKey = stripeApiKey;
             pi = PaymentIntent.retrieve(req.getPaymentIntentId());
         } catch (InvalidRequestException e) {
+            incrementPaymentFailure("confirm", "invalid_request");
             throw new BusinessException("INVALID_PAYMENT_INTENT",
                     "Stripe PaymentIntent not found or invalid: " + req.getPaymentIntentId());
         } catch (StripeException e) {
+            incrementPaymentFailure("confirm", "stripe_error");
             throw new PaymentGatewayException("PAYMENT_VERIFICATION_FAILED",
                     "Unable to verify PaymentIntent with Stripe: " + e.getMessage(), e);
         }
@@ -176,5 +184,11 @@ public class PaymentService {
                 pi.getLatestCharge(),
                 false
         );
+    }
+
+    private void incrementPaymentFailure(String op, String reason) {
+        if (meterRegistry != null) {
+            meterRegistry.counter("marketforge.stripe.payment.failures", "op", op, "reason", reason).increment();
+        }
     }
 }

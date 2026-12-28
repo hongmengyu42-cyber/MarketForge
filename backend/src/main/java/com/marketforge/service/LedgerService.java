@@ -6,9 +6,11 @@ import com.marketforge.money.MoneyMath;
 import com.marketforge.repository.FinancialLedgerAccountRepository;
 import com.marketforge.repository.FinancialLedgerEntryRepository;
 import com.marketforge.repository.FinancialLedgerTransactionRepository;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,9 @@ public class LedgerService {
     private final FinancialLedgerTransactionRepository txnRepo;
     private final JdbcTemplate jdbcTemplate;
     private final EntityManager entityManager;
+
+    @Autowired(required = false)
+    private MeterRegistry meterRegistry;
 
     public static final String ESCROW_HOLDING = "1010_ESCROW_HOLDING";
     public static final String BANK_SETTLEMENT = "1020_BANK_SETTLEMENT";
@@ -316,6 +321,9 @@ public class LedgerService {
             }
         }
         if (debitSum != creditSum || debitSum <= 0) {
+            if (meterRegistry != null) {
+                meterRegistry.counter("marketforge.ledger.errors", "reason", "unbalanced").increment();
+            }
             throw new BusinessException("LEDGER_UNBALANCED",
                     "Ledger transaction does not balance: debits=" + debitSum + ", credits=" + creditSum);
         }
