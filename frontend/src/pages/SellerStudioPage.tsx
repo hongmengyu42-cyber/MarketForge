@@ -173,8 +173,8 @@ export default function SellerStudioPage() {
   if (profileLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-12 animate-pulse space-y-6">
-        <div className="h-8 bg-gray-200 rounded w-1/3" />
-        <div className="h-48 bg-gray-200 rounded-2xl" />
+        <div className="h-8 bg-surface-muted rounded w-1/3" />
+        <div className="h-48 bg-surface-muted rounded-2xl" />
       </div>
     );
   }
@@ -189,32 +189,32 @@ export default function SellerStudioPage() {
           </div>
 
           <div className="max-w-xl mx-auto space-y-2">
-            <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white">Become a Seller on MarketForge</h1>
-            <p className="text-gray-600 dark:text-slate-400">
+            <h1 className="text-3xl font-extrabold text-fg">Become a Seller on MarketForge</h1>
+            <p className="text-fg-muted">
               Monetize your expertise in engineering, design, marketing, and more with guaranteed escrow protection.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left max-w-3xl mx-auto pt-4">
-            <div className="p-4 bg-white dark:bg-slate-800/60 rounded-xl border border-gray-100 dark:border-slate-700/60 shadow-sm space-y-2">
+            <div className="p-4 bg-surface rounded-xl border border-border-subtle shadow-sm space-y-2">
               <TrendingUp className="text-primary-600 dark:text-primary-400" size={20} />
-              <h3 className="font-bold text-gray-900 dark:text-white text-sm">Set Your Pricing</h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400">Fixed rate or milestone contracts with automated invoices.</p>
+              <h3 className="font-bold text-fg text-sm">Set Your Pricing</h3>
+              <p className="text-xs text-fg-muted">Fixed rate or milestone contracts with automated invoices.</p>
             </div>
-            <div className="p-4 bg-white dark:bg-slate-800/60 rounded-xl border border-gray-100 dark:border-slate-700/60 shadow-sm space-y-2">
+            <div className="p-4 bg-surface rounded-xl border border-border-subtle shadow-sm space-y-2">
               <CheckCircle className="text-green-600 dark:text-green-400" size={20} />
-              <h3 className="font-bold text-gray-900 dark:text-white text-sm">Guaranteed Payouts</h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400">Escrow funds pre-funded by buyers before work begins.</p>
+              <h3 className="font-bold text-fg text-sm">Guaranteed Payouts</h3>
+              <p className="text-xs text-fg-muted">Escrow funds pre-funded by buyers before work begins.</p>
             </div>
-            <div className="p-4 bg-white dark:bg-slate-800/60 rounded-xl border border-gray-100 dark:border-slate-700/60 shadow-sm space-y-2">
+            <div className="p-4 bg-surface rounded-xl border border-border-subtle shadow-sm space-y-2">
               <Sparkles className="text-accent-500 dark:text-amber-400" size={20} />
-              <h3 className="font-bold text-gray-900 dark:text-white text-sm">Low Platform Fee</h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400">Only 10% standard platform fee. Keep 90% of your earnings.</p>
+              <h3 className="font-bold text-fg text-sm">Low Platform Fee</h3>
+              <p className="text-xs text-fg-muted">Only 10% standard platform fee. Keep 90% of your earnings.</p>
             </div>
           </div>
 
           <div className="pt-4">
-            <button
+            <button type="button"
               onClick={() => onboardMutation.mutate()}
               disabled={onboardMutation.isPending}
               className="btn-primary py-3 px-8 text-base font-semibold shadow-lg shadow-primary-500/25"
@@ -237,16 +237,16 @@ export default function SellerStudioPage() {
             {getInitials(sellerProfile?.displayName || user?.name || 'S')}
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-fg flex items-center gap-2">
               Seller Studio
             </h1>
-            <p className="text-sm text-gray-500 dark:text-slate-400">
-              Welcome back, <span className="font-semibold text-gray-800 dark:text-slate-200">{sellerProfile?.displayName || user?.name}</span>!
+            <p className="text-sm text-fg-muted">
+              Welcome back, <span className="font-semibold text-fg">{sellerProfile?.displayName || user?.name}</span>!
             </p>
           </div>
         </div>
 
-        <button
+        <button type="button"
           onClick={() => setCreateModalOpen(true)}
           className="btn-primary flex items-center gap-2 self-start sm:self-auto"
         >
@@ -257,59 +257,59 @@ export default function SellerStudioPage() {
       {/* ──── Key Performance KPIs ──── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card p-5 space-y-1">
-          <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 text-xs">
+          <div className="flex items-center justify-between text-fg-muted text-xs">
             <span>Total Released Earnings</span>
             <DollarSign size={16} className="text-emerald-500" />
           </div>
-          <div className="text-2xl font-black text-gray-900 dark:text-white">
+          <div className="text-2xl font-black text-fg">
             {formatPrice(analytics?.totalEarnings || 0)}
           </div>
-          <div className="text-[11px] text-gray-400 dark:text-slate-500">Available or withdrawn</div>
+          <div className="text-[11px] text-fg-muted">Available or withdrawn</div>
         </div>
 
         <div className="card p-5 space-y-1">
-          <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 text-xs">
+          <div className="flex items-center justify-between text-fg-muted text-xs">
             <span>Protected in Escrow</span>
             <ShieldCheck size={16} className="text-primary-500" />
           </div>
-          <div className="text-2xl font-black text-gray-900 dark:text-white">
+          <div className="text-2xl font-black text-fg">
             {formatPrice(analytics?.inEscrow || 0)}
           </div>
           <div className="text-[11px] text-primary-600 dark:text-primary-400 font-medium">{analytics?.activeOrders || 0} active orders</div>
         </div>
 
         <div className="card p-5 space-y-1">
-          <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 text-xs">
+          <div className="flex items-center justify-between text-fg-muted text-xs">
             <span>Order Completion Rate</span>
             <CheckCircle size={16} className="text-green-500" />
           </div>
-          <div className="text-2xl font-black text-gray-900 dark:text-white">
+          <div className="text-2xl font-black text-fg">
             {analytics?.completionRate ?? 100}%
           </div>
-          <div className="text-[11px] text-gray-400 dark:text-slate-500">{analytics?.completedOrders || 0} completed orders</div>
+          <div className="text-[11px] text-fg-muted">{analytics?.completedOrders || 0} completed orders</div>
         </div>
 
         <div className="card p-5 space-y-1">
-          <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 text-xs">
+          <div className="flex items-center justify-between text-fg-muted text-xs">
             <span>Client Satisfaction</span>
             <Star size={16} className="text-amber-500" />
           </div>
-          <div className="text-2xl font-black text-gray-900 dark:text-white flex items-baseline gap-1">
+          <div className="text-2xl font-black text-fg flex items-baseline gap-1">
             <span>{analytics?.rating ? analytics.rating.toFixed(1) : (sellerProfile?.averageRating ? sellerProfile.averageRating.toFixed(1) : '5.0')}</span>
-            <span className="text-xs text-gray-400 dark:text-slate-500 font-normal">({analytics?.reviewCount || sellerProfile?.reviewCount || 0} reviews)</span>
+            <span className="text-xs text-fg-muted font-normal">({analytics?.reviewCount || sellerProfile?.reviewCount || 0} reviews)</span>
           </div>
-          <div className="text-[11px] text-gray-400 dark:text-slate-500">{listings.filter((l) => l.status === 'active').length} active listings</div>
+          <div className="text-[11px] text-fg-muted">{listings.filter((l) => l.status === 'active').length} active listings</div>
         </div>
       </div>
 
       {/* ──── Revenue & Performance Analytics Chart ──── */}
       <div className="card p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 dark:border-slate-800 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border-subtle pb-4">
           <div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-lg font-bold text-fg flex items-center gap-2">
               <BarChart3 size={20} className="text-primary-600 dark:text-primary-400" /> Revenue & Order Volume Trends
             </h2>
-            <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Monthly trajectory of released earnings and closed projects</p>
+            <p className="text-xs text-fg-muted mt-0.5">Monthly trajectory of released earnings and closed projects</p>
           </div>
           <div className="flex items-center gap-3">
             <Link
@@ -322,14 +322,14 @@ export default function SellerStudioPage() {
         </div>
 
         {analyticsLoading ? (
-          <div className="h-44 bg-gray-50 dark:bg-slate-800/50 rounded-2xl animate-pulse flex items-center justify-center text-xs text-gray-400 dark:text-slate-500">
+          <div className="h-44 bg-surface-muted rounded-2xl animate-pulse flex items-center justify-center text-xs text-fg-muted">
             Loading analytics telemetry...
           </div>
         ) : (
           <div className="space-y-6">
             {/* Visual Bar Chart */}
             <div className="pt-4 pb-2">
-              <div className="grid grid-cols-6 gap-2 sm:gap-4 items-end h-48 border-b border-gray-100 dark:border-slate-800 pb-2">
+              <div className="grid grid-cols-6 gap-2 sm:gap-4 items-end h-48 border-b border-border-subtle pb-2">
                 {(() => {
                   const trend = analytics?.monthlyTrend || [];
                   const maxEarn = Math.max(...trend.map((t: { earnings: number }) => t.earnings), 100);
@@ -356,7 +356,7 @@ export default function SellerStudioPage() {
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 truncate w-full text-center">
+                        <span className="text-[11px] font-semibold text-fg-muted truncate w-full text-center">
                           {item.month.split(' ')[0]}
                         </span>
                       </div>
@@ -368,27 +368,27 @@ export default function SellerStudioPage() {
 
             {/* Performance Summary Metrics */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-              <div className="p-3 bg-gray-50 dark:bg-slate-800/60 rounded-xl border border-gray-100 dark:border-slate-700/60">
-                <div className="text-[11px] text-gray-500 dark:text-slate-400 font-medium">Average Order Value</div>
-                <div className="text-base font-bold text-gray-900 dark:text-white mt-0.5">
+              <div className="p-3 bg-surface-muted rounded-xl border border-border-subtle">
+                <div className="text-[11px] text-fg-muted font-medium">Average Order Value</div>
+                <div className="text-base font-bold text-fg mt-0.5">
                   {formatPrice(analytics?.averageOrderValue || 0)}
                 </div>
               </div>
-              <div className="p-3 bg-gray-50 dark:bg-slate-800/60 rounded-xl border border-gray-100 dark:border-slate-700/60">
-                <div className="text-[11px] text-gray-500 dark:text-slate-400 font-medium">In Escrow Pipeline</div>
+              <div className="p-3 bg-surface-muted rounded-xl border border-border-subtle">
+                <div className="text-[11px] text-fg-muted font-medium">In Escrow Pipeline</div>
                 <div className="text-base font-bold text-primary-600 dark:text-primary-400 mt-0.5">
                   {formatPrice(analytics?.inEscrow || 0)}
                 </div>
               </div>
-              <div className="p-3 bg-gray-50 dark:bg-slate-800/60 rounded-xl border border-gray-100 dark:border-slate-700/60">
-                <div className="text-[11px] text-gray-500 dark:text-slate-400 font-medium">Completed Milestones</div>
+              <div className="p-3 bg-surface-muted rounded-xl border border-border-subtle">
+                <div className="text-[11px] text-fg-muted font-medium">Completed Milestones</div>
                 <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {analytics?.completedOrders || 0} Orders
                 </div>
               </div>
-              <div className="p-3 bg-gray-50 dark:bg-slate-800/60 rounded-xl border border-gray-100 dark:border-slate-700/60">
-                <div className="text-[11px] text-gray-500 dark:text-slate-400 font-medium">Disputes / Issues</div>
-                <div className="text-base font-bold text-gray-700 dark:text-slate-300 mt-0.5">
+              <div className="p-3 bg-surface-muted rounded-xl border border-border-subtle">
+                <div className="text-[11px] text-fg-muted font-medium">Disputes / Issues</div>
+                <div className="text-base font-bold text-fg mt-0.5">
                   {analytics?.disputedOrders || 0} cases
                 </div>
               </div>
@@ -399,27 +399,27 @@ export default function SellerStudioPage() {
 
       {/* Listings Section */}
       <div className="card p-6 space-y-6">
-        <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-4">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">Your Service Listings ({listings.length})</h2>
-          <span className="text-xs text-gray-400 dark:text-slate-500">Manage visibility and pricing</span>
+        <div className="flex items-center justify-between border-b border-border-subtle pb-4">
+          <h2 className="text-lg font-bold text-fg">Your Service Listings ({listings.length})</h2>
+          <span className="text-xs text-fg-muted">Manage visibility and pricing</span>
         </div>
 
         {listingsLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-16 bg-gray-100 dark:bg-slate-800 rounded-xl animate-pulse" />
+              <div key={i} className="h-16 bg-surface-muted rounded-xl animate-pulse" />
             ))}
           </div>
         ) : listings.length === 0 ? (
           <div className="text-center py-12 space-y-3">
-            <Palette className="mx-auto text-gray-300 dark:text-slate-600" size={40} />
-            <h3 className="text-base font-bold text-gray-800 dark:text-slate-200">No listings yet</h3>
-            <p className="text-sm text-gray-500 dark:text-slate-400 max-w-sm mx-auto">
+            <Palette className="mx-auto text-slate-300 dark:text-slate-600" size={40} />
+            <h3 className="text-base font-bold text-fg">No listings yet</h3>
+            <p className="text-sm text-fg-muted max-w-sm mx-auto">
               You haven&apos;t created any freelance listings yet. Click the button above to publish your first offer!
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-100 dark:divide-slate-800">
+          <div className="divide-y divide-border-subtle">
             {listings.map((item) => {
               const isPaused = item.status === 'paused';
 
@@ -429,11 +429,11 @@ export default function SellerStudioPage() {
                   className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-lg bg-gray-100 dark:bg-slate-800 flex-shrink-0 overflow-hidden border border-gray-200 dark:border-slate-700">
+                    <div className="w-14 h-14 rounded-lg bg-surface-muted flex-shrink-0 overflow-hidden border border-border-subtle">
                       {item.imageUrls && item.imageUrls.length > 0 ? (
                         <img src={item.imageUrls[0]} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center font-bold text-gray-400 dark:text-slate-500">
+                        <div className="w-full h-full flex items-center justify-center font-bold text-fg-muted">
                           {item.title[0]}
                         </div>
                       )}
@@ -443,7 +443,7 @@ export default function SellerStudioPage() {
                       <div className="flex items-center gap-2">
                         <Link
                           to={`/listings/${item.slug}`}
-                          className="font-bold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors line-clamp-1"
+                          className="font-bold text-fg hover:text-primary-600 dark:hover:text-primary-400 transition-colors line-clamp-1"
                         >
                           {item.title}
                         </Link>
@@ -458,7 +458,7 @@ export default function SellerStudioPage() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-slate-400">
+                      <div className="flex items-center gap-3 text-xs text-fg-muted">
                         <span>{formatPrice(item.priceAmount)}</span>
                         <span>•</span>
                         <span>{item.deliveryDays}d delivery</span>
@@ -475,27 +475,27 @@ export default function SellerStudioPage() {
                   <div className="flex items-center gap-2 self-end sm:self-auto">
                     <Link
                       to={`/listings/${item.slug}`}
-                      className="p-2 text-gray-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
+                      className="p-2 text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-surface-muted"
                       title="View Public Page"
                     >
                       <Eye size={18} />
                     </Link>
 
-                    <button
+                    <button type="button"
                       onClick={() => togglePauseMutation.mutate({ id: item.id, isPaused })}
-                      className="p-2 text-gray-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
+                      className="p-2 text-fg-muted hover:text-amber-600 dark:hover:text-amber-400 rounded-lg hover:bg-surface-muted"
                       title={isPaused ? 'Activate Listing' : 'Pause Listing'}
                     >
                       {isPaused ? <PlayCircle size={18} /> : <PauseCircle size={18} />}
                     </button>
 
-                    <button
+                    <button type="button"
                       onClick={() => {
                         if (confirm('Are you sure you want to delete this listing?')) {
                           deleteMutation.mutate(item.id);
                         }
                       }}
-                      className="p-2 text-gray-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
+                      className="p-2 text-fg-muted hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-surface-muted"
                       title="Delete Listing"
                     >
                       <Trash2 size={18} />
@@ -513,11 +513,11 @@ export default function SellerStudioPage() {
         <div className="modal-overlay" onClick={() => setCreateModalOpen(false)}>
           <div className="modal-content max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white">Create New Service Listing</h3>
+              <h3 className="font-bold text-lg text-fg">Create New Service Listing</h3>
               <button
                 type="button"
                 onClick={() => setCreateModalOpen(false)}
-                className="text-gray-400 hover:text-gray-700 dark:hover:text-white p-1 rounded-lg transition-colors"
+                className="text-fg-muted hover:text-fg p-1 rounded-lg transition-colors"
               >
                 <X size={20} />
               </button>

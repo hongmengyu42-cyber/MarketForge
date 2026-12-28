@@ -1,0 +1,37 @@
+{
+  "name": "order-pending-payment",
+  "project": "desktop-1280",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/orders/1001",
+  "violationCount": 2,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 3,
+      "targets": [
+        [
+          ".dark\\:bg-primary-950"
+        ],
+        [
+          ".uppercase.tracking-wider.text-primary-600"
+        ],
+        [
+          ".border-primary-600 > span:nth-child(2)"
+        ]
+      ]
+    },
+    {
+      "id": "heading-order",
+      "impact": "moderate",
+      "help": "Heading levels should only increase by one",
+      "nodes": 1,
+      "targets": [
+        [
+          "h3"
+        ]
+      ]
+    }
+  ]
+}

@@ -100,15 +100,15 @@ export default function ListingDetailPage() {
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-pulse space-y-6">
-        <div className="h-6 bg-gray-200 rounded w-1/4" />
-        <div className="h-10 bg-gray-200 rounded w-2/3" />
+        <div className="h-6 bg-surface-muted rounded w-1/4" />
+        <div className="h-10 bg-surface-muted rounded w-2/3" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-4">
-            <div className="h-80 bg-gray-200 rounded-2xl" />
-            <div className="h-4 bg-gray-200 rounded w-full" />
-            <div className="h-4 bg-gray-200 rounded w-5/6" />
+            <div className="h-80 bg-surface-muted rounded-2xl" />
+            <div className="h-4 bg-surface-muted rounded w-full" />
+            <div className="h-4 bg-surface-muted rounded w-5/6" />
           </div>
-          <div className="h-96 bg-gray-200 rounded-2xl" />
+          <div className="h-96 bg-surface-muted rounded-2xl" />
         </div>
       </div>
     );
@@ -117,8 +117,8 @@ export default function ListingDetailPage() {
   if (isError || !listing) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Listing Not Found</h2>
-        <p className="text-gray-600 mb-6">The service listing you are looking for might have been removed or is unavailable.</p>
+        <h2 className="text-2xl font-bold text-fg mb-4">Listing Not Found</h2>
+        <p className="text-fg-muted mb-6">The service listing you are looking for might have been removed or is unavailable.</p>
         <Link to="/explore" className="btn-primary inline-flex items-center gap-2">
           <ArrowLeft size={16} /> Back to Explore
         </Link>
@@ -129,12 +129,12 @@ export default function ListingDetailPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400 mb-6">
+      <div className="flex items-center gap-2 text-sm text-fg-muted mb-6">
         <Link to="/explore" className="hover:text-primary-600 dark:hover:text-primary-400">Explore</Link>
         <span>/</span>
-        <span className="text-gray-700 dark:text-slate-300">{listing.category?.name || 'Services'}</span>
+        <span className="text-fg">{listing.category?.name || 'Services'}</span>
         <span>/</span>
-        <span className="text-gray-900 dark:text-white font-medium truncate max-w-xs">{listing.title}</span>
+        <span className="text-fg font-medium truncate max-w-xs">{listing.title}</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -142,20 +142,20 @@ export default function ListingDetailPage() {
         <div className="lg:col-span-2 space-y-8">
           {/* Header */}
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-fg mb-4 leading-tight">
               {listing.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-fg-muted">
               <Link to={`/sellers/${listing.seller?.id}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
                 <div className="avatar w-8 h-8 text-xs font-semibold">
                   {getInitials(listing.seller?.displayName || listing.seller?.name || 'S')}
                 </div>
-                <span className="font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400">
+                <span className="font-semibold text-fg hover:text-primary-600 dark:hover:text-primary-400">
                   {listing.seller?.displayName || listing.seller?.name}
                 </span>
                 {featureFlags.topRatedAutoPromotionEnabled && listing.seller?.isTopRated && (
-                  <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-xs border border-amber-300">
+                  <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-sm border border-amber-300 dark:text-amber-300 dark:border-amber-800/40">
                     <Trophy size={10} className="fill-amber-950" /> Top Rated
                   </span>
                 )}
@@ -163,19 +163,19 @@ export default function ListingDetailPage() {
 
               <div className="flex items-center gap-1">
                 <Star size={16} className="rating-star" />
-                <span className="font-bold text-gray-900 dark:text-white">
+                <span className="font-bold text-fg">
                   {listing.averageRating ? listing.averageRating.toFixed(1) : 'New'}
                 </span>
-                <span className="text-gray-400 dark:text-slate-500">({listing.reviewCount || 0} reviews)</span>
+                <span className="text-fg-muted">({listing.reviewCount || 0} reviews)</span>
               </div>
 
-              <div className="text-gray-400 dark:text-slate-600">•</div>
+              <div className="text-fg-muted dark:text-slate-600">•</div>
               <span>{listing.completedOrdersCount || 0} orders completed</span>
             </div>
           </div>
 
           {/* Image Showcase */}
-          <div className="relative rounded-2xl overflow-hidden bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-800">
+          <div className="relative rounded-2xl overflow-hidden bg-surface-muted border border-border-subtle">
             {listing.imageUrls && listing.imageUrls.length > 0 ? (
               <img
                 src={listing.imageUrls[0]}
@@ -192,8 +192,8 @@ export default function ListingDetailPage() {
 
           {/* Description */}
           <div className="card p-6 space-y-4">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white border-b dark:border-slate-800 pb-3">About This Service</h2>
-            <div className="text-gray-700 dark:text-slate-300 leading-relaxed whitespace-pre-line text-sm sm:text-base">
+            <h2 className="text-lg font-bold text-fg border-b dark:border-slate-800 pb-3">About This Service</h2>
+            <div className="text-fg leading-relaxed whitespace-pre-line text-sm sm:text-base">
               {listing.description || 'No detailed description provided by the seller.'}
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function ListingDetailPage() {
           {/* Skills / Tags */}
           {listing.skills && listing.skills.length > 0 && (
             <div className="card p-6 space-y-3">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Relevant Skills & Technologies</h2>
+              <h2 className="text-lg font-bold text-fg">Relevant Skills & Technologies</h2>
               <div className="flex flex-wrap gap-2">
                 {listing.skills.map((skill, idx) => (
                   <span key={idx} className="badge-blue px-3 py-1 rounded-full text-xs font-medium">
@@ -220,17 +220,17 @@ export default function ListingDetailPage() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-gray-900 group-hover:text-primary-600 transition-colors">
+                  <h3 className="text-base font-bold text-fg group-hover:text-primary-600 transition-colors">
                     {listing.seller?.displayName || listing.seller?.name}
                   </h3>
                   {featureFlags.topRatedAutoPromotionEnabled && listing.seller?.isTopRated && (
-                    <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-xs border border-amber-300">
+                    <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-sm border border-amber-300 dark:text-amber-300 dark:border-amber-800/40">
                       <Trophy size={10} className="fill-amber-950" /> Top Rated
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mb-1">Professional Freelancer</p>
-                <div className="flex items-center gap-1 text-xs text-gray-600">
+                <p className="text-xs text-fg-muted mb-1">Professional Freelancer</p>
+                <div className="flex items-center gap-1 text-xs text-fg-muted">
                   <Star size={13} className="rating-star" />
                   <span className="font-semibold">{listing.seller?.averageRating?.toFixed(1) || '5.0'}</span>
                   <span>({listing.seller?.reviewCount || 0} reviews)</span>
@@ -238,7 +238,7 @@ export default function ListingDetailPage() {
               </div>
             </Link>
 
-            <button
+            <button type="button"
               onClick={() => setMessageOpen(!messageOpen)}
               className="btn-secondary text-sm flex items-center gap-2 self-stretch sm:self-auto justify-center"
             >
@@ -249,7 +249,7 @@ export default function ListingDetailPage() {
           {/* Quick Message Box */}
           {messageOpen && (
             <form onSubmit={handleSendMessage} className="card p-5 space-y-3 border-primary-200 bg-primary-50/30">
-              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                 <MessageSquare size={16} className="text-primary-600" />
                 Send a direct message to {listing.seller?.displayName || listing.seller?.name}
               </h3>
@@ -258,7 +258,7 @@ export default function ListingDetailPage() {
                 onChange={(e) => setMessageBody(e.target.value)}
                 rows={3}
                 placeholder="Ask about project requirements, timeline, or custom offer requests..."
-                className="input text-sm bg-white"
+                className="input text-sm bg-surface"
                 required
               />
               <div className="flex justify-end gap-2">
@@ -284,23 +284,23 @@ export default function ListingDetailPage() {
           {/* Reviews Section */}
           <div className="card p-6 space-y-6">
             <div className="flex items-center justify-between border-b pb-4">
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="text-lg font-bold text-fg">
                 Customer Reviews ({reviews.length})
               </h2>
               <div className="flex items-center gap-1">
                 <Star size={16} className="rating-star" />
-                <span className="font-bold text-gray-900">
+                <span className="font-bold text-fg">
                   {listing.averageRating ? listing.averageRating.toFixed(1) : '5.0'}
                 </span>
               </div>
             </div>
 
             {reviews.length === 0 ? (
-              <p className="text-sm text-gray-500 py-4 text-center">
+              <p className="text-sm text-fg-muted py-4 text-center">
                 No reviews yet. Be the first to order and review this service!
               </p>
             ) : (
-              <div className="space-y-6 divide-y divide-gray-100">
+              <div className="space-y-6 divide-y divide-border-subtle">
                 {reviews.map((rev) => (
                   <div key={rev.id} className="pt-4 first:pt-0 space-y-2">
                     <div className="flex items-center justify-between">
@@ -308,9 +308,9 @@ export default function ListingDetailPage() {
                         <div className="avatar w-7 h-7 text-[10px]">
                           {getInitials(rev.reviewer?.name || 'U')}
                         </div>
-                        <span className="text-sm font-semibold text-gray-900">{rev.reviewer?.name}</span>
+                        <span className="text-sm font-semibold text-fg">{rev.reviewer?.name}</span>
                       </div>
-                      <span className="text-xs text-gray-400">{formatDate(rev.createdAt)}</span>
+                      <span className="text-xs text-fg-muted">{formatDate(rev.createdAt)}</span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
@@ -319,40 +319,40 @@ export default function ListingDetailPage() {
                           <Star
                             key={i}
                             size={13}
-                            className={i < rev.rating ? 'rating-star' : 'text-gray-300'}
+                            className={i < rev.rating ? 'rating-star' : 'text-slate-300 dark:text-slate-600'}
                             fill={i < rev.rating ? 'currentColor' : 'none'}
                           />
                         ))}
                       </div>
 
                       {rev.qualityRating && (
-                        <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                        <span className="text-[10px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-md">
                           Quality: {rev.qualityRating}★
                         </span>
                       )}
                       {rev.communicationRating && (
-                        <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                        <span className="text-[10px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-md">
                           Communication: {rev.communicationRating}★
                         </span>
                       )}
                       {rev.deadlineRating && (
-                        <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                        <span className="text-[10px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-md">
                           On-Time: {rev.deadlineRating}★
                         </span>
                       )}
                       {rev.wouldRecommend && (
-                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md flex items-center gap-1">
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300">
                           <ThumbsUp size={10} /> Recommends
                         </span>
                       )}
                     </div>
 
-                    <p className="text-sm text-gray-700">{rev.comment}</p>
+                    <p className="text-sm text-fg">{rev.comment}</p>
 
                     {rev.sellerResponse && (
-                      <div className="bg-gray-50 border-l-2 border-primary-500 pl-3 py-2 mt-2 rounded-r">
-                        <p className="text-xs font-semibold text-gray-800">Seller Response:</p>
-                        <p className="text-xs text-gray-600 mt-0.5">{rev.sellerResponse}</p>
+                      <div className="bg-surface-muted border-l-2 border-primary-500 pl-3 py-2 mt-2 rounded-r">
+                        <p className="text-xs font-semibold text-fg">Seller Response:</p>
+                        <p className="text-xs text-fg-muted mt-0.5">{rev.sellerResponse}</p>
                       </div>
                     )}
                   </div>
@@ -364,20 +364,20 @@ export default function ListingDetailPage() {
 
         {/* Right Sticky Column: Purchase Box */}
         <div>
-          <div className="sticky top-24 card p-6 space-y-6 shadow-md border-gray-200 dark:border-slate-800">
+          <div className="sticky top-24 card p-6 space-y-6 shadow-md border-border-subtle">
             <div className="flex items-baseline justify-between border-b dark:border-slate-800 pb-4">
-              <span className="text-sm text-gray-500 dark:text-slate-400">Service Fee</span>
+              <span className="text-sm text-fg-muted">Service Fee</span>
               <div className="text-right">
-                <span className="text-3xl font-extrabold text-gray-900 dark:text-white">
+                <span className="text-3xl font-extrabold text-fg">
                   {formatPrice(listing.priceAmount, listing.currency)}
                 </span>
               </div>
             </div>
 
-            <div className="space-y-3 text-sm text-gray-600 dark:text-slate-300">
+            <div className="space-y-3 text-sm text-fg-muted">
               <div className="flex items-center gap-2">
                 <Clock size={16} className="text-primary-600 dark:text-primary-400" />
-                <span className="font-medium text-gray-900 dark:text-white">{listing.deliveryDays} Days Delivery</span>
+                <span className="font-medium text-fg">{listing.deliveryDays} Days Delivery</span>
               </div>
               <div className="flex items-center gap-2">
                 <RefreshCw size={16} className="text-primary-600 dark:text-primary-400" />
@@ -390,7 +390,7 @@ export default function ListingDetailPage() {
             </div>
 
             <div className="space-y-3 pt-2">
-              <button
+              <button type="button"
                 onClick={handleOrder}
                 disabled={orderMutation.isPending}
                 className="btn-primary w-full py-3.5 text-base font-semibold shadow-lg shadow-primary-500/20 cursor-pointer"
@@ -398,7 +398,7 @@ export default function ListingDetailPage() {
                 {orderMutation.isPending ? 'Processing Order...' : 'Order Now'}
               </button>
 
-              <button
+              <button type="button"
                 onClick={() => setMessageOpen(true)}
                 className="btn-secondary w-full py-2.5 text-sm cursor-pointer"
               >
@@ -406,7 +406,7 @@ export default function ListingDetailPage() {
               </button>
             </div>
 
-            <div className="pt-4 border-t dark:border-slate-800 text-xs text-gray-400 dark:text-slate-500 space-y-1">
+            <div className="pt-4 border-t dark:border-slate-800 text-xs text-fg-muted space-y-1">
               <p>• Funds held in secure escrow until you confirm delivery</p>
               <p>• Full refund policy with transparent dispute arbitration</p>
             </div>

@@ -37,7 +37,7 @@ export default function ThemeToggle({ className = '', showDropdown = true }: The
         onClick={toggleTheme}
         aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
         title={`Theme: ${theme} (Click to toggle)`}
-        className={`p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-all duration-150 cursor-pointer ${className}`}
+        className={`min-h-[44px] min-w-[44px] p-2 rounded-xl text-fg-muted hover:text-fg hover:bg-surface-muted transition-all duration-150 cursor-pointer flex items-center justify-center ${className}`}
       >
         {resolvedTheme === 'dark' ? (
           <Sun size={19} className="text-amber-400 animate-in spin-in-180 duration-300" />
@@ -56,7 +56,7 @@ export default function ThemeToggle({ className = '', showDropdown = true }: The
         aria-label="Color theme menu"
         aria-expanded={isOpen}
         title={`Current theme: ${theme} (${resolvedTheme})`}
-        className="p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-all duration-150 cursor-pointer flex items-center justify-center relative"
+        className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-fg-muted hover:text-fg hover:bg-surface-muted transition-all duration-150 cursor-pointer flex items-center justify-center relative"
       >
         {resolvedTheme === 'dark' ? (
           <Sun size={19} className="text-amber-400 transition-transform hover:rotate-45" />
@@ -66,8 +66,8 @@ export default function ThemeToggle({ className = '', showDropdown = true }: The
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-36 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-100 dark:border-slate-800 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-3 py-1 text-[11px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+        <div className="absolute right-0 mt-2 w-36 bg-surface rounded-2xl shadow-xl border border-border-subtle py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+          <div className="px-3 py-1 text-[11px] font-bold text-fg-muted uppercase tracking-wider">
             Theme
           </div>
           {options.map((opt) => {
@@ -84,11 +84,11 @@ export default function ThemeToggle({ className = '', showDropdown = true }: The
                 className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   isSelected
                     ? 'text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/40'
-                    : 'text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800'
+                    : 'text-fg hover:bg-surface-muted'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Icon size={14} className={isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-gray-400 dark:text-slate-500'} />
+                  <Icon size={14} className={isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-fg-muted'} />
                   <span>{opt.label}</span>
                 </div>
                 {isSelected && <Check size={14} className="text-primary-600 dark:text-primary-400" />}

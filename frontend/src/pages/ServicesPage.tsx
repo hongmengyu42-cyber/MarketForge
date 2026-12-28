@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -46,7 +47,7 @@ export default function ServicesPage() {
   const categories: Category[] = categoriesData?.data?.data || [];
 
   // Listings Query
-  const { data: listingsData, isLoading } = useQuery({
+  const { data: listingsData, isLoading, isError: isListingsError, refetch: refetchListings } = useQuery({
     queryKey: ['listings', search, selectedCategory, sortBy, minPrice, maxPrice, deliveryDays, minRating],
     queryFn: () =>
       listingsApi.getAll({
@@ -125,7 +126,7 @@ export default function ServicesPage() {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-slate-800 shadow-2xs mb-3.5 backdrop-blur-xs">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-surface text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-slate-800 shadow-sm mb-3.5 backdrop-blur-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Verified Freelance Marketplace
             </div>
@@ -140,7 +141,7 @@ export default function ServicesPage() {
           {/* Search Box */}
           <div className="mt-7 max-w-2xl">
             <div
-              className="relative rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all duration-200"
+              className="relative rounded-2xl bg-surface border border-slate-200 dark:border-slate-800 transition-all duration-200"
               style={{ boxShadow: '0 8px 30px rgba(99,102,241,0.08), 0 1px 3px rgba(0,0,0,0.04)' }}
             >
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
@@ -161,7 +162,7 @@ export default function ServicesPage() {
               )}
               <button
                 type="button"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all duration-200 cursor-pointer shadow-xs hover:shadow hover:opacity-95 active:scale-[0.98]"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all duration-200 cursor-pointer shadow-sm hover:shadow hover:opacity-95 active:scale-[0.98]"
                 style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' }}
               >
                 Search
@@ -176,7 +177,7 @@ export default function ServicesPage() {
                   key={tag}
                   type="button"
                   onClick={() => setSearch(tag)}
-                  className="text-xs font-medium px-3 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-600 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/40 shadow-2xs transition-all cursor-pointer"
+                  className="text-xs font-medium px-3 py-1 rounded-full bg-surface/90 text-slate-600 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-600 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/40 shadow-sm transition-all cursor-pointer"
                 >
                   {tag}
                 </button>
@@ -187,28 +188,28 @@ export default function ServicesPage() {
       </section>
 
       {/* ──── Sticky Categories Bar ──── */}
-      <section id="services-catalog" className="bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-16 z-30 shadow-2xs">
+      <section id="services-catalog" className="bg-surface/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-16 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="relative flex items-center">
             {/* Scrollable Track */}
             <div className="flex items-center gap-2 py-3 overflow-x-auto scrollbar-hide w-full scroll-smooth pr-10">
-              <button
+              <button type="button"
                 onClick={() => setSelectedCategory('')}
                 className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   selectedCategory === ''
-                    ? 'bg-slate-900 text-white dark:bg-indigo-600 dark:text-white shadow-xs'
+                    ? 'bg-slate-900 text-white dark:bg-indigo-600 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 All Categories
               </button>
               {categories.map((cat) => (
-                <button
+                <button type="button"
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.slug)}
                   className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === cat.slug
-                      ? 'bg-slate-900 text-white dark:bg-indigo-600 dark:text-white shadow-xs'
+                      ? 'bg-slate-900 text-white dark:bg-indigo-600 dark:text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -228,7 +229,7 @@ export default function ServicesPage() {
         {/* Filter Controls Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
-            <button
+            <button type="button"
               onClick={() => setIsFilterOpen(!isFilterOpen)}
               className={`btn btn-secondary btn-sm flex items-center gap-2 cursor-pointer ${
                 hasActiveFilters ? 'border-primary-500 text-primary-600 bg-primary-50/50' : ''
@@ -242,28 +243,28 @@ export default function ServicesPage() {
             </button>
 
             {hasActiveFilters && (
-              <button
+              <button type="button"
                 onClick={clearAllFilters}
-                className="text-xs text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-xs text-fg-muted hover:text-fg flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <RotateCcw size={12} />
                 <span>Reset</span>
               </button>
             )}
 
-            <span className="text-xs text-gray-400 dark:text-slate-500 border-l border-gray-200 dark:border-slate-800 pl-3">
-              Showing <span className="font-semibold text-gray-700 dark:text-slate-300">{listings.length}</span> services
+            <span className="text-xs text-fg-muted border-l border-border-subtle pl-3">
+              Showing <span className="font-semibold text-fg">{listings.length}</span> services
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             {/* Sort Dropdown */}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 dark:text-slate-400 font-medium">Sort:</span>
+              <span className="text-xs text-fg-muted font-medium">Sort:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="text-xs bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="text-xs bg-surface border border-border-subtle text-slate-800 dark:text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-500"
               >
                 <option value="created_at">Newest Arrivals</option>
                 <option value="rating">Highest Rated</option>
@@ -273,20 +274,20 @@ export default function ServicesPage() {
             </div>
 
             {/* View Mode Switcher */}
-            <div className="flex items-center bg-gray-100 dark:bg-slate-900 p-0.5 rounded-lg border border-gray-200 dark:border-slate-800">
-              <button
+            <div className="flex items-center bg-surface-muted p-0.5 rounded-lg border border-border-subtle">
+              <button type="button"
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                  viewMode === 'grid' ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 shadow-xs' : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+                  viewMode === 'grid' ? 'bg-surface text-primary-600 dark:text-primary-400 shadow-sm' : 'text-fg-muted hover:text-fg'
                 }`}
                 title="Grid View"
               >
                 <LayoutGrid size={15} />
               </button>
-              <button
+              <button type="button"
                 onClick={() => setViewMode('list')}
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                  viewMode === 'list' ? 'bg-white dark:bg-slate-800 text-primary-600 dark:text-primary-400 shadow-xs' : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+                  viewMode === 'list' ? 'bg-surface text-primary-600 dark:text-primary-400 shadow-sm' : 'text-fg-muted hover:text-fg'
                 }`}
                 title="List View"
               >
@@ -298,11 +299,11 @@ export default function ServicesPage() {
 
         {/* Collapsible Filter Panel */}
         {isFilterOpen && (
-          <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl p-5 mb-8 shadow-xs animate-in fade-in duration-150">
+          <div className="bg-surface border border-border-subtle rounded-2xl p-5 mb-8 shadow-sm animate-in fade-in duration-150">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Price Range */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 mb-2">Budget ($)</label>
+                <label className="block text-xs font-bold text-fg mb-2">Budget ($)</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
@@ -312,7 +313,7 @@ export default function ServicesPage() {
                     className="input py-1.5 text-xs"
                     min="0"
                   />
-                  <span className="text-gray-400 dark:text-slate-500 text-xs">to</span>
+                  <span className="text-fg-muted text-xs">to</span>
                   <input
                     type="number"
                     placeholder="Max"
@@ -326,11 +327,11 @@ export default function ServicesPage() {
 
               {/* Delivery Time */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 mb-2">Delivery Time</label>
+                <label className="block text-xs font-bold text-fg mb-2">Delivery Time</label>
                 <select
                   value={deliveryDays}
                   onChange={(e) => setDeliveryDays(e.target.value ? Number(e.target.value) : '')}
-                  className="input py-1.5 text-xs bg-white dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200"
+                  className="input py-1.5 text-xs bg-surface dark:border-slate-700 dark:text-slate-200"
                 >
                   <option value="">Any Delivery Time</option>
                   <option value="1">Up to 24 hours</option>
@@ -342,11 +343,11 @@ export default function ServicesPage() {
 
               {/* Minimum Rating */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 mb-2">Rating</label>
+                <label className="block text-xs font-bold text-fg mb-2">Rating</label>
                 <select
                   value={minRating}
                   onChange={(e) => setMinRating(e.target.value ? Number(e.target.value) : '')}
-                  className="input py-1.5 text-xs bg-white dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200"
+                  className="input py-1.5 text-xs bg-surface dark:border-slate-700 dark:text-slate-200"
                 >
                   <option value="">Any Rating</option>
                   <option value="4.5">4.5 & up ⭐</option>
@@ -357,7 +358,7 @@ export default function ServicesPage() {
 
               {/* Reset Filter Button */}
               <div className="flex items-end">
-                <button
+                <button type="button"
                   onClick={clearAllFilters}
                   className="btn btn-secondary btn-sm w-full cursor-pointer"
                 >
@@ -373,32 +374,39 @@ export default function ServicesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div key={i} className="card overflow-hidden animate-pulse dark:bg-slate-900 dark:border-slate-800">
-                <div className="h-48 bg-gray-200 dark:bg-slate-800" />
+                <div className="h-48 bg-surface-muted" />
                 <div className="p-4 space-y-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-slate-800" />
-                    <div className="h-3 bg-gray-200 dark:bg-slate-800 rounded w-1/3" />
+                    <div className="w-8 h-8 rounded-full bg-surface-muted" />
+                    <div className="h-3 bg-surface-muted rounded w-1/3" />
                   </div>
-                  <div className="h-4 bg-gray-200 dark:bg-slate-800 rounded w-3/4" />
-                  <div className="h-3 bg-gray-100 dark:bg-slate-800/60 rounded w-1/2" />
-                  <div className="pt-2 border-t border-gray-100 dark:border-slate-800 flex justify-between items-center">
-                    <div className="h-3 bg-gray-200 dark:bg-slate-800 rounded w-1/4" />
-                    <div className="h-4 bg-gray-200 dark:bg-slate-800 rounded w-1/4" />
+                  <div className="h-4 bg-surface-muted rounded w-3/4" />
+                  <div className="h-3 bg-surface-muted rounded w-1/2" />
+                  <div className="pt-2 border-t border-border-subtle flex justify-between items-center">
+                    <div className="h-3 bg-surface-muted rounded w-1/4" />
+                    <div className="h-4 bg-surface-muted rounded w-1/4" />
                   </div>
                 </div>
               </div>
             ))}
           </div>
+        ) : isListingsError ? (
+          <QueryErrorState
+            title="Unable to load services"
+            description="We could not reach the marketplace catalog. Please retry."
+            onRetry={() => refetchListings()}
+            className="max-w-xl mx-auto"
+          />
         ) : listings.length === 0 ? (
-          <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-xs max-w-xl mx-auto p-8">
-            <div className="w-14 h-14 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-4">
+          <div className="text-center py-16 bg-surface rounded-2xl border border-border-subtle shadow-sm max-w-xl mx-auto p-8">
+            <div className="w-14 h-14 rounded-full bg-surface-muted text-fg-muted flex items-center justify-center mx-auto mb-4">
               <Search size={24} />
             </div>
-            <h3 className="text-lg font-bold text-gray-800 dark:text-slate-100">No services found</h3>
-            <p className="text-sm text-gray-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+            <h3 className="text-lg font-bold text-fg">No services found</h3>
+            <p className="text-sm text-fg-muted mt-1 max-w-sm mx-auto">
               We couldn't find any services matching your criteria. Try adjusting your search keywords or resetting active filters.
             </p>
-            <button onClick={clearAllFilters} className="btn-primary btn-sm mt-5 cursor-pointer">
+            <button type="button" onClick={clearAllFilters} className="btn-primary btn-sm mt-5 cursor-pointer">
               Reset Filters
             </button>
           </div>
@@ -415,7 +423,7 @@ export default function ServicesPage() {
                 <Link
                   key={listing.id}
                   to={`/listings/${listing.slug}`}
-                  className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 dark:hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/8 dark:hover:shadow-indigo-500/10"
+                  className="group bg-surface rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 dark:hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/8 dark:hover:shadow-indigo-500/10"
                 >
                   {/* Thumbnail Container */}
                   <div className="relative aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -430,9 +438,9 @@ export default function ServicesPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-black/10 pointer-events-none" />
 
                     {/* Favorite Button */}
-                    <button
+                    <button type="button"
                       onClick={(e) => handleToggleFavorite(e, listing.id)}
-                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-white dark:hover:bg-slate-700 shadow-xs transition-all cursor-pointer z-10 active:scale-90"
+                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-surface dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer z-10 active:scale-90"
                       title={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
                     >
                       <Heart
@@ -443,7 +451,7 @@ export default function ServicesPage() {
 
                     {/* Category Pill */}
                     {listing.category && (
-                      <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-md text-[11px] font-semibold text-white/95 border border-white/10 shadow-2xs">
+                      <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-md text-[11px] font-semibold text-white/95 border border-white/10 shadow-sm">
                         {listing.category.name}
                       </span>
                     )}
@@ -529,7 +537,7 @@ export default function ServicesPage() {
                 <Link
                   key={listing.id}
                   to={`/listings/${listing.slug}`}
-                  className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col sm:flex-row transition-all duration-300 hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-500/50"
+                  className="group bg-surface rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col sm:flex-row transition-all duration-300 hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-500/50"
                 >
                   <div className="sm:w-64 h-48 sm:h-auto relative bg-slate-100 dark:bg-slate-800 shrink-0 overflow-hidden">
                     <img
@@ -537,9 +545,9 @@ export default function ServicesPage() {
                       alt={listing.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <button
+                    <button type="button"
                       onClick={(e) => handleToggleFavorite(e, listing.id)}
-                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-white dark:hover:bg-slate-700 shadow-xs transition-all cursor-pointer z-10 active:scale-90"
+                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-surface dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer z-10 active:scale-90"
                     >
                       <Heart
                         size={14}
@@ -547,7 +555,7 @@ export default function ServicesPage() {
                       />
                     </button>
                     {listing.category && (
-                      <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-md text-[11px] font-semibold text-white/95 border border-white/10 shadow-2xs">
+                      <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-md text-[11px] font-semibold text-white/95 border border-white/10 shadow-sm">
                         {listing.category.name}
                       </span>
                     )}

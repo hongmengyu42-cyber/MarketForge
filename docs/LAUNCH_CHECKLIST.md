@@ -29,6 +29,7 @@ Use this checklist as the go/no-go gate before opening MarketForge to real, invi
 - [ ] IDOR authorization verified across orders, deliveries, disputes, messages, conversations, wallet, and file uploads; WebSocket STOMP `CONNECT`/`SUBSCRIBE`/`SEND` checks active.
 - [ ] Rate limiting backed by PostgreSQL (`rate_limit_buckets`) using `TRUSTED_PROXY_REGEX` aligned with the real reverse proxy IP range.
 - [ ] File uploads stored with UUID filenames, magic-byte validation, and `ImageIO` re-encoding; security headers (`CSP`, `HSTS`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`) verified on live responses.
+- [ ] **Persistent object storage dependency (avatars & uploads):** migrate uploaded media off local container disk to durable object storage (S3, Cloudflare R2, or GCS) before public launch. Currently `MainLayout.tsx` and `useProfile.ts` fall back to device-local `localStorage` (`mf_avatar_${user.id}`) if container disk files are wiped on redeploy — this fallback is intentionally NOT patched in v1 and must be retired once object storage is wired.
 - [ ] `npm audit --audit-level=high` and backend dependency scan reviewed with no unmitigated Critical/High vulnerabilities.
 
 ## 3. Feature Flags & Launch Scope (Go/No-Go)

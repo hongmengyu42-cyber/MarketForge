@@ -121,11 +121,18 @@ export default function StripeEscrowCheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-gray-100 dark:border-slate-800 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stripe-checkout-title"
+        className="relative w-full max-w-lg bg-surface rounded-3xl shadow-2xl border border-border-subtle overflow-hidden"
+      >
         {/* Header Banner */}
-        <div className="bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 relative">
+        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 relative">
           <button
+            type="button"
+            aria-label="Close escrow checkout dialog"
             onClick={onClose}
             className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors"
           >
@@ -138,27 +145,27 @@ export default function StripeEscrowCheckoutModal({
             </span>
           </div>
 
-          <h2 className="text-xl font-black text-white">{title}</h2>
+          <h2 id="stripe-checkout-title" className="text-xl font-black text-white">{title}</h2>
           <p className="text-xs text-indigo-200 mt-1">
             Deposit is held safely in MarketForge Escrow until work is delivered and approved.
           </p>
         </div>
 
         {/* Price Breakdown */}
-        <div className="p-6 bg-slate-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
+        <div className="p-6 bg-surface-muted border-b border-border-subtle">
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between text-gray-600 dark:text-slate-400">
+            <div className="flex justify-between text-fg-muted">
               <span>Service / Milestone Amount</span>
-              <span className="font-semibold text-gray-900 dark:text-white">{formatPrice(amount, currency)}</span>
+              <span className="font-semibold text-fg">{formatPrice(amount, currency)}</span>
             </div>
-            <div className="flex justify-between text-gray-600 dark:text-slate-400">
+            <div className="flex justify-between text-fg-muted">
               <span className="flex items-center gap-1">
                 Buyer Checkout Surcharge
                 <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400 inline" />
               </span>
-              <span className="font-semibold text-gray-900 dark:text-white">{formatPrice(platformFee, currency)}</span>
+              <span className="font-semibold text-fg">{formatPrice(platformFee, currency)}</span>
             </div>
-            <div className="pt-2 border-t border-gray-200 dark:border-slate-700 flex justify-between items-center text-sm font-black text-gray-900 dark:text-white">
+            <div className="pt-2 border-t border-border-subtle flex justify-between items-center text-sm font-black text-fg">
               <span>Total Escrow Deposit</span>
               <span className="text-lg text-primary-600 dark:text-primary-400">{formatPrice(totalAmount, currency)}</span>
             </div>
@@ -176,8 +183,8 @@ export default function StripeEscrowCheckoutModal({
         {/* Card Form */}
         <form onSubmit={handlePayment} className="p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
-              <CreditCard size={14} className="text-gray-500 dark:text-slate-400" /> Payment Details
+            <label className="text-xs font-bold text-fg flex items-center gap-1.5">
+              <CreditCard size={14} className="text-fg-muted" /> Payment Details
             </label>
             <button
               type="button"
@@ -265,8 +272,8 @@ export default function StripeEscrowCheckoutModal({
               )}
             </button>
 
-            <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-gray-400">
-              <ShieldCheck size={14} className="text-gray-400" />
+            <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-fg-muted">
+              <ShieldCheck size={14} className="text-fg-muted" />
               <span>Encrypted via Stripe 256-bit SSL • PCI DSS Level 1 Certified</span>
             </div>
           </div>

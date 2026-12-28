@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ export default function OrdersPage() {
   const [disputeDescription, setDisputeDescription] = useState('');
 
   // Fetch orders
-  const { data: ordersData, isLoading } = useQuery({
+  const { data: ordersData, isLoading, isError, refetch } = useQuery({
     queryKey: ['orders', role],
     queryFn: () => ordersApi.getAll({ role }),
   });
@@ -115,28 +116,28 @@ export default function OrdersPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-fg flex items-center gap-2">
             <ShoppingBag className="text-primary-600" /> Order Management
           </h1>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-fg-muted mt-1">
             Track active deliverables, confirm completions, and manage payments with escrow protection.
           </p>
         </div>
 
         {/* Role Toggle Tabs */}
-        <div className="inline-flex p-1 bg-gray-200 dark:bg-slate-800 rounded-xl self-start sm:self-auto">
-          <button
+        <div className="inline-flex p-1 bg-surface-muted rounded-xl self-start sm:self-auto">
+          <button type="button"
             onClick={() => setRole('buyer')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-              role === 'buyer' ? 'bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-sm' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+              role === 'buyer' ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
             }`}
           >
             My Purchases (Buyer)
           </button>
-          <button
+          <button type="button"
             onClick={() => setRole('seller')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-              role === 'seller' ? 'bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-sm' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
+              role === 'seller' ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
             }`}
           >
             Client Orders (Seller)
@@ -150,18 +151,25 @@ export default function OrdersPage() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="card p-6 animate-pulse space-y-4">
               <div className="flex justify-between items-center">
-                <div className="h-4 bg-gray-200 dark:bg-slate-800 rounded w-1/4" />
-                <div className="h-6 bg-gray-200 dark:bg-slate-800 rounded w-20" />
+                <div className="h-4 bg-surface-muted rounded w-1/4" />
+                <div className="h-6 bg-surface-muted rounded w-20" />
               </div>
-              <div className="h-12 bg-gray-200 dark:bg-slate-800 rounded w-full" />
+              <div className="h-12 bg-surface-muted rounded w-full" />
             </div>
           ))}
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          title="Unable to load orders"
+          description="We could not retrieve your orders right now. Please try again."
+          onRetry={() => refetch()}
+          className="max-w-lg mx-auto my-12"
+        />
       ) : orders.length === 0 ? (
         <div className="card p-12 text-center max-w-lg mx-auto my-12 space-y-4">
-          <ShoppingBag className="mx-auto text-gray-300 dark:text-slate-600" size={48} />
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white">No {role} orders found</h3>
-          <p className="text-sm text-gray-500 dark:text-slate-400">
+          <ShoppingBag className="mx-auto text-slate-300 dark:text-slate-600" size={48} />
+          <h3 className="text-lg font-bold text-fg">No {role} orders found</h3>
+          <p className="text-sm text-fg-muted">
             {role === 'buyer'
               ? 'You have not placed any orders yet. Browse services to find talented freelancers!'
               : 'You do not have any incoming orders yet. Publish or share your listings to get started!'}
@@ -181,10 +189,10 @@ export default function OrdersPage() {
                 {/* Header row */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b dark:border-slate-800 pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono font-bold px-2 py-1 bg-gray-100 dark:bg-slate-800 rounded text-gray-700 dark:text-slate-300">
+                    <span className="text-xs font-mono font-bold px-2 py-1 bg-surface-muted rounded text-fg">
                       #{order.orderNumber}
                     </span>
-                    <span className="text-xs text-gray-500 dark:text-slate-400 flex items-center gap-1">
+                    <span className="text-xs text-fg-muted flex items-center gap-1">
                       <Clock size={12} /> Placed {formatDate(order.createdAt)}
                     </span>
                   </div>
@@ -200,26 +208,26 @@ export default function OrdersPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                   {/* Listing & Counterparty */}
                   <div className="md:col-span-2 space-y-2">
-                    <h3 className="text-base font-bold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                    <h3 className="text-base font-bold text-fg hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                       <Link to={`/orders/${order.id}`}>
                         {order.listing?.title || 'Custom Project Delivery'}
                       </Link>
                     </h3>
 
-                    <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-slate-400">
+                    <div className="flex items-center gap-4 text-xs text-fg-muted">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-gray-400 dark:text-slate-500">{role === 'buyer' ? 'Seller:' : 'Buyer:'}</span>
+                        <span className="text-fg-muted">{role === 'buyer' ? 'Seller:' : 'Buyer:'}</span>
                         <div className="avatar w-5 h-5 text-[9px]">
                           {getInitials(role === 'buyer' ? order.seller?.name || 'S' : order.buyer?.name || 'B')}
                         </div>
-                        <span className="font-semibold text-gray-800 dark:text-slate-200">
+                        <span className="font-semibold text-fg">
                           {role === 'buyer' ? order.seller?.name : order.buyer?.name}
                         </span>
                       </div>
 
                       {order.expectedDeliveryAt && (
                         <div>
-                          Due by: <span className="font-medium text-gray-700 dark:text-slate-300">{formatDate(order.expectedDeliveryAt)}</span>
+                          Due by: <span className="font-medium text-fg">{formatDate(order.expectedDeliveryAt)}</span>
                         </div>
                       )}
                     </div>
@@ -227,8 +235,8 @@ export default function OrdersPage() {
 
                   {/* Financial amounts */}
                   <div className="md:text-right space-y-1">
-                    <div className="text-xs text-gray-400 dark:text-slate-500">Total Escrow Amount</div>
-                    <div className="text-xl font-extrabold text-gray-900 dark:text-white">
+                    <div className="text-xs text-fg-muted">Total Escrow Amount</div>
+                    <div className="text-xl font-extrabold text-fg">
                       {formatPrice(order.amountTotal, order.currency)}
                     </div>
                     {role === 'seller' && (
@@ -248,7 +256,7 @@ export default function OrdersPage() {
                     <span>Open Order Room</span> &rarr;
                   </Link>
                   {canDeliver && (
-                    <button
+                    <button type="button"
                       onClick={() => setDeliverModalOrder(order)}
                       className="btn-primary btn-sm flex items-center gap-1.5"
                     >
@@ -258,14 +266,14 @@ export default function OrdersPage() {
 
                   {canConfirm && (
                     <>
-                      <button
+                      <button type="button"
                         onClick={() => confirmMutation.mutate(order.id)}
                         disabled={confirmMutation.isPending}
                         className="btn-primary btn-sm flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white"
                       >
                         <PackageCheck size={14} /> Confirm & Release Funds
                       </button>
-                      <button
+                      <button type="button"
                         onClick={() => setDisputeModalOrder(order)}
                         className="btn-secondary btn-sm text-red-600 hover:bg-red-50 flex items-center gap-1.5"
                       >
@@ -275,7 +283,7 @@ export default function OrdersPage() {
                   )}
 
                   {isConfirmed && role === 'buyer' && (
-                    <button
+                    <button type="button"
                       onClick={() => setReviewModalOrder(order)}
                       className="btn-secondary btn-sm flex items-center gap-1.5 text-amber-600 hover:bg-amber-50"
                     >
@@ -284,14 +292,14 @@ export default function OrdersPage() {
                   )}
 
                   {canCancel && (
-                    <button
+                    <button type="button"
                       onClick={() => {
                         if (confirm('Are you sure you want to cancel this order?')) {
                           cancelMutation.mutate(order.id);
                         }
                       }}
                       disabled={cancelMutation.isPending}
-                      className="btn-secondary btn-sm text-gray-500 hover:text-red-600"
+                      className="btn-secondary btn-sm text-fg-muted hover:text-red-600"
                     >
                       Cancel Order
                     </button>
@@ -309,7 +317,7 @@ export default function OrdersPage() {
           <div className="modal-content max-w-lg" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-bold text-lg">Deliver Work for #{deliverModalOrder.orderNumber}</h3>
-              <button onClick={() => setDeliverModalOrder(null)}><X size={20} /></button>
+              <button type="button" onClick={() => setDeliverModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>
@@ -334,8 +342,8 @@ export default function OrdersPage() {
               </div>
             </div>
             <div className="modal-footer">
-              <button onClick={() => setDeliverModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
-              <button
+              <button type="button" onClick={() => setDeliverModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
+              <button type="button"
                 onClick={() => deliverMutation.mutate({
                   id: deliverModalOrder.id,
                   data: { notes: deliveryNotes, sourceUrl: deliverySourceUrl }
@@ -356,7 +364,7 @@ export default function OrdersPage() {
           <div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-bold text-lg">Review Your Experience</h3>
-              <button onClick={() => setReviewModalOrder(null)}><X size={20} /></button>
+              <button type="button" onClick={() => setReviewModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>
@@ -371,12 +379,12 @@ export default function OrdersPage() {
                     >
                       <Star
                         size={24}
-                        className={star <= reviewRating ? 'rating-star' : 'text-gray-300'}
+                        className={star <= reviewRating ? 'rating-star' : 'text-slate-300 dark:text-slate-600'}
                         fill={star <= reviewRating ? 'currentColor' : 'none'}
                       />
                     </button>
                   ))}
-                  <span className="text-sm font-bold text-gray-700 ml-2">{reviewRating} Stars</span>
+                  <span className="text-sm font-bold text-fg ml-2">{reviewRating} Stars</span>
                 </div>
               </div>
 
@@ -392,8 +400,8 @@ export default function OrdersPage() {
               </div>
             </div>
             <div className="modal-footer">
-              <button onClick={() => setReviewModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
-              <button
+              <button type="button" onClick={() => setReviewModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
+              <button type="button"
                 onClick={() => reviewMutation.mutate({
                   orderId: reviewModalOrder.id,
                   rating: reviewRating,
@@ -417,7 +425,7 @@ export default function OrdersPage() {
               <h3 className="font-bold text-lg text-red-600 flex items-center gap-2">
                 <AlertTriangle size={20} /> Open Dispute for Order #{disputeModalOrder.orderNumber}
               </h3>
-              <button onClick={() => setDisputeModalOrder(null)}><X size={20} /></button>
+              <button type="button" onClick={() => setDisputeModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>
@@ -447,8 +455,8 @@ export default function OrdersPage() {
               </div>
             </div>
             <div className="modal-footer">
-              <button onClick={() => setDisputeModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
-              <button
+              <button type="button" onClick={() => setDisputeModalOrder(null)} className="btn-secondary btn-sm">Cancel</button>
+              <button type="button"
                 onClick={() => disputeMutation.mutate({
                   orderId: disputeModalOrder.id,
                   reason: disputeReason,

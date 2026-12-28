@@ -1,0 +1,32 @@
+{
+  "name": "auth-modal-register",
+  "project": "mobile-375",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/about",
+  "violationCount": 1,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 5,
+      "targets": [
+        [
+          ".mt-2"
+        ],
+        [
+          ".border-slate-200\\/70.p-6.text-center:nth-child(1) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
+        ],
+        [
+          ".border-slate-200\\/70.p-6.text-center:nth-child(2) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
+        ],
+        [
+          ".border-slate-200\\/70.p-6.text-center:nth-child(3) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
+        ],
+        [
+          ".border-slate-200\\/70.p-6.text-center:nth-child(4) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
+        ]
+      ]
+    }
+  ]
+}

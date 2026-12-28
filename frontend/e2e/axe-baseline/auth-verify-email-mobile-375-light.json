@@ -1,0 +1,8 @@
+{
+  "name": "auth-verify-email",
+  "project": "mobile-375",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/verify-email?token=mock-token",
+  "violationCount": 0,
+  "violations": []
+}

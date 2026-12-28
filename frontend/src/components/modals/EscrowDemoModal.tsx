@@ -70,14 +70,14 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-3xl w-full p-6 sm:p-8 border border-slate-100 dark:border-slate-800 relative overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-surface rounded-3xl shadow-2xl max-w-3xl w-full p-6 sm:p-8 border border-slate-100 dark:border-slate-800 relative overflow-hidden flex flex-col max-h-[90vh]">
         {/* Ambient Top Glow */}
         <div className="absolute top-0 right-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Header */}
         <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-800 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-sm">
               <ShieldCheck size={22} />
             </div>
             <div>
@@ -89,7 +89,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
               </p>
             </div>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors"
           >
@@ -103,13 +103,13 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
             const Icon = s.icon;
             const isActive = s.id === activeStep;
             return (
-              <button
+              <button type="button"
                 key={s.id}
                 onClick={() => setActiveStep(s.id)}
                 className={`p-3 rounded-2xl text-left border transition-all ${
                   isActive
-                    ? 'bg-blue-50/80 dark:bg-blue-950/50 border-blue-300 dark:border-blue-600 text-blue-900 dark:text-blue-200 shadow-xs'
-                    : 'bg-slate-50/60 dark:bg-slate-800/60 border-slate-200/60 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800'
+                    ? 'bg-blue-50/80 dark:bg-blue-950/50 border-blue-300 dark:border-blue-600 text-blue-900 dark:text-blue-200 shadow-sm'
+                    : 'bg-surface-muted border-slate-200/60 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800'
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1.5">
@@ -128,7 +128,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
 
         {/* Step Visual Showcase */}
         <div className="flex-1 overflow-y-auto py-4 space-y-6 relative z-10">
-          <div className="p-6 rounded-3xl bg-linear-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl relative overflow-hidden">
+          <div className="p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
@@ -152,7 +152,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
 
           {/* Value Guarantee Pillars */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted border border-slate-200/80 dark:border-slate-700/60 space-y-1">
               <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 text-xs font-bold">
                 <ShieldCheck size={16} /> Zero Non-Payment Risk
               </div>
@@ -161,7 +161,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted border border-slate-200/80 dark:border-slate-700/60 space-y-1">
               <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 text-xs font-bold">
                 <Award size={16} /> Legal IP Transfer Deed
               </div>
@@ -170,7 +170,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted border border-slate-200/80 dark:border-slate-700/60 space-y-1">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
                 <Wallet size={16} /> Instant Payouts
               </div>
@@ -188,7 +188,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
           </div>
           <div className="flex items-center gap-2">
             {activeStep > 1 && (
-              <button
+              <button type="button"
                 onClick={() => setActiveStep((prev) => prev - 1)}
                 className="btn-secondary btn-sm rounded-xl px-4"
               >
@@ -196,7 +196,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
               </button>
             )}
             {activeStep < steps.length ? (
-              <button
+              <button type="button"
                 onClick={() => setActiveStep((prev) => prev + 1)}
                 className="btn-primary btn-sm rounded-xl px-5 flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700"
               >
@@ -204,7 +204,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
                 <ArrowRight size={14} />
               </button>
             ) : (
-              <button
+              <button type="button"
                 onClick={onClose}
                 className="btn-primary btn-sm rounded-xl px-6 bg-emerald-600 hover:bg-emerald-700 font-bold"
               >

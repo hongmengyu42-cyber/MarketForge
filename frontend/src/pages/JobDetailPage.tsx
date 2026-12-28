@@ -196,11 +196,11 @@ export default function JobDetailPage() {
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-pulse space-y-6">
-        <div className="h-6 bg-gray-200 rounded w-48" />
-        <div className="h-44 bg-gray-200 rounded-3xl" />
+        <div className="h-6 bg-surface-muted rounded w-48" />
+        <div className="h-44 bg-surface-muted rounded-3xl" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 h-96 bg-gray-200 rounded-3xl" />
-          <div className="h-96 bg-gray-200 rounded-3xl" />
+          <div className="lg:col-span-2 h-96 bg-surface-muted rounded-3xl" />
+          <div className="h-96 bg-surface-muted rounded-3xl" />
         </div>
       </div>
     );
@@ -209,11 +209,11 @@ export default function JobDetailPage() {
   if (isError || !job) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-16 h-16 bg-red-100 text-red-600 rounded-2xl mx-auto flex items-center justify-center">
+        <div className="w-16 h-16 bg-red-100 text-red-600 rounded-2xl mx-auto flex items-center justify-center dark:bg-red-950/35">
           <Briefcase size={32} />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900">Job Not Found</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-2xl font-bold text-fg">Job Not Found</h2>
+        <p className="text-sm text-fg-muted">
           The job post you are looking for has been removed, closed, or does not exist.
         </p>
         <Link to="/jobs" className="btn-primary inline-flex items-center gap-2">
@@ -231,9 +231,9 @@ export default function JobDetailPage() {
       {/* ──── BREADCRUMBS & TOP BAR ──── */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <button
+          <button type="button"
             onClick={() => navigate('/jobs')}
-            className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+            className="p-2 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-xl transition-colors"
           >
             <ArrowLeft size={20} />
           </button>
@@ -244,12 +244,12 @@ export default function JobDetailPage() {
               </Link>
               {job.category && (
                 <>
-                  <span className="text-gray-300">•</span>
-                  <span className="text-xs text-gray-500">{job.category.name}</span>
+                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                  <span className="text-xs text-fg-muted">{job.category.name}</span>
                 </>
               )}
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-black text-fg mt-0.5">
               {job.title}
             </h1>
           </div>
@@ -261,7 +261,7 @@ export default function JobDetailPage() {
               ? 'bg-purple-100 text-purple-800'
               : job.status === 'OPEN'
               ? 'bg-emerald-100 text-emerald-800'
-              : 'bg-gray-100 text-gray-800'
+              : 'bg-surface-muted text-fg'
           }`}
         >
           {job.status}
@@ -270,23 +270,23 @@ export default function JobDetailPage() {
 
       {/* ──── CLIENT OWNER TABS (IF APPLICABLE) ──── */}
       {isClientOwner && (
-        <div className="flex items-center gap-2 border-b border-gray-200">
-          <button
+        <div className="flex items-center gap-2 border-b border-border-subtle">
+          <button type="button"
             onClick={() => setActiveTab('details')}
             className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
               activeTab === 'details'
                 ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
+                : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
             <FileText size={16} /> Job Overview
           </button>
-          <button
+          <button type="button"
             onClick={() => setActiveTab('proposals')}
             className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
               activeTab === 'proposals'
                 ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
+                : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
             <User size={16} />
@@ -304,12 +304,12 @@ export default function JobDetailPage() {
           {/* Main Column */}
           <div className="lg:col-span-2 space-y-6">
             {/* Overview Key Metrics Banner */}
-            <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-4 text-center sm:text-left">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-4 text-center sm:text-left">
               <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                   Budget
                 </span>
-                <div className="text-xl sm:text-2xl font-black text-gray-900">
+                <div className="text-xl sm:text-2xl font-black text-fg">
                   {formatPrice(job.budgetAmount)}
                   {job.budgetType === 'HOURLY' && <span className="text-xs font-normal">/hr</span>}
                 </div>
@@ -319,43 +319,43 @@ export default function JobDetailPage() {
               </div>
 
               <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                   Duration
                 </span>
-                <div className="text-base font-bold text-gray-900">
+                <div className="text-base font-bold text-fg">
                   {job.duration || '1 to 3 months'}
                 </div>
-                <span className="text-xs text-gray-500">Estimated scope</span>
+                <span className="text-xs text-fg-muted">Estimated scope</span>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                   Experience
                 </span>
-                <div className="text-base font-bold text-gray-900 capitalize">
+                <div className="text-base font-bold text-fg capitalize">
                   {job.experienceLevel?.toLowerCase()}
                 </div>
-                <span className="text-xs text-gray-500">Required level</span>
+                <span className="text-xs text-fg-muted">Required level</span>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                   Proposals
                 </span>
                 <div className="text-xl sm:text-2xl font-black text-primary-600">
                   {job.proposalsCount}
                 </div>
-                <span className="text-xs text-gray-500">Candidates applied</span>
+                <span className="text-xs text-fg-muted">Candidates applied</span>
               </div>
             </div>
 
             {/* FREELANCER: MY PROPOSAL CARD (IF ALREADY APPLIED) */}
             {myProposal && (
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-3xl p-6 shadow-sm space-y-3">
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-3xl p-6 shadow-sm space-y-3 dark:border-blue-800/40">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={18} className="text-primary-600" />
-                    <span className="text-sm font-bold text-gray-900">
+                    <span className="text-sm font-bold text-fg">
                       You Have Submitted a Proposal for this Project
                     </span>
                   </div>
@@ -364,43 +364,43 @@ export default function JobDetailPage() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-6 text-xs text-gray-600 pt-1">
+                <div className="flex items-center gap-6 text-xs text-fg-muted pt-1">
                   <div>
-                    Your Proposed Bid: <span className="font-bold text-gray-900">{formatPrice(myProposal.bidAmount)}</span>
+                    Your Proposed Bid: <span className="font-bold text-fg">{formatPrice(myProposal.bidAmount)}</span>
                   </div>
                   <div>
-                    Estimated Delivery: <span className="font-bold text-gray-900">{myProposal.deliveryDays} Days</span>
+                    Estimated Delivery: <span className="font-bold text-fg">{myProposal.deliveryDays} Days</span>
                   </div>
                   <div>
-                    Applied on: <span className="text-gray-500">{formatDate(myProposal.createdAt)}</span>
+                    Applied on: <span className="text-fg-muted">{formatDate(myProposal.createdAt)}</span>
                   </div>
                 </div>
 
-                <div className="text-xs text-gray-700 bg-white/80 p-3 rounded-xl border border-blue-100/60 leading-relaxed italic">
+                <div className="text-xs text-fg bg-surface/90 p-3 rounded-xl border border-blue-100/60 leading-relaxed italic dark:border-blue-800/40">
                   "{myProposal.coverLetter}"
                 </div>
               </div>
             )}
 
             {/* Job Description */}
-            <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
-              <h2 className="text-lg font-bold text-gray-900 border-b pb-3">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+              <h2 className="text-lg font-bold text-fg border-b pb-3">
                 Project Scope & Deliverables
               </h2>
-              <div className="text-gray-700 leading-relaxed whitespace-pre-line text-sm sm:text-base">
+              <div className="text-fg leading-relaxed whitespace-pre-line text-sm sm:text-base">
                 {job.description}
               </div>
             </div>
 
             {/* Required Skills */}
             {job.skills && job.skills.length > 0 && (
-              <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-3">
-                <h3 className="text-base font-bold text-gray-900">Required Skills & Expertise</h3>
+              <div className="bg-surface border border-border-subtle rounded-3xl p-6 shadow-sm space-y-3">
+                <h3 className="text-base font-bold text-fg">Required Skills & Expertise</h3>
                 <div className="flex flex-wrap gap-2">
                   {job.skills.map((skill, idx) => (
                     <span
                       key={idx}
-                      className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold transition-colors"
+                      className="px-3.5 py-1.5 rounded-xl bg-surface-muted hover:bg-surface-muted text-fg text-xs font-semibold transition-colors"
                     >
                       {skill}
                     </span>
@@ -414,15 +414,15 @@ export default function JobDetailPage() {
           <div className="space-y-6">
             {/* Action Box for Freelancer */}
             {isFreelancer && !myProposal && !isHired && (
-              <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
+              <div className="bg-surface border border-border-subtle rounded-3xl p-6 shadow-sm space-y-4">
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">Interested in this project?</h3>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <h3 className="text-base font-bold text-fg">Interested in this project?</h3>
+                  <p className="text-xs text-fg-muted mt-1">
                     Submit a proposal detailing your turnaround time, approach, and bid price.
                   </p>
                 </div>
 
-                <button
+                <button type="button"
                   onClick={handleApplyClick}
                   className="btn-primary w-full py-3 rounded-2xl font-bold flex items-center justify-center gap-2 shadow-md active:scale-95"
                 >
@@ -433,11 +433,11 @@ export default function JobDetailPage() {
             )}
 
             {/* About the Client Card */}
-            <div className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm space-y-4">
-              <h3 className="text-base font-bold text-gray-900 border-b pb-3">About the Client</h3>
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 shadow-sm space-y-4">
+              <h3 className="text-base font-bold text-fg border-b pb-3">About the Client</h3>
 
               <div className="flex items-center gap-3">
-                <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-xs relative overflow-hidden flex items-center justify-center">
+                <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
                   <span>{getInitials(job.client?.name || 'C')}</span>
                   {job.client?.avatarUrl && (
                     <img
@@ -449,23 +449,23 @@ export default function JobDetailPage() {
                   )}
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-gray-900">{job.client?.name}</h4>
-                  <p className="text-xs text-gray-500">{job.client?.email}</p>
+                  <h4 className="text-sm font-bold text-fg">{job.client?.name}</h4>
+                  <p className="text-xs text-fg-muted">{job.client?.email}</p>
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 text-xs text-gray-600 border-t border-gray-100">
-                <div className="flex items-center gap-2 text-emerald-700 font-semibold">
+              <div className="space-y-2 pt-2 text-xs text-fg-muted border-t border-border-subtle">
+                <div className="flex items-center gap-2 text-emerald-700 font-semibold dark:text-emerald-300">
                   <ShieldCheck size={16} />
                   <span>Payment Verified & Escrow Protected</span>
                 </div>
                 {job.client?.memberSince && (
                   <div>
-                    Member since: <span className="font-medium text-gray-800">{formatDate(job.client.memberSince)}</span>
+                    Member since: <span className="font-medium text-fg">{formatDate(job.client.memberSince)}</span>
                   </div>
                 )}
                 <div>
-                  Job Activity: <span className="font-medium text-gray-800">{job.proposalsCount} proposals received</span>
+                  Job Activity: <span className="font-medium text-fg">{job.proposalsCount} proposals received</span>
                 </div>
               </div>
             </div>
@@ -476,10 +476,10 @@ export default function JobDetailPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between pb-2">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="text-lg font-bold text-fg">
                 Incoming Candidate Proposals ({proposals.length})
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-fg-muted">
                 Review applicant pitches, discuss project details, and hire with 1-click escrow release.
               </p>
             </div>
@@ -487,11 +487,11 @@ export default function JobDetailPage() {
 
           {proposals.length === 0 ? (
             <div className="card p-16 text-center space-y-3">
-              <div className="w-14 h-14 bg-gray-100 text-gray-400 rounded-2xl mx-auto flex items-center justify-center">
+              <div className="w-14 h-14 bg-surface-muted text-fg-muted rounded-2xl mx-auto flex items-center justify-center">
                 <FileText size={28} />
               </div>
-              <h3 className="text-sm font-bold text-gray-900">No proposals received yet</h3>
-              <p className="text-xs text-gray-500 max-w-sm mx-auto">
+              <h3 className="text-sm font-bold text-fg">No proposals received yet</h3>
+              <p className="text-xs text-fg-muted max-w-sm mx-auto">
                 Your job post is actively visible on the board. When qualified freelancers submit their proposals, they will appear here.
               </p>
             </div>
@@ -500,12 +500,12 @@ export default function JobDetailPage() {
               {proposals.map((proposal) => (
                 <div
                   key={proposal.id}
-                  className="bg-white border border-gray-200 rounded-3xl p-6 hover:border-primary-300 transition-all shadow-xs space-y-4"
+                  className="bg-surface border border-border-subtle rounded-3xl p-6 hover:border-primary-300 transition-all shadow-sm space-y-4"
                 >
                   {/* Freelancer Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
                     <div className="flex items-center gap-3.5">
-                      <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-xs relative overflow-hidden flex items-center justify-center">
+                      <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
                         <span>{getInitials(proposal.freelancer?.displayName || proposal.freelancer?.name || 'F')}</span>
                         {proposal.freelancer?.avatarUrl && (
                           <img
@@ -519,7 +519,7 @@ export default function JobDetailPage() {
 
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-base font-bold text-gray-900">
+                          <h4 className="text-base font-bold text-fg">
                             {proposal.freelancer?.displayName || proposal.freelancer?.name}
                           </h4>
                           <span
@@ -537,9 +537,9 @@ export default function JobDetailPage() {
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
+                        <div className="flex items-center gap-1 text-xs text-fg-muted mt-0.5">
                           <Star size={13} className="text-amber-500 fill-amber-500" />
-                          <span className="font-semibold text-gray-800">
+                          <span className="font-semibold text-fg">
                             {proposal.freelancer?.rating?.toFixed(1) || '5.0'}
                           </span>
                           <span>({proposal.freelancer?.reviewCount || 0} reviews)</span>
@@ -550,15 +550,15 @@ export default function JobDetailPage() {
                     {/* Bid & Turnaround */}
                     <div className="flex items-center gap-6 sm:text-right">
                       <div>
-                        <div className="text-[11px] text-gray-400 font-semibold uppercase">Proposed Bid</div>
-                        <div className="text-xl font-black text-gray-900">
+                        <div className="text-[11px] text-fg-muted font-semibold uppercase">Proposed Bid</div>
+                        <div className="text-xl font-black text-fg">
                           {formatPrice(proposal.bidAmount)}
                         </div>
                       </div>
 
                       <div>
-                        <div className="text-[11px] text-gray-400 font-semibold uppercase">Turnaround</div>
-                        <div className="text-base font-bold text-gray-900">
+                        <div className="text-[11px] text-fg-muted font-semibold uppercase">Turnaround</div>
+                        <div className="text-base font-bold text-fg">
                           {proposal.deliveryDays} Days
                         </div>
                       </div>
@@ -567,10 +567,10 @@ export default function JobDetailPage() {
 
                   {/* Pitch / Cover letter */}
                   <div className="space-y-1">
-                    <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-fg-muted uppercase tracking-wider">
                       Applicant Cover Letter
                     </span>
-                    <p className="text-sm text-gray-700 whitespace-pre-line leading-relaxed bg-gray-50/70 p-4 rounded-2xl border border-gray-100">
+                    <p className="text-sm text-fg whitespace-pre-line leading-relaxed bg-surface-muted p-4 rounded-2xl border border-border-subtle">
                       {proposal.coverLetter}
                     </p>
                   </div>
@@ -578,7 +578,7 @@ export default function JobDetailPage() {
                   {/* Actions Toolbar */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <div className="flex items-center gap-2">
-                      <button
+                      <button type="button"
                         onClick={() => handleStartChat(proposal.freelancer.id)}
                         className="btn-secondary btn-sm flex items-center gap-1.5"
                       >
@@ -587,21 +587,21 @@ export default function JobDetailPage() {
                       </button>
 
                       {proposal.status !== 'SHORTLISTED' && proposal.status !== 'ACCEPTED' && (
-                        <button
+                        <button type="button"
                           onClick={() =>
                             updateStatusMutation.mutate({
                               proposalId: proposal.id,
                               status: 'SHORTLISTED',
                             })
                           }
-                          className="btn-secondary btn-sm text-amber-700 hover:bg-amber-50"
+                          className="btn-secondary btn-sm text-amber-700 hover:bg-amber-50 dark:text-amber-300"
                         >
                           Shortlist
                         </button>
                       )}
 
                       {proposal.status !== 'DECLINED' && proposal.status !== 'ACCEPTED' && (
-                        <button
+                        <button type="button"
                           onClick={() =>
                             updateStatusMutation.mutate({
                               proposalId: proposal.id,
@@ -616,7 +616,7 @@ export default function JobDetailPage() {
                     </div>
 
                     {proposal.status !== 'ACCEPTED' && !isHired && (
-                      <button
+                      <button type="button"
                         onClick={() => hireMutation.mutate(proposal.id)}
                         disabled={hireMutation.isPending}
                         className="btn-primary btn-sm bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold flex items-center gap-1.5 shadow-sm active:scale-95"
@@ -635,22 +635,22 @@ export default function JobDetailPage() {
 
       {/* ──── MODAL: SUBMIT PROPOSAL ──── */}
       {isProposalModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-border-subtle">
             <div>
-              <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-xl font-bold text-fg flex items-center gap-2">
                 <Send size={20} className="text-primary-600" />
                 Submit a Proposal for This Job
               </h3>
-              <p className="text-xs text-gray-500 mt-1">
-                Project: <span className="font-semibold text-gray-700">{job.title}</span>
+              <p className="text-xs text-fg-muted mt-1">
+                Project: <span className="font-semibold text-fg">{job.title}</span>
               </p>
             </div>
 
             <form onSubmit={handleSubmitProposal} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                  <label className="block text-xs font-bold text-fg mb-1">
                     Your Bid Amount ($) *
                   </label>
                   <input
@@ -662,13 +662,13 @@ export default function JobDetailPage() {
                     className="input text-sm font-bold"
                     required
                   />
-                  <span className="text-[10px] text-gray-400">
+                  <span className="text-[10px] text-fg-muted">
                     Net: {formatPrice(Math.round(Number(bidAmount || 0) * 90))} after 10% fee
                   </span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                  <label className="block text-xs font-bold text-fg mb-1">
                     Turnaround (Days) *
                   </label>
                   <input
@@ -684,7 +684,7 @@ export default function JobDetailPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Cover Letter & Qualifications *
                 </label>
                 <textarea

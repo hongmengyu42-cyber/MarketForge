@@ -1,0 +1,20 @@
+{
+  "name": "stripe-escrow-checkout-modal",
+  "project": "desktop-1280",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/listings/fullstack-spring-react-mvp",
+  "violationCount": 1,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 1,
+      "targets": [
+        [
+          ".bg-primary-100"
+        ]
+      ]
+    }
+  ]
+}

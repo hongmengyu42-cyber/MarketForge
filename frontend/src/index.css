@@ -4,11 +4,28 @@
 
 :root {
   color-scheme: light dark;
+  /* Semantic design tokens (single neutral scale: slate, RGB triplets for Tailwind alpha modifiers) */
+  --bg: 248 250 252;            /* slate-50  #f8fafc */
+  --surface: 255 255 255;       /* white     #ffffff */
+  --surface-muted: 241 245 249; /* slate-100 #f1f5f9 */
+  --border: 100 116 139;        /* slate-500 #64748b (4.76:1 on surface, >= 3:1 UI contrast) */
+  --border-subtle: 226 232 240; /* slate-200 #e2e8f0 (decorative dividers) */
+  --fg: 15 23 42;               /* slate-900 #0f172a (17.85:1 on surface) */
+  --fg-muted: 71 85 105;        /* slate-600 #475569 (7.58:1 on surface) */
+  --ring-offset: 255 255 255;   /* white */
 }
 
 :root.dark,
 html.dark {
   color-scheme: dark;
+  --bg: 2 6 23;                 /* slate-950 #020617 */
+  --surface: 15 23 42;          /* slate-900 #0f172a */
+  --surface-muted: 30 41 59;    /* slate-800 #1e293b */
+  --border: 100 116 139;        /* slate-500 #64748b (3.75:1 on surface, >= 3:1 UI contrast) */
+  --border-subtle: 51 65 85;    /* slate-700 #334155 (decorative dividers) */
+  --fg: 248 250 252;            /* slate-50  #f8fafc (17.06:1 on surface) */
+  --fg-muted: 148 163 184;      /* slate-400 #94a3b8 (6.96:1 on surface) */
+  --ring-offset: 15 23 42;      /* slate-900 */
 }
 
 @layer base {
@@ -21,7 +38,7 @@ html.dark {
   }
 
   body {
-    @apply bg-gray-50 text-gray-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-150;
+    @apply bg-bg text-fg antialiased transition-colors duration-150;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
@@ -32,19 +49,19 @@ html.dark {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-ring-offset disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+    @apply btn bg-primary-700 text-white hover:bg-primary-800 focus:ring-primary-500;
   }
   .btn-secondary {
-    @apply btn bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700 focus:ring-primary-500;
+    @apply btn bg-surface text-fg border border-border-subtle hover:bg-surface-muted focus:ring-primary-500;
   }
   .btn-danger {
     @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
   }
   .btn-ghost {
-    @apply btn bg-transparent text-gray-600 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 focus:ring-primary-500;
+    @apply btn bg-transparent text-fg-muted hover:bg-surface-muted hover:text-fg focus:ring-primary-500;
   }
   .btn-sm {
     @apply px-3 py-1.5 text-xs;
@@ -54,21 +71,21 @@ html.dark {
   }
 
   .card {
-    @apply bg-white rounded-xl shadow-card border border-gray-100 dark:bg-slate-900 dark:border-slate-800 dark:shadow-none;
+    @apply bg-surface rounded-xl shadow-card border border-border-subtle dark:shadow-none;
   }
   .card-hover {
     @apply card transition-all duration-200 hover:shadow-card-hover dark:hover:border-slate-700 cursor-pointer;
   }
 
   .input {
-    @apply w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors placeholder-gray-400 dark:placeholder-slate-500 bg-white dark:bg-slate-900 dark:text-slate-100;
+    @apply w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors placeholder:text-fg-muted bg-surface text-fg;
   }
   .input-error {
     @apply border-red-500 focus:ring-red-500;
   }
 
   .label {
-    @apply block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1;
+    @apply block text-sm font-medium text-fg mb-1;
   }
 
   .badge {
@@ -78,14 +95,14 @@ html.dark {
   .badge-yellow { @apply badge bg-yellow-100 text-yellow-800 dark:bg-amber-950/60 dark:text-amber-400 dark:border dark:border-amber-800/40; }
   .badge-red    { @apply badge bg-red-100 text-red-800 dark:bg-rose-950/60 dark:text-rose-400 dark:border dark:border-rose-800/40; }
   .badge-blue   { @apply badge bg-blue-100 text-blue-800 dark:bg-sky-950/60 dark:text-sky-400 dark:border dark:border-sky-800/40; }
-  .badge-gray   { @apply badge bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300 dark:border dark:border-slate-700/50; }
+  .badge-gray   { @apply badge bg-surface-muted text-fg dark:border dark:border-border-subtle; }
   .badge-purple { @apply badge bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-400 dark:border dark:border-purple-800/40; }
 
   .modal-overlay {
     @apply fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4;
   }
   .modal-content {
-    @apply bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-gray-100 dark:border-slate-800 text-gray-900 dark:text-slate-100;
+    @apply bg-surface rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-border-subtle text-fg;
   }
   .modal-header {
     @apply flex items-center justify-between p-6 border-b border-gray-100 dark:border-slate-800;
@@ -98,7 +115,7 @@ html.dark {
   }
 
   .drawer {
-    @apply fixed inset-y-0 right-0 w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl z-50 flex flex-col border-l border-gray-200 dark:border-slate-800 text-gray-900 dark:text-slate-100;
+    @apply fixed inset-y-0 right-0 w-full max-w-md bg-surface shadow-2xl z-50 flex flex-col border-l border-border-subtle text-fg;
   }
 
   .stat-card {
@@ -112,7 +129,7 @@ html.dark {
     @apply tab-button bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-300;
   }
   .tab-inactive {
-    @apply tab-button text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200;
+    @apply tab-button text-fg-muted hover:bg-surface-muted hover:text-fg;
   }
 
   .form-group {
@@ -137,19 +154,19 @@ html.dark {
     @apply w-full text-sm text-left;
   }
   thead {
-    @apply bg-gray-50 dark:bg-slate-800/80 border-b border-gray-200 dark:border-slate-800;
+    @apply bg-surface-muted border-b border-border-subtle;
   }
   th {
-    @apply px-4 py-3 font-medium text-gray-600 dark:text-slate-300 whitespace-nowrap;
+    @apply px-4 py-3 font-medium text-fg-muted whitespace-nowrap;
   }
   td {
-    @apply px-4 py-3 border-b border-gray-100 dark:border-slate-800/80 dark:text-slate-300;
+    @apply px-4 py-3 border-b border-border-subtle text-fg;
   }
   tr:last-child td {
     @apply border-b-0;
   }
   tr:hover td {
-    @apply bg-gray-50 dark:bg-slate-800/40;
+    @apply bg-surface-muted/60;
   }
 }
 
@@ -239,14 +256,17 @@ html.dark {
   .animate-fade-up       { animation: fadeSlideUp 0.6s ease-out forwards; }
   .animate-page-enter    { animation: pageFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-  /* Protective Dark Mode text defaults to guarantee WCAG AA contrast on unthemed text nodes */
-  .dark .text-gray-900:not([class*="dark:text-"]) {
-    color: #f8fafc;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
-  .dark .text-gray-800:not([class*="dark:text-"]) {
-    color: #f1f5f9;
-  }
-  .dark .text-gray-700:not([class*="dark:text-"]) {
-    color: #cbd5e1;
-  }
+
 }

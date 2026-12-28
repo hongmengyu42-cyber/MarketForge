@@ -1,0 +1,34 @@
+{
+  "name": "order-in-progress",
+  "project": "mobile-375",
+  "theme": "dark",
+  "url": "http://127.0.0.1:4173/orders/1002",
+  "violationCount": 2,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 2,
+      "targets": [
+        [
+          ".border-primary-600 > span:nth-child(2)"
+        ],
+        [
+          ".text-red-600"
+        ]
+      ]
+    },
+    {
+      "id": "heading-order",
+      "impact": "moderate",
+      "help": "Heading levels should only increase by one",
+      "nodes": 1,
+      "targets": [
+        [
+          "h3"
+        ]
+      ]
+    }
+  ]
+}

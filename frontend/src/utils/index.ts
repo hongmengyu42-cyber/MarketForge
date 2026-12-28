@@ -68,6 +68,70 @@ export function getStatusColor(status: string): string {
   return colors[status] || 'badge-gray';
 }
 
+export interface RefundStatusMeta {
+  code: 'NONE' | 'PENDING_STRIPE_REFUND' | 'REFUNDED' | 'FAILED' | 'UNKNOWN';
+  label: string;
+  description: string;
+  badgeClass: string;
+  textClass: string;
+  isComplete: boolean;
+}
+
+/**
+ * Maps backend OrderResponse.refundStatus to honest user-facing copy.
+ * Never reports a refund as complete unless the backend confirms REFUNDED.
+ */
+export function getRefundStatusMeta(status?: string | null): RefundStatusMeta {
+  const normalized = (status ?? '').trim().toUpperCase();
+  switch (normalized) {
+    case 'NONE':
+      return {
+        code: 'NONE',
+        label: 'No refund',
+        description: 'No refund has been requested for this order.',
+        badgeClass: 'badge-gray',
+        textClass: 'text-slate-600 dark:text-slate-400',
+        isComplete: false,
+      };
+    case 'PENDING_STRIPE_REFUND':
+      return {
+        code: 'PENDING_STRIPE_REFUND',
+        label: 'Refund pending',
+        description: 'Refund approved and being sent to your card; this can take several business days.',
+        badgeClass: 'badge-yellow',
+        textClass: 'text-amber-700 dark:text-amber-400',
+        isComplete: false,
+      };
+    case 'REFUNDED':
+      return {
+        code: 'REFUNDED',
+        label: 'Refunded',
+        description: 'Refund confirmed by Stripe.',
+        badgeClass: 'badge-green',
+        textClass: 'text-emerald-700 dark:text-emerald-400',
+        isComplete: true,
+      };
+    case 'FAILED':
+      return {
+        code: 'FAILED',
+        label: 'Refund failed',
+        description: 'Refund failed, retry needed.',
+        badgeClass: 'badge-red',
+        textClass: 'text-red-700 dark:text-red-400',
+        isComplete: false,
+      };
+    default:
+      return {
+        code: 'UNKNOWN',
+        label: 'Status unavailable',
+        description: 'Refund settlement status is unavailable.',
+        badgeClass: 'badge-gray',
+        textClass: 'text-slate-600 dark:text-slate-400',
+        isComplete: false,
+      };
+  }
+}
+
 export function getInitials(name: string): string {
   return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
 }
