@@ -22,7 +22,7 @@ BACKUP_FILE="$1"
 CONTAINER_NAME="marketforge-postgres"
 DB_NAME="${DB_NAME:-marketforge}"
 DB_USER="${DB_USERNAME:-marketforge}"
-DB_PASS="${DB_PASSWORD:-marketforge_secure_pw_2026}"
+DB_PASS="${DB_PASSWORD:?DB_PASSWORD must be set (in environment or .env)}"
 
 if [ ! -f "${BACKUP_FILE}" ]; then
   echo "Error: File '${BACKUP_FILE}' not found."

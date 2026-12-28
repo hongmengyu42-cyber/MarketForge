@@ -19,7 +19,7 @@ BACKUP_FILE="${BACKUP_DIR}/marketforge_${TIMESTAMP}.sql.gz"
 CONTAINER_NAME="marketforge-postgres"
 DB_NAME="${DB_NAME:-marketforge}"
 DB_USER="${DB_USERNAME:-marketforge}"
-DB_PASS="${DB_PASSWORD:-marketforge_secure_pw_2026}"
+DB_PASS="${DB_PASSWORD:?DB_PASSWORD must be set (in environment or .env)}"
 
 mkdir -p "${BACKUP_DIR}"
 
