@@ -383,11 +383,11 @@ export default function OrderWorkspacePage() {
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-pulse space-y-6">
-        <div className="h-6 bg-gray-200 rounded w-48" />
-        <div className="h-40 bg-gray-200 rounded-3xl" />
+        <div className="h-6 bg-surface-muted rounded w-48" />
+        <div className="h-40 bg-surface-muted rounded-3xl" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 h-96 bg-gray-200 rounded-3xl" />
-          <div className="h-96 bg-gray-200 rounded-3xl" />
+          <div className="lg:col-span-2 h-96 bg-surface-muted rounded-3xl" />
+          <div className="h-96 bg-surface-muted rounded-3xl" />
         </div>
       </div>
     );
@@ -396,11 +396,11 @@ export default function OrderWorkspacePage() {
   if (isError || !order) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-16 h-16 bg-red-100 text-red-600 rounded-2xl mx-auto flex items-center justify-center">
+        <div className="w-16 h-16 bg-red-100 text-red-600 rounded-2xl mx-auto flex items-center justify-center dark:bg-red-950/35">
           <AlertTriangle size={32} />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900">Order Workspace Not Found</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-2xl font-bold text-fg">Order Workspace Not Found</h2>
+        <p className="text-sm text-fg-muted">
           This order does not exist or you do not have permission to access this project room.
         </p>
         <Link to="/orders" className="btn-primary inline-flex items-center gap-2">
@@ -427,7 +427,7 @@ export default function OrderWorkspacePage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/orders')}
-            className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+            className="p-2 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-xl transition-colors"
             title="Back to Orders"
           >
             <ArrowLeft size={20} />
@@ -437,17 +437,17 @@ export default function OrderWorkspacePage() {
               <span className="text-xs font-bold text-primary-600 uppercase tracking-wider">
                 Order Workspace
               </span>
-              <span className="text-gray-300">•</span>
+              <span className="text-slate-300 dark:text-slate-600">•</span>
               <button
                 onClick={handleCopyOrderNumber}
-                className="text-xs font-mono text-gray-500 hover:text-gray-900 flex items-center gap-1 bg-gray-100 px-2 py-0.5 rounded-md transition-colors"
+                className="text-xs font-mono text-fg-muted hover:text-fg flex items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-md transition-colors"
                 title="Click to copy order number"
               >
                 <span>{order.orderNumber}</span>
                 {copied ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
               </button>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-black text-fg mt-0.5">
               {order.listing?.title || 'Custom Project Delivery'}
             </h1>
           </div>
@@ -519,24 +519,24 @@ export default function OrderWorkspacePage() {
 
       {/* ──── ACTIVE DISPUTE BANNER (IF DISPUTED) ──── */}
       {order.status.toLowerCase() === 'disputed' && (
-        <div className="bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 border-2 border-red-300 rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 dark:from-red-950/40 dark:via-amber-950/30 dark:to-orange-950/30 border-2 border-red-300 dark:border-red-800/60 rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 dark:border-red-800/40">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-md">
               <Scale size={26} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black uppercase tracking-wider bg-red-100 text-red-800 px-2.5 py-0.5 rounded-full border border-red-200">
+                <span className="text-xs font-black uppercase tracking-wider bg-red-100 text-red-800 px-2.5 py-0.5 rounded-full border border-red-200 dark:bg-red-950/35 dark:text-red-300 dark:border-red-800/40">
                   Escrow Funds Frozen
                 </span>
-                <span className="text-xs text-amber-800 font-semibold flex items-center gap-1">
+                <span className="text-xs text-amber-800 font-semibold flex items-center gap-1 dark:text-amber-300">
                   <Lock size={12} /> Formal Dispute Active
                 </span>
               </div>
-              <h3 className="text-lg font-black text-gray-900 mt-1">
+              <h3 className="text-lg font-black text-fg mt-1">
                 Order Under Formal Dispute Mediation
               </h3>
-              <p className="text-xs text-gray-600 mt-0.5 max-w-xl">
+              <p className="text-xs text-fg-muted mt-0.5 max-w-xl">
                 Escrow funds ({formatPrice(order.amountTotal, order.currency)}) are protected in third-party neutral escrow. Completion approvals and payout releases are temporarily locked until mediation or mutual settlement concludes.
               </p>
             </div>
@@ -553,22 +553,22 @@ export default function OrderWorkspacePage() {
       )}
 
       {/* ──── HERO SUMMARY & ESCROW STATUS ──── */}
-      <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+      <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
           {/* Left: Financial & Due Date */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl w-fit border border-emerald-100">
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl w-fit border border-emerald-100 dark:bg-emerald-950/35 dark:text-emerald-300 dark:border-emerald-800/40">
               <ShieldCheck size={16} />
               <span>MarketForge Escrow Protection Active</span>
             </div>
 
             <div>
-              <div className="text-xs text-gray-500 font-medium">Secured Project Escrow</div>
-              <div className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
+              <div className="text-xs text-fg-muted font-medium">Secured Project Escrow</div>
+              <div className="text-3xl sm:text-4xl font-black text-fg tracking-tight">
                 {formatPrice(order.amountTotal, order.currency)}
               </div>
               {isSeller && (
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-fg-muted mt-1">
                   Your Net Payout: <span className="font-bold text-emerald-600">{formatPrice(order.sellerPayoutAmount, order.currency)}</span> (10% platform fee deducted)
                 </p>
               )}
@@ -576,8 +576,8 @@ export default function OrderWorkspacePage() {
           </div>
 
           {/* Middle: Live Countdown Clock */}
-          <div className="bg-gray-50 border border-gray-200/80 rounded-2xl p-4 text-center space-y-1.5">
-            <div className="text-xs font-semibold text-gray-500 flex items-center justify-center gap-1.5">
+          <div className="bg-surface-muted border border-border-subtle rounded-2xl p-4 text-center space-y-1.5">
+            <div className="text-xs font-semibold text-fg-muted flex items-center justify-center gap-1.5">
               <Clock size={14} className={isOverdue ? 'text-red-500' : 'text-primary-600'} />
               <span>{isCompleted ? 'Project Finished' : isOverdue ? 'Delivery Overdue' : 'Delivery Countdown'}</span>
             </div>
@@ -587,18 +587,18 @@ export default function OrderWorkspacePage() {
                   ? 'text-emerald-600'
                   : isOverdue
                   ? 'text-red-600'
-                  : 'text-gray-900'
+                  : 'text-fg'
               }`}
             >
               {isCompleted ? 'Delivered & Approved' : timeRemaining || 'In Progress'}
             </div>
-            <div className="text-[11px] text-gray-500">
+            <div className="text-[11px] text-fg-muted">
               Due Date: {order.expectedDeliveryAt ? formatDate(order.expectedDeliveryAt) : 'Calculated after requirements'}
             </div>
           </div>
 
           {/* Right: Counterparty Card */}
-          <div className="border border-gray-100 rounded-2xl p-4 bg-gray-50/50 flex items-center justify-between gap-4">
+          <div className="border border-border-subtle rounded-2xl p-4 bg-surface-muted flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
                 <span>{isBuyer ? getInitials(order.seller?.displayName || order.seller?.name || 'S') : getInitials(order.buyer?.name || 'B')}</span>
@@ -612,13 +612,13 @@ export default function OrderWorkspacePage() {
                 )}
               </div>
               <div>
-                <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                <div className="text-[11px] font-bold text-fg-muted uppercase tracking-wider">
                   {isBuyer ? 'Assigned Freelancer' : 'Client'}
                 </div>
-                <div className="text-sm font-bold text-gray-900">
+                <div className="text-sm font-bold text-fg">
                   {isBuyer ? order.seller?.displayName || order.seller?.name : order.buyer?.name}
                 </div>
-                <div className="text-xs text-gray-500 truncate max-w-[150px]">
+                <div className="text-xs text-fg-muted truncate max-w-[150px]">
                   {isBuyer ? order.seller?.email : order.buyer?.email}
                 </div>
               </div>
@@ -628,7 +628,7 @@ export default function OrderWorkspacePage() {
               <Link
                 to={`/listings/${order.listing.slug}`}
                 target="_blank"
-                className="p-2 text-gray-400 hover:text-primary-600 hover:bg-white rounded-xl transition-all shadow-sm"
+                className="p-2 text-fg-muted hover:text-primary-600 hover:bg-surface rounded-xl transition-all shadow-sm"
                 title="View Original Gig Listing"
               >
                 <ExternalLink size={16} />
@@ -638,7 +638,7 @@ export default function OrderWorkspacePage() {
         </div>
 
         {/* ──── PROGRESS STEPPER ──── */}
-        <div className="mt-8 pt-6 border-t border-gray-100">
+        <div className="mt-8 pt-6 border-t border-border-subtle">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {/* Step 1: Placed */}
             <div className="flex items-center gap-3">
@@ -646,8 +646,8 @@ export default function OrderWorkspacePage() {
                 <Check size={16} />
               </div>
               <div>
-                <p className="text-xs font-bold text-gray-900">1. Order Placed</p>
-                <p className="text-[11px] text-gray-500">Funds escrowed</p>
+                <p className="text-xs font-bold text-fg">1. Order Placed</p>
+                <p className="text-[11px] text-fg-muted">Funds escrowed</p>
               </div>
             </div>
 
@@ -663,8 +663,8 @@ export default function OrderWorkspacePage() {
                 {order.requirementsSubmittedAt ? <Check size={16} /> : '2'}
               </div>
               <div>
-                <p className="text-xs font-bold text-gray-900">2. Requirements</p>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs font-bold text-fg">2. Requirements</p>
+                <p className="text-[11px] text-fg-muted">
                   {order.requirementsSubmittedAt ? 'Submitted' : 'Pending Client'}
                 </p>
               </div>
@@ -678,14 +678,14 @@ export default function OrderWorkspacePage() {
                     ? 'bg-emerald-500 text-white'
                     : isRevisionRequested
                     ? 'bg-amber-500 text-white'
-                    : 'bg-gray-100 text-gray-500'
+                    : 'bg-surface-muted text-fg-muted'
                 }`}
               >
                 {isCompleted ? <Check size={16} /> : isRevisionRequested ? <RotateCcw size={14} /> : '3'}
               </div>
               <div>
-                <p className="text-xs font-bold text-gray-900">3. Work Delivery</p>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs font-bold text-fg">3. Work Delivery</p>
+                <p className="text-[11px] text-fg-muted">
                   {isDelivered
                     ? 'Ready for Review'
                     : isRevisionRequested
@@ -701,14 +701,14 @@ export default function OrderWorkspacePage() {
             <div className="flex items-center gap-3">
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 ${
-                  isCompleted ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-400'
+                  isCompleted ? 'bg-emerald-500 text-white' : 'bg-surface-muted text-fg-muted'
                 }`}
               >
                 {isCompleted ? <Check size={16} /> : '4'}
               </div>
               <div>
-                <p className="text-xs font-bold text-gray-900">4. Completion</p>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs font-bold text-fg">4. Completion</p>
+                <p className="text-[11px] text-fg-muted">
                   {isCompleted ? 'Escrow Released' : 'Pending Approval'}
                 </p>
               </div>
@@ -719,16 +719,16 @@ export default function OrderWorkspacePage() {
 
       {/* ──── CALL-TO-ACTION NOTIFICATION BANNER ──── */}
       {isDelivered && isBuyer && (
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5 dark:border-amber-800/40">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
               <Package size={24} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-amber-900">
+              <h3 className="text-base font-bold text-amber-900 dark:text-amber-300">
                 Work Delivered! Please review the files & release escrow
               </h3>
-              <p className="text-xs text-amber-700 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-amber-700 mt-1 max-w-2xl leading-relaxed dark:text-amber-300">
                 The freelancer has uploaded the project deliverables. Test the work thoroughly. You have 3 days to confirm before funds auto-release. If changes are needed, click Request Revision.
               </p>
             </div>
@@ -736,7 +736,7 @@ export default function OrderWorkspacePage() {
           <div className="flex items-center gap-3 self-end sm:self-center">
             <button
               onClick={() => setIsRevisionModalOpen(true)}
-              className="btn-secondary btn-sm bg-white hover:bg-amber-100/50 text-amber-800 border-amber-300 flex items-center gap-1.5"
+              className="btn-secondary btn-sm bg-surface hover:bg-amber-100/50 text-amber-800 border-amber-300 flex items-center gap-1.5 dark:text-amber-300 dark:border-amber-800/40"
             >
               <RotateCcw size={14} /> Request Revision
             </button>
@@ -753,16 +753,16 @@ export default function OrderWorkspacePage() {
       )}
 
       {isRevisionRequested && (
-        <div className="bg-purple-50 border border-purple-200 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="bg-purple-50 border border-purple-200 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5 dark:bg-purple-950/35 dark:border-purple-800/40">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
               <RotateCcw size={22} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-purple-900">
+              <h3 className="text-base font-bold text-purple-900 dark:text-purple-300">
                 Revision Requested by Client
               </h3>
-              <p className="text-xs text-purple-700 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-purple-700 mt-1 max-w-2xl leading-relaxed dark:text-purple-300">
                 The client has requested adjustments on the deliverable. Review the feedback in the Deliveries tab, apply the requested changes, and submit an updated delivery version.
               </p>
             </div>
@@ -779,20 +779,20 @@ export default function OrderWorkspacePage() {
       )}
 
       {/* ──── WORKSPACE TABS & MAIN CONTENT ──── */}
-      <div className="bg-white border border-gray-200 rounded-3xl shadow-sm overflow-hidden">
+      <div className="bg-surface border border-border-subtle rounded-3xl shadow-sm overflow-hidden">
         {/* Navigation Tabs Header */}
-        <div className="flex items-center gap-2 border-b border-gray-200 px-6 pt-4 bg-gray-50/50 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b border-border-subtle px-6 pt-4 bg-surface-muted overflow-x-auto">
           <button
             onClick={() => setActiveTab('deliveries')}
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'deliveries'
                 ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
+                : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
             <Package size={16} />
             <span>Deliveries & Files</span>
-            <span className="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full font-semibold">
+            <span className="bg-surface-muted text-fg text-xs px-2 py-0.5 rounded-full font-semibold">
               {deliveries.length}
             </span>
           </button>
@@ -803,13 +803,13 @@ export default function OrderWorkspacePage() {
               className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'milestones'
                   ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-800'
+                  : 'border-transparent text-fg-muted hover:text-fg'
               }`}
             >
               <Layers size={16} />
               <span>Milestones</span>
               {milestones.length > 0 && (
-                <span className="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full font-semibold">
+                <span className="bg-surface-muted text-fg text-xs px-2 py-0.5 rounded-full font-semibold">
                   {milestones.length}
                 </span>
               )}
@@ -821,7 +821,7 @@ export default function OrderWorkspacePage() {
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'requirements'
                 ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
+                : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
             <FileText size={16} />
@@ -836,7 +836,7 @@ export default function OrderWorkspacePage() {
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'activity'
                 ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
+                : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
             <History size={16} />
@@ -850,10 +850,10 @@ export default function OrderWorkspacePage() {
           {activeTab === 'deliveries' && (
             <div className="space-y-6">
               {/* Toolbar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-subtle">
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">Project Deliverables & Versions</h3>
-                  <p className="text-xs text-gray-500">
+                  <h3 className="text-base font-bold text-fg">Project Deliverables & Versions</h3>
+                  <p className="text-xs text-fg-muted">
                     All finished code, design assets, and download links delivered for this project.
                   </p>
                 </div>
@@ -919,11 +919,11 @@ export default function OrderWorkspacePage() {
 
               {deliveries.length === 0 ? (
                 <div className="py-16 text-center space-y-3">
-                  <div className="w-14 h-14 bg-gray-100 text-gray-400 rounded-2xl mx-auto flex items-center justify-center">
+                  <div className="w-14 h-14 bg-surface-muted text-fg-muted rounded-2xl mx-auto flex items-center justify-center">
                     <Package size={28} />
                   </div>
-                  <h4 className="text-sm font-bold text-gray-900">No deliverables uploaded yet</h4>
-                  <p className="text-xs text-gray-500 max-w-sm mx-auto">
+                  <h4 className="text-sm font-bold text-fg">No deliverables uploaded yet</h4>
+                  <p className="text-xs text-fg-muted max-w-sm mx-auto">
                     {isSeller
                       ? 'When you finish the service, click "Deliver New Version" above to submit source links and files to your client.'
                       : 'The freelancer is currently working on your project. Once completed, their deliverables will appear here.'}
@@ -942,24 +942,24 @@ export default function OrderWorkspacePage() {
                   {deliveries.map((del, idx) => (
                     <div
                       key={del.id}
-                      className="border border-gray-200 rounded-2xl p-5 hover:border-primary-200 transition-colors space-y-3 bg-white"
+                      className="border border-border-subtle rounded-2xl p-5 hover:border-primary-200 transition-colors space-y-3 bg-surface"
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
                         <div className="flex items-center gap-2.5">
                           <span className="px-2.5 py-1 rounded-lg bg-primary-100 text-primary-700 font-bold text-xs">
                             Version {deliveries.length - idx}.0
                           </span>
-                          <span className="text-xs font-semibold text-gray-800">
+                          <span className="text-xs font-semibold text-fg">
                             Delivered by {del.sellerName || 'Freelancer'}
                           </span>
                         </div>
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-fg-muted">
                           {formatDate(del.createdAt)}
                         </span>
                       </div>
 
                       {del.notes && (
-                        <div className="text-sm text-gray-700 whitespace-pre-line leading-relaxed">
+                        <div className="text-sm text-fg whitespace-pre-line leading-relaxed">
                           {del.notes}
                         </div>
                       )}
@@ -989,7 +989,7 @@ export default function OrderWorkspacePage() {
                                   href={file}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-lg font-medium transition-colors flex items-center gap-1.5"
+                                  className="text-xs bg-surface-muted hover:bg-surface-muted text-fg px-3 py-1 rounded-lg font-medium transition-colors flex items-center gap-1.5"
                                 >
                                   <LinkIcon size={12} />
                                   <span>Attachment #{fileIdx + 1}</span>
@@ -997,7 +997,7 @@ export default function OrderWorkspacePage() {
                               ));
                             } catch {
                               return (
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-fg-muted">
                                   {del.attachments}
                                 </span>
                               );
@@ -1015,10 +1015,10 @@ export default function OrderWorkspacePage() {
           {/* ════ TAB 2: MILESTONES ════ */}
           {activeTab === 'milestones' && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-subtle">
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">Project Staged Milestones & Escrow Phases</h3>
-                  <p className="text-xs text-gray-500">
+                  <h3 className="text-base font-bold text-fg">Project Staged Milestones & Escrow Phases</h3>
+                  <p className="text-xs text-fg-muted">
                     Break down complex deliverables into progressive phases. Escrow funds for each milestone disburse immediately upon client approval.
                   </p>
                 </div>
@@ -1035,11 +1035,11 @@ export default function OrderWorkspacePage() {
 
               {milestones.length === 0 ? (
                 <div className="py-14 text-center space-y-3">
-                  <div className="w-14 h-14 bg-gray-100 text-gray-400 rounded-2xl mx-auto flex items-center justify-center">
+                  <div className="w-14 h-14 bg-surface-muted text-fg-muted rounded-2xl mx-auto flex items-center justify-center">
                     <Layers size={28} />
                   </div>
-                  <h4 className="text-sm font-bold text-gray-900">No staged milestones configured</h4>
-                  <p className="text-xs text-gray-500 max-w-sm mx-auto">
+                  <h4 className="text-sm font-bold text-fg">No staged milestones configured</h4>
+                  <p className="text-xs text-fg-muted max-w-sm mx-auto">
                     This order is operating as a single complete deliverable for {formatPrice(order.amountTotal, order.currency)}. You can optionally divide it into staged payment phases.
                   </p>
                   <button
@@ -1065,7 +1065,7 @@ export default function OrderWorkspacePage() {
                             <Layers size={14} className="text-primary-600" />
                             Milestone Completion: {approved.length} of {milestones.length} Phases Approved ({pct}%)
                           </span>
-                          <span className="font-bold text-emerald-700">
+                          <span className="font-bold text-emerald-700 dark:text-emerald-300">
                             {formatPrice(releasedDollars, order.currency)} Released / {formatPrice(totalDollars, order.currency)} Total
                           </span>
                         </div>
@@ -1084,20 +1084,20 @@ export default function OrderWorkspacePage() {
                     {milestones.map((m) => (
                       <div
                         key={m.id}
-                        className={`border rounded-2xl p-5 transition-all bg-white ${
+                        className={`border rounded-2xl p-5 transition-all bg-surface ${
                           m.status === 'approved'
                             ? 'border-emerald-200/80 bg-emerald-50/10'
                             : m.status === 'delivered'
                             ? 'border-amber-300 shadow-sm'
                             : m.status === 'revision_requested'
                             ? 'border-rose-200 bg-rose-50/20'
-                            : 'border-gray-200 hover:border-primary-200'
+                            : 'border-border-subtle hover:border-primary-200'
                         }`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                           <div className="space-y-2 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-bold text-sm text-gray-900">
+                              <span className="font-bold text-sm text-fg">
                                 Phase #{m.milestoneIndex}: {m.title}
                               </span>
                               <span
@@ -1122,16 +1122,16 @@ export default function OrderWorkspacePage() {
                             </div>
 
                             {m.description && (
-                              <p className="text-xs text-gray-600 max-w-xl leading-relaxed">
+                              <p className="text-xs text-fg-muted max-w-xl leading-relaxed">
                                 {m.description}
                               </p>
                             )}
 
                             {/* Deliverable Notes & Link */}
                             {m.deliverableNotes && (
-                              <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 text-xs space-y-1">
-                                <span className="font-semibold text-gray-700 block">Freelancer Deliverable Notes:</span>
-                                <p className="text-gray-600">{m.deliverableNotes}</p>
+                              <div className="p-3 bg-surface-muted rounded-xl border border-border-subtle text-xs space-y-1">
+                                <span className="font-semibold text-fg block">Freelancer Deliverable Notes:</span>
+                                <p className="text-fg-muted">{m.deliverableNotes}</p>
                               </div>
                             )}
 
@@ -1149,19 +1149,19 @@ export default function OrderWorkspacePage() {
 
                             {/* Revision Feedback Notes */}
                             {m.revisionNotes && (
-                              <div className="p-3 bg-rose-50 rounded-xl border border-rose-200/60 text-xs space-y-1">
-                                <span className="font-bold text-rose-900 block">Client Revision Feedback:</span>
-                                <p className="text-rose-800">{m.revisionNotes}</p>
+                              <div className="p-3 bg-rose-50 rounded-xl border border-rose-200/60 text-xs space-y-1 dark:bg-rose-950/35 dark:border-rose-800/40">
+                                <span className="font-bold text-rose-900 block dark:text-rose-300">Client Revision Feedback:</span>
+                                <p className="text-rose-800 dark:text-rose-300">{m.revisionNotes}</p>
                               </div>
                             )}
                           </div>
 
                           <div className="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-3 shrink-0">
                             <div className="text-right">
-                              <div className="text-lg font-black text-gray-900">
+                              <div className="text-lg font-black text-fg">
                                 {formatPrice(m.amount, order.currency)}
                               </div>
-                              <span className="text-[10px] text-gray-400">Escrow Value</span>
+                              <span className="text-[10px] text-fg-muted">Escrow Value</span>
                             </div>
 
                             {/* Milestone Actions */}
@@ -1188,7 +1188,7 @@ export default function OrderWorkspacePage() {
                                       setSelectedMilestone(m);
                                       setIsMilestoneRevisionModalOpen(true);
                                     }}
-                                    className="btn-secondary btn-sm text-xs text-rose-700 hover:bg-rose-50"
+                                    className="btn-secondary btn-sm text-xs text-rose-700 hover:bg-rose-50 dark:text-rose-300"
                                   >
                                     Request Revision
                                   </button>
@@ -1216,9 +1216,9 @@ export default function OrderWorkspacePage() {
           {/* ════ TAB 3: REQUIREMENTS ════ */}
           {activeTab === 'requirements' && (
             <div className="space-y-6">
-              <div className="pb-4 border-b border-gray-100">
-                <h3 className="text-base font-bold text-gray-900">Project Requirements & Brief</h3>
-                <p className="text-xs text-gray-500">
+              <div className="pb-4 border-b border-border-subtle">
+                <h3 className="text-base font-bold text-fg">Project Requirements & Brief</h3>
+                <p className="text-xs text-fg-muted">
                   Detailed project specifications, brand assets, and target objectives provided by the client.
                 </p>
               </div>
@@ -1226,7 +1226,7 @@ export default function OrderWorkspacePage() {
               {isBuyer ? (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-bold text-fg mb-1">
                       Project Brief & Client Instructions
                     </label>
                     <textarea
@@ -1239,7 +1239,7 @@ export default function OrderWorkspacePage() {
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-fg-muted">
                       {order.requirementsSubmittedAt
                         ? `Last updated on ${formatDate(order.requirementsSubmittedAt)}`
                         : 'No requirements submitted yet. Freelancer waits for this brief.'}
@@ -1258,16 +1258,16 @@ export default function OrderWorkspacePage() {
               ) : (
                 <div>
                   {order.requirements ? (
-                    <div className="bg-gray-50 rounded-2xl p-5 border border-gray-200 text-sm text-gray-800 leading-relaxed whitespace-pre-line">
+                    <div className="bg-surface-muted rounded-2xl p-5 border border-border-subtle text-sm text-fg leading-relaxed whitespace-pre-line">
                       {order.requirements}
                     </div>
                   ) : (
                     <div className="py-12 text-center space-y-2">
-                      <div className="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl mx-auto flex items-center justify-center">
+                      <div className="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl mx-auto flex items-center justify-center dark:bg-amber-950/35">
                         <Clock size={24} />
                       </div>
-                      <h4 className="text-sm font-bold text-gray-900">Waiting for Client Requirements</h4>
-                      <p className="text-xs text-gray-500 max-w-sm mx-auto">
+                      <h4 className="text-sm font-bold text-fg">Waiting for Client Requirements</h4>
+                      <p className="text-xs text-fg-muted max-w-sm mx-auto">
                         The client has not yet submitted their project brief. You can send them a direct reminder in chat.
                       </p>
                     </div>
@@ -1280,28 +1280,28 @@ export default function OrderWorkspacePage() {
           {/* ════ TAB 4: ACTIVITY & AUDIT TRAIL ════ */}
           {activeTab === 'activity' && (
             <div className="space-y-6">
-              <div className="pb-4 border-b border-gray-100">
-                <h3 className="text-base font-bold text-gray-900">Immutable Audit Trail</h3>
-                <p className="text-xs text-gray-500">
+              <div className="pb-4 border-b border-border-subtle">
+                <h3 className="text-base font-bold text-fg">Immutable Audit Trail</h3>
+                <p className="text-xs text-fg-muted">
                   Verified log of every order lifecycle transition, escrow release, and deliverable submission.
                 </p>
               </div>
 
-              <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-200">
+              <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-border-subtle">
                 {transitions.map((t) => (
                   <div key={t.id} className="relative group">
                     <div className="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full border-2 border-white bg-primary-600 shadow-sm" />
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-gray-900">
+                        <span className="text-xs font-bold text-fg">
                           {t.reason || `Status updated to ${t.toStatus}`}
                         </span>
-                        <span className="text-[10px] text-gray-400 font-mono">
+                        <span className="text-[10px] text-fg-muted font-mono">
                           {formatDate(t.createdAt)}
                         </span>
                       </div>
-                      <p className="text-xs text-gray-500 mt-0.5">
-                        Triggered by: <span className="font-semibold text-gray-700">{t.triggeredByName || 'System'}</span>
+                      <p className="text-xs text-fg-muted mt-0.5">
+                        Triggered by: <span className="font-semibold text-fg">{t.triggeredByName || 'System'}</span>
                       </p>
                     </div>
                   </div>
@@ -1327,14 +1327,14 @@ export default function OrderWorkspacePage() {
                     <span className="text-xs font-bold uppercase tracking-wider bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full">
                       Double-Blind System
                     </span>
-                    <span className="text-xs text-gray-500 flex items-center gap-1">
+                    <span className="text-xs text-fg-muted flex items-center gap-1">
                       <Lock size={12} /> Confidential Escrow
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mt-1">
+                  <h3 className="text-lg font-bold text-fg mt-1">
                     {isBuyer ? `Rate Freelancer ${order.seller.name}` : `Rate Client ${order.buyer.name}`}
                   </h3>
-                  <p className="text-xs text-gray-600 mt-1 max-w-xl">
+                  <p className="text-xs text-fg-muted mt-1 max-w-xl">
                     Leave your honest feedback on {isBuyer ? 'Quality, Communication, and Punctuality' : 'Clarity and Collaboration'}. Feedback remains sealed and hidden until both parties review or 14 days elapse, preventing retaliatory scores.
                   </p>
                 </div>
@@ -1351,26 +1351,26 @@ export default function OrderWorkspacePage() {
 
           {/* 2. Double-Blind Sealed Vault State (User has reviewed, but counterpart hasn't, or unrevealed) */}
           {reviewStatus?.myReview && !reviewStatus?.isRevealed && (
-            <div className="bg-white border border-amber-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+            <div className="bg-surface border border-amber-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 dark:border-amber-800/40">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-subtle">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 dark:bg-amber-950/35 dark:text-amber-300">
                     <Lock size={20} />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                    <h3 className="text-base font-bold text-fg flex items-center gap-2">
                       <span>Double-Blind Feedback Sealed</span>
                       <span className="badge-amber text-[10px] px-2 py-0.5 rounded-full">Encrypted in Escrow</span>
                     </h3>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-fg-muted">
                       Your feedback is securely recorded. Neither party can view each other's rating until both complete their review.
                     </p>
                   </div>
                 </div>
 
                 <div className="text-left sm:text-right">
-                  <span className="text-xs text-gray-400 block font-medium">Auto-reveal countdown</span>
-                  <span className="text-sm font-extrabold text-amber-700">
+                  <span className="text-xs text-fg-muted block font-medium">Auto-reveal countdown</span>
+                  <span className="text-sm font-extrabold text-amber-700 dark:text-amber-300">
                     {reviewStatus.daysLeftToReveal !== undefined && reviewStatus.daysLeftToReveal > 0
                       ? `${reviewStatus.daysLeftToReveal} days remaining`
                       : 'Unlocking soon'}
@@ -1380,36 +1380,36 @@ export default function OrderWorkspacePage() {
 
               {/* Status Tracker */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-3">
+                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-3 dark:bg-emerald-950/35 dark:border-emerald-800/40">
                   <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                     ✓
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-gray-900">Your Review</p>
-                    <p className="text-[11px] text-emerald-700">Submitted & Locked in Escrow</p>
+                    <p className="text-xs font-bold text-fg">Your Review</p>
+                    <p className="text-[11px] text-emerald-700 dark:text-emerald-300">Submitted & Locked in Escrow</p>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200/70 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center shrink-0">
+                <div className="p-4 rounded-2xl bg-surface-muted border border-border-subtle flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-surface-muted text-fg-muted flex items-center justify-center shrink-0">
                     <Clock size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-gray-900">
+                    <p className="text-xs font-bold text-fg">
                       {isBuyer ? `${order.seller.name}'s Review` : `${order.buyer.name}'s Review`}
                     </p>
-                    <p className="text-[11px] text-gray-500">Awaiting submission (or auto-reveal timeout)</p>
+                    <p className="text-[11px] text-fg-muted">Awaiting submission (or auto-reveal timeout)</p>
                   </div>
                 </div>
               </div>
 
               {/* Preview of User's Own Submitted Review */}
-              <div className="bg-gray-50/70 rounded-2xl p-5 border border-gray-100 space-y-3">
+              <div className="bg-surface-muted rounded-2xl p-5 border border-border-subtle space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-fg uppercase tracking-wider">
                     Your Confidential Submission (Visible only to you)
                   </span>
-                  <span className="text-xs text-gray-400 font-medium">{formatDate(reviewStatus.myReview.createdAt)}</span>
+                  <span className="text-xs text-fg-muted font-medium">{formatDate(reviewStatus.myReview.createdAt)}</span>
                 </div>
 
                 <div className="flex items-center gap-4">
@@ -1421,24 +1421,24 @@ export default function OrderWorkspacePage() {
                         className={
                           star <= reviewStatus.myReview!.rating
                             ? 'text-amber-500 fill-amber-500'
-                            : 'text-gray-300'
+                            : 'text-slate-300 dark:text-slate-600'
                         }
                       />
                     ))}
-                    <span className="text-sm font-bold text-gray-900 ml-1">
+                    <span className="text-sm font-bold text-fg ml-1">
                       {reviewStatus.myReview.rating}.0 / 5.0
                     </span>
                   </div>
 
                   {reviewStatus.myReview.wouldRecommend !== undefined && (
-                    <span className="text-xs text-emerald-700 bg-emerald-100 font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="text-xs text-emerald-700 bg-emerald-100 font-medium px-2 py-0.5 rounded-full flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300">
                       <ThumbsUp size={12} /> {reviewStatus.myReview.wouldRecommend ? 'Recommended' : 'Not Recommended'}
                     </span>
                   )}
                 </div>
 
                 {reviewStatus.myReview.comment && (
-                  <p className="text-xs text-gray-700 italic bg-white p-3 rounded-xl border border-gray-100">
+                  <p className="text-xs text-fg italic bg-surface p-3 rounded-xl border border-border-subtle">
                     "{reviewStatus.myReview.comment}"
                   </p>
                 )}
@@ -1448,18 +1448,18 @@ export default function OrderWorkspacePage() {
 
           {/* 3. Both Reviews Revealed & Unlocked */}
           {reviewStatus?.isRevealed && (
-            <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
               <div className="flex items-center justify-between border-b pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 dark:bg-emerald-950/35 dark:text-emerald-300">
                     <Unlock size={20} />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                    <h3 className="text-base font-bold text-fg flex items-center gap-2">
                       <span>Two-Sided Reviews Unlocked & Public</span>
                       <span className="badge-green text-[10px] px-2 py-0.5 rounded-full">Verified Complete</span>
                     </h3>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-fg-muted">
                       Both parties have completed feedback. These ratings contribute to platform reputation and badges.
                     </p>
                   </div>
@@ -1469,18 +1469,18 @@ export default function OrderWorkspacePage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Buyer's Review of Seller */}
                 {reviewStatus.hasBuyerReviewed && (
-                  <div className="p-5 rounded-2xl bg-gray-50/70 border border-gray-100 space-y-3">
+                  <div className="p-5 rounded-2xl bg-surface-muted border border-border-subtle space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-primary-100 text-primary-700 font-bold flex items-center justify-center text-xs">
                           {getInitials(order.buyer.name)}
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-gray-900">{order.buyer.name} (Client)</p>
-                          <p className="text-[10px] text-gray-400">Reviewed Freelancer</p>
+                          <p className="text-xs font-bold text-fg">{order.buyer.name} (Client)</p>
+                          <p className="text-[10px] text-fg-muted">Reviewed Freelancer</p>
                         </div>
                       </div>
-                      <span className="text-[11px] text-gray-400 font-medium">
+                      <span className="text-[11px] text-fg-muted font-medium">
                         {reviewStatus.counterpartReview?.reviewType === 'BUYER_TO_SELLER'
                           ? formatDate(reviewStatus.counterpartReview.createdAt)
                           : reviewStatus.myReview?.reviewType === 'BUYER_TO_SELLER'
@@ -1503,13 +1503,13 @@ export default function OrderWorkspacePage() {
                                 <Star
                                   key={star}
                                   size={15}
-                                  className={star <= r.rating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
+                                  className={star <= r.rating ? 'text-amber-500 fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                                 />
                               ))}
                             </div>
-                            <span className="text-sm font-bold text-gray-900">{r.rating}.0</span>
+                            <span className="text-sm font-bold text-fg">{r.rating}.0</span>
                             {r.wouldRecommend && (
-                              <span className="ml-auto text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+                              <span className="ml-auto text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300">
                                 <ThumbsUp size={10} /> Recommends
                               </span>
                             )}
@@ -1517,27 +1517,27 @@ export default function OrderWorkspacePage() {
 
                           <div className="grid grid-cols-3 gap-2 py-1 text-center">
                             {r.qualityRating && (
-                              <div className="bg-white p-2 rounded-xl border border-gray-100">
-                                <span className="text-[10px] text-gray-500 block">Quality</span>
-                                <span className="text-xs font-bold text-gray-900">{r.qualityRating}.0 ★</span>
+                              <div className="bg-surface p-2 rounded-xl border border-border-subtle">
+                                <span className="text-[10px] text-fg-muted block">Quality</span>
+                                <span className="text-xs font-bold text-fg">{r.qualityRating}.0 ★</span>
                               </div>
                             )}
                             {r.communicationRating && (
-                              <div className="bg-white p-2 rounded-xl border border-gray-100">
-                                <span className="text-[10px] text-gray-500 block">Communication</span>
-                                <span className="text-xs font-bold text-gray-900">{r.communicationRating}.0 ★</span>
+                              <div className="bg-surface p-2 rounded-xl border border-border-subtle">
+                                <span className="text-[10px] text-fg-muted block">Communication</span>
+                                <span className="text-xs font-bold text-fg">{r.communicationRating}.0 ★</span>
                               </div>
                             )}
                             {r.deadlineRating && (
-                              <div className="bg-white p-2 rounded-xl border border-gray-100">
-                                <span className="text-[10px] text-gray-500 block">On-Time</span>
-                                <span className="text-xs font-bold text-gray-900">{r.deadlineRating}.0 ★</span>
+                              <div className="bg-surface p-2 rounded-xl border border-border-subtle">
+                                <span className="text-[10px] text-fg-muted block">On-Time</span>
+                                <span className="text-xs font-bold text-fg">{r.deadlineRating}.0 ★</span>
                               </div>
                             )}
                           </div>
 
                           {r.comment && (
-                            <p className="text-xs text-gray-700 italic bg-white p-3 rounded-xl border border-gray-100">
+                            <p className="text-xs text-fg italic bg-surface p-3 rounded-xl border border-border-subtle">
                               "{r.comment}"
                             </p>
                           )}
@@ -1558,7 +1558,7 @@ export default function OrderWorkspacePage() {
                                   <MessageCircle size={13} /> Respond to this review
                                 </button>
                               ) : (
-                                <div className="space-y-2 bg-white p-3 rounded-xl border border-gray-200">
+                                <div className="space-y-2 bg-surface p-3 rounded-xl border border-border-subtle">
                                   <textarea
                                     value={sellerResponseText}
                                     onChange={(e) => setSellerResponseText(e.target.value)}
@@ -1593,18 +1593,18 @@ export default function OrderWorkspacePage() {
 
                 {/* Seller's Review of Buyer */}
                 {reviewStatus.hasSellerReviewed && (
-                  <div className="p-5 rounded-2xl bg-gray-50/70 border border-gray-100 space-y-3">
+                  <div className="p-5 rounded-2xl bg-surface-muted border border-border-subtle space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">
+                        <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs dark:bg-indigo-950/35 dark:text-indigo-300">
                           {getInitials(order.seller.name)}
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-gray-900">{order.seller.name} (Freelancer)</p>
-                          <p className="text-[10px] text-gray-400">Reviewed Client</p>
+                          <p className="text-xs font-bold text-fg">{order.seller.name} (Freelancer)</p>
+                          <p className="text-[10px] text-fg-muted">Reviewed Client</p>
                         </div>
                       </div>
-                      <span className="text-[11px] text-gray-400 font-medium">
+                      <span className="text-[11px] text-fg-muted font-medium">
                         {reviewStatus.counterpartReview?.reviewType === 'SELLER_TO_BUYER'
                           ? formatDate(reviewStatus.counterpartReview.createdAt)
                           : reviewStatus.myReview?.reviewType === 'SELLER_TO_BUYER'
@@ -1627,13 +1627,13 @@ export default function OrderWorkspacePage() {
                                 <Star
                                   key={star}
                                   size={15}
-                                  className={star <= r.rating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
+                                  className={star <= r.rating ? 'text-amber-500 fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                                 />
                               ))}
                             </div>
-                            <span className="text-sm font-bold text-gray-900">{r.rating}.0</span>
+                            <span className="text-sm font-bold text-fg">{r.rating}.0</span>
                             {r.wouldRecommend && (
-                              <span className="ml-auto text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+                              <span className="ml-auto text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300">
                                 <ThumbsUp size={10} /> Recommends Client
                               </span>
                             )}
@@ -1641,21 +1641,21 @@ export default function OrderWorkspacePage() {
 
                           <div className="grid grid-cols-2 gap-2 py-1 text-center">
                             {r.clarityRating && (
-                              <div className="bg-white p-2 rounded-xl border border-gray-100">
-                                <span className="text-[10px] text-gray-500 block">Brief Clarity</span>
-                                <span className="text-xs font-bold text-gray-900">{r.clarityRating}.0 ★</span>
+                              <div className="bg-surface p-2 rounded-xl border border-border-subtle">
+                                <span className="text-[10px] text-fg-muted block">Brief Clarity</span>
+                                <span className="text-xs font-bold text-fg">{r.clarityRating}.0 ★</span>
                               </div>
                             )}
                             {r.cooperationRating && (
-                              <div className="bg-white p-2 rounded-xl border border-gray-100">
-                                <span className="text-[10px] text-gray-500 block">Cooperation</span>
-                                <span className="text-xs font-bold text-gray-900">{r.cooperationRating}.0 ★</span>
+                              <div className="bg-surface p-2 rounded-xl border border-border-subtle">
+                                <span className="text-[10px] text-fg-muted block">Cooperation</span>
+                                <span className="text-xs font-bold text-fg">{r.cooperationRating}.0 ★</span>
                               </div>
                             )}
                           </div>
 
                           {r.comment && (
-                            <p className="text-xs text-gray-700 italic bg-white p-3 rounded-xl border border-gray-100">
+                            <p className="text-xs text-fg italic bg-surface p-3 rounded-xl border border-border-subtle">
                               "{r.comment}"
                             </p>
                           )}
@@ -1672,18 +1672,18 @@ export default function OrderWorkspacePage() {
 
       {/* ──── DISPUTE & ESCALATION FOOTER ──── */}
       {!isCompleted && !isCancelled && (
-        <div className="border border-gray-200 rounded-3xl p-5 bg-gray-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="border border-border-subtle rounded-3xl p-5 bg-surface-muted flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gray-200 text-gray-600 flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-surface-muted text-fg-muted flex items-center justify-center flex-shrink-0">
               <HelpCircle size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-gray-900">
+              <p className="text-xs font-bold text-fg">
                 {order.status.toLowerCase() === 'disputed'
                   ? 'Active Dispute Case in Progress'
                   : 'Having trouble resolving an issue?'}
               </p>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-fg-muted">
                 {order.status.toLowerCase() === 'disputed'
                   ? 'Escrow is frozen while evidence is reviewed or mutual settlement is negotiated.'
                   : 'You can open a formal dispute for our 24/7 MarketForge arbitration team to step in.'}
@@ -1713,20 +1713,20 @@ export default function OrderWorkspacePage() {
       {/* 1. Deliver Work Modal */}
       {isDeliverModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-border-subtle">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-fg flex items-center gap-2">
                 <Upload size={20} className="text-primary-600" />
                 Deliver Project Work
               </h3>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Provide release notes, live URLs, repository links, or download links to your client.
               </p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Release Notes / Delivery Description *
                 </label>
                 <textarea
@@ -1740,7 +1740,7 @@ export default function OrderWorkspacePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Deliverable URL (Figma, GitHub, Demo, Drive)
                 </label>
                 <input
@@ -1753,7 +1753,7 @@ export default function OrderWorkspacePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Attachment Links
                 </label>
                 <div className="flex gap-2">
@@ -1778,7 +1778,7 @@ export default function OrderWorkspacePage() {
                     {deliveryAttachments.map((url, idx) => (
                       <span
                         key={idx}
-                        className="bg-gray-100 text-gray-700 text-xs px-2.5 py-1 rounded-lg flex items-center gap-1.5"
+                        className="bg-surface-muted text-fg text-xs px-2.5 py-1 rounded-lg flex items-center gap-1.5"
                       >
                         <span className="truncate max-w-[200px]">{url}</span>
                         <button
@@ -1826,20 +1826,20 @@ export default function OrderWorkspacePage() {
       {/* 2. Request Revision Modal */}
       {isRevisionModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-border-subtle">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-fg flex items-center gap-2">
                 <RotateCcw size={20} className="text-amber-600" />
                 Request Project Revisions
               </h3>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Be specific about what needs adjustment so the freelancer can implement your feedback quickly.
               </p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Revision Reason
                 </label>
                 <select
@@ -1856,7 +1856,7 @@ export default function OrderWorkspacePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Specific Revision Notes & Feedback *
                 </label>
                 <textarea
@@ -1900,21 +1900,21 @@ export default function OrderWorkspacePage() {
       {/* 3. Double-Blind Multi-Category Review Modal */}
       {isReviewModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 sm:p-8 space-y-5 border border-gray-100 my-8">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-xl w-full p-6 sm:p-8 space-y-5 border border-border-subtle my-8">
             <div className="text-center space-y-2">
-              <div className="w-14 h-14 bg-amber-100 text-amber-500 rounded-2xl mx-auto flex items-center justify-center shadow-sm">
+              <div className="w-14 h-14 bg-amber-100 text-amber-500 rounded-2xl mx-auto flex items-center justify-center shadow-sm dark:bg-amber-950/35">
                 <Star size={32} className="fill-amber-500" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900">
+              <h3 className="text-xl font-bold text-fg">
                 {isBuyer ? `Rate Freelancer ${order.seller.name}` : `Rate Client ${order.buyer.name}`}
               </h3>
-              <p className="text-xs text-gray-500 max-w-md mx-auto">
+              <p className="text-xs text-fg-muted max-w-md mx-auto">
                 Double-blind feedback ensures fair, unbiased reviews that build long-term reputation.
               </p>
             </div>
 
             {/* Double-Blind Escrow Notice */}
-            <div className="p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-2xl flex items-start gap-3 text-xs text-indigo-900">
+            <div className="p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-2xl flex items-start gap-3 text-xs text-indigo-900 dark:bg-indigo-950/35 dark:text-indigo-300 dark:border-indigo-800/40">
               <Lock size={16} className="text-indigo-600 shrink-0 mt-0.5" />
               <div className="leading-relaxed">
                 <span className="font-bold">Double-Blind Guarantee:</span> Your review is sealed and encrypted in escrow. {isBuyer ? order.seller.name : order.buyer.name} cannot see your ratings or comments until they also submit feedback, preventing retaliatory bias.
@@ -1923,8 +1923,8 @@ export default function OrderWorkspacePage() {
 
             <div className="space-y-5">
               {/* Overall Star Rating */}
-              <div className="bg-gray-50/80 p-4 rounded-2xl border border-gray-100 text-center space-y-2">
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+              <div className="bg-surface-muted p-4 rounded-2xl border border-border-subtle text-center space-y-2">
+                <label className="block text-xs font-bold text-fg uppercase tracking-wider">
                   Overall Experience Rating
                 </label>
                 <div className="flex items-center justify-center gap-2 py-1">
@@ -1940,13 +1940,13 @@ export default function OrderWorkspacePage() {
                         className={
                           star <= reviewRating
                             ? 'text-amber-500 fill-amber-500'
-                            : 'text-gray-300'
+                            : 'text-slate-300 dark:text-slate-600'
                         }
                       />
                     </button>
                   ))}
                 </div>
-                <span className="text-xs font-bold text-amber-700">
+                <span className="text-xs font-bold text-amber-700 dark:text-amber-300">
                   {reviewRating === 5 && 'Outstanding Experience (5 / 5)'}
                   {reviewRating === 4 && 'Very Good Experience (4 / 5)'}
                   {reviewRating === 3 && 'Average Experience (3 / 5)'}
@@ -1957,16 +1957,16 @@ export default function OrderWorkspacePage() {
 
               {/* Sub-Category Ratings for Buyer */}
               {isBuyer ? (
-                <div className="space-y-3 bg-gray-50/50 p-4 rounded-2xl border border-gray-100">
-                  <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                <div className="space-y-3 bg-surface-muted p-4 rounded-2xl border border-border-subtle">
+                  <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
                     Detailed Performance Criteria
                   </h4>
 
                   {/* Quality of Delivery */}
                   <div className="flex items-center justify-between text-xs py-1">
                     <div>
-                      <p className="font-semibold text-gray-800">Quality of Delivery</p>
-                      <p className="text-[10px] text-gray-500">Adherence to project scope & specifications</p>
+                      <p className="font-semibold text-fg">Quality of Delivery</p>
+                      <p className="text-[10px] text-fg-muted">Adherence to project scope & specifications</p>
                     </div>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -1978,7 +1978,7 @@ export default function OrderWorkspacePage() {
                         >
                           <Star
                             size={18}
-                            className={star <= qualityRating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
+                            className={star <= qualityRating ? 'text-amber-500 fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                           />
                         </button>
                       ))}
@@ -1986,10 +1986,10 @@ export default function OrderWorkspacePage() {
                   </div>
 
                   {/* Communication & Responsiveness */}
-                  <div className="flex items-center justify-between text-xs py-1 border-t border-gray-100">
+                  <div className="flex items-center justify-between text-xs py-1 border-t border-border-subtle">
                     <div>
-                      <p className="font-semibold text-gray-800">Communication</p>
-                      <p className="text-[10px] text-gray-500">Responsiveness, clarity, and regular updates</p>
+                      <p className="font-semibold text-fg">Communication</p>
+                      <p className="text-[10px] text-fg-muted">Responsiveness, clarity, and regular updates</p>
                     </div>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -2001,7 +2001,7 @@ export default function OrderWorkspacePage() {
                         >
                           <Star
                             size={18}
-                            className={star <= communicationRating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
+                            className={star <= communicationRating ? 'text-amber-500 fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                           />
                         </button>
                       ))}
@@ -2009,10 +2009,10 @@ export default function OrderWorkspacePage() {
                   </div>
 
                   {/* Deadlines & Punctuality */}
-                  <div className="flex items-center justify-between text-xs py-1 border-t border-gray-100">
+                  <div className="flex items-center justify-between text-xs py-1 border-t border-border-subtle">
                     <div>
-                      <p className="font-semibold text-gray-800">Deadlines & Punctuality</p>
-                      <p className="text-[10px] text-gray-500">Delivered within agreed milestones</p>
+                      <p className="font-semibold text-fg">Deadlines & Punctuality</p>
+                      <p className="text-[10px] text-fg-muted">Delivered within agreed milestones</p>
                     </div>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -2024,7 +2024,7 @@ export default function OrderWorkspacePage() {
                         >
                           <Star
                             size={18}
-                            className={star <= deadlineRating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
+                            className={star <= deadlineRating ? 'text-amber-500 fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                           />
                         </button>
                       ))}
@@ -2033,16 +2033,16 @@ export default function OrderWorkspacePage() {
                 </div>
               ) : (
                 /* Sub-Category Ratings for Seller Reviewing Buyer */
-                <div className="space-y-3 bg-gray-50/50 p-4 rounded-2xl border border-gray-100">
-                  <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                <div className="space-y-3 bg-surface-muted p-4 rounded-2xl border border-border-subtle">
+                  <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
                     Client Collaboration Criteria
                   </h4>
 
                   {/* Clarity of Requirements */}
                   <div className="flex items-center justify-between text-xs py-1">
                     <div>
-                      <p className="font-semibold text-gray-800">Clarity of Requirements</p>
-                      <p className="text-[10px] text-gray-500">Clear briefs, reasonable scope, and prompt assets</p>
+                      <p className="font-semibold text-fg">Clarity of Requirements</p>
+                      <p className="text-[10px] text-fg-muted">Clear briefs, reasonable scope, and prompt assets</p>
                     </div>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -2054,7 +2054,7 @@ export default function OrderWorkspacePage() {
                         >
                           <Star
                             size={18}
-                            className={star <= clarityRating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
+                            className={star <= clarityRating ? 'text-amber-500 fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                           />
                         </button>
                       ))}
@@ -2062,10 +2062,10 @@ export default function OrderWorkspacePage() {
                   </div>
 
                   {/* Respect & Cooperation */}
-                  <div className="flex items-center justify-between text-xs py-1 border-t border-gray-100">
+                  <div className="flex items-center justify-between text-xs py-1 border-t border-border-subtle">
                     <div>
-                      <p className="font-semibold text-gray-800">Respect & Cooperation</p>
-                      <p className="text-[10px] text-gray-500">Professionalism and prompt milestone approvals</p>
+                      <p className="font-semibold text-fg">Respect & Cooperation</p>
+                      <p className="text-[10px] text-fg-muted">Professionalism and prompt milestone approvals</p>
                     </div>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -2077,7 +2077,7 @@ export default function OrderWorkspacePage() {
                         >
                           <Star
                             size={18}
-                            className={star <= cooperationRating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
+                            className={star <= cooperationRating ? 'text-amber-500 fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                           />
                         </button>
                       ))}
@@ -2087,8 +2087,8 @@ export default function OrderWorkspacePage() {
               )}
 
               {/* Recommendation Choice */}
-              <div className="flex items-center justify-between p-3.5 bg-gray-50/80 rounded-2xl border border-gray-100">
-                <span className="text-xs font-bold text-gray-800">
+              <div className="flex items-center justify-between p-3.5 bg-surface-muted rounded-2xl border border-border-subtle">
+                <span className="text-xs font-bold text-fg">
                   {isBuyer ? 'Would you recommend this freelancer?' : 'Would you work with this client again?'}
                 </span>
                 <div className="flex items-center gap-2">
@@ -2098,7 +2098,7 @@ export default function OrderWorkspacePage() {
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                       wouldRecommend
                         ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
+                        : 'bg-surface text-fg-muted border border-border-subtle hover:bg-surface-muted'
                     }`}
                   >
                     <ThumbsUp size={13} /> Yes
@@ -2109,7 +2109,7 @@ export default function OrderWorkspacePage() {
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                       !wouldRecommend
                         ? 'bg-red-600 text-white shadow-sm'
-                        : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
+                        : 'bg-surface text-fg-muted border border-border-subtle hover:bg-surface-muted'
                     }`}
                   >
                     <ThumbsDown size={13} /> No
@@ -2119,7 +2119,7 @@ export default function OrderWorkspacePage() {
 
               {/* Written Feedback Textarea */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Written Feedback
                 </label>
                 <textarea
@@ -2173,20 +2173,20 @@ export default function OrderWorkspacePage() {
       {/* 4. Dispute Modal */}
       {isDisputeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-border-subtle">
             <div>
               <h3 className="text-lg font-bold text-red-600 flex items-center gap-2">
                 <AlertTriangle size={20} />
                 Open MarketForge Dispute
               </h3>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Disputes freeze the remaining escrow funds while our arbitration team reviews project logs.
               </p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Reason for Dispute
                 </label>
                 <select
@@ -2203,7 +2203,7 @@ export default function OrderWorkspacePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Detailed Explanation & Evidence *
                 </label>
                 <textarea
@@ -2248,20 +2248,20 @@ export default function OrderWorkspacePage() {
       {/* 5. Add Milestone Modal */}
       {isMilestoneModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-border-subtle">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-fg flex items-center gap-2">
                 <Layers size={20} className="text-primary-600" />
                 Add Project Milestone
               </h3>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Define a specific phase, deliverable objective, and allocated escrow amount.
               </p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Milestone Title *
                 </label>
                 <input
@@ -2275,7 +2275,7 @@ export default function OrderWorkspacePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Description & Deliverable Criteria
                 </label>
                 <textarea
@@ -2288,7 +2288,7 @@ export default function OrderWorkspacePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Allocated Escrow Amount ($) *
                 </label>
                 <input
@@ -2339,20 +2339,20 @@ export default function OrderWorkspacePage() {
       {/* 6. Deliver Milestone Modal */}
       {isDeliverMilestoneModalOpen && selectedMilestone && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-border-subtle">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-fg flex items-center gap-2">
                 <Upload size={20} className="text-primary-600" />
                 Submit Deliverable: Phase #{selectedMilestone.milestoneIndex}
               </h3>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Deliver files, links, and completion notes for: <strong>{selectedMilestone.title}</strong>
               </p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Deliverable Notes & Summary *
                 </label>
                 <textarea
@@ -2366,7 +2366,7 @@ export default function OrderWorkspacePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Deliverable / Asset Link (Optional)
                 </label>
                 <input
@@ -2413,20 +2413,20 @@ export default function OrderWorkspacePage() {
       {/* 7. Request Milestone Revision Modal */}
       {isMilestoneRevisionModalOpen && selectedMilestone && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-border-subtle">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-fg flex items-center gap-2">
                 <RotateCcw size={20} className="text-rose-600" />
                 Request Revision: Phase #{selectedMilestone.milestoneIndex}
               </h3>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Provide clear, actionable feedback for <strong>{selectedMilestone.title}</strong> so the freelancer can adjust their deliverable.
               </p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Specific Revision Notes & Requirements *
                 </label>
                 <textarea
