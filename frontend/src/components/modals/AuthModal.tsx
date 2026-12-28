@@ -193,7 +193,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
                 <ArrowLeft size={18} />
               </button>
             ) : (
-              <img src="/logo-icon.png" alt="MarketForge" className="w-9 h-9 object-contain shrink-0 rounded-lg shadow-sm" />
+              <img src="/logo-icon.webp" alt="MarketForge" width={290} height={290} className="w-9 h-9 object-contain shrink-0 rounded-lg shadow-sm" />
             )}
             <div>
               <h2 className="text-xl font-bold text-fg">

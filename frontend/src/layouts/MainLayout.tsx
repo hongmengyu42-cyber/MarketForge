@@ -262,13 +262,17 @@ export default function MainLayout() {
             <div className="flex items-center shrink-0">
               <Link to="/" className="flex items-center gap-2.5 group">
                 <img
-                  src="/logo.png"
+                  src="/logo.webp"
                   alt="MarketForge"
+                  width={907}
+                  height={180}
                   className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] dark:hidden"
                 />
                 <img
-                  src="/logo-dark.png"
+                  src="/logo-dark.webp"
                   alt="MarketForge"
+                  width={907}
+                  height={180}
                   className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] hidden dark:block"
                 />
               </Link>
@@ -799,8 +803,8 @@ export default function MainLayout() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="MarketForge" className="h-7 w-auto object-contain opacity-90 dark:hidden" />
-              <img src="/logo-dark.png" alt="MarketForge" className="h-7 w-auto object-contain opacity-90 hidden dark:block" />
+              <img src="/logo.webp" alt="MarketForge" width={907} height={180} className="h-7 w-auto object-contain opacity-90 dark:hidden" />
+              <img src="/logo-dark.webp" alt="MarketForge" width={907} height={180} className="h-7 w-auto object-contain opacity-90 hidden dark:block" />
               <span className="text-xs text-slate-300 dark:text-slate-600">|</span>
               <p className="text-xs text-fg-muted">© 2026 MarketForge. All rights reserved.</p>
             </div>
