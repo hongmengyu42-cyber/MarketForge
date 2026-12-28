@@ -2,7 +2,7 @@ name: MarketForge CI
 
 on:
   push:
-    branches: [ main, "hardening/**", "fix/**" ]
+    branches: [ main, "hardening/**", "fix/**", "frontend/**" ]
   pull_request:
     branches: [ main ]
 
@@ -64,6 +64,33 @@ jobs:
 
       - name: Build Frontend Bundle
         run: npm --prefix frontend run build
+
+  playwright:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Frontend Dependencies
+        run: npm --prefix frontend ci
+
+      - name: Build Frontend Bundle
+        run: npm --prefix frontend run build
+
+      - name: Run Playwright Visual & Axe Baselines
+        run: npm --prefix frontend run e2e
+
+      - name: Upload Playwright Report & Axe Baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/e2e/axe-baseline
+          if-no-files-found: warn
+          retention-days: 7
 
   dependency-scan:
     runs-on: ubuntu-latest

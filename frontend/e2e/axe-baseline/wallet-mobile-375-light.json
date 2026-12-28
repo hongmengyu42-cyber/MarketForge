@@ -1,0 +1,32 @@
+{
+  "name": "wallet",
+  "project": "mobile-375",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/wallet",
+  "violationCount": 1,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 7,
+      "targets": [
+        [
+          ".p-1\\.5 > .bg-primary-100.dark\\:bg-primary-950.text-primary-700"
+        ],
+        [
+          ".px-5"
+        ],
+        [
+          ".border-emerald-200\\/40"
+        ],
+        [
+          "a[href=\"/orders/1002\"]"
+        ],
+        [
+          "a[href=\"/orders/998\"]"
+        ]
+      ]
+    }
+  ]
+}

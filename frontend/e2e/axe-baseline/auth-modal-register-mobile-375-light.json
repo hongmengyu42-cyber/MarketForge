@@ -1,0 +1,66 @@
+{
+  "name": "auth-modal-register",
+  "project": "mobile-375",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/about",
+  "violationCount": 3,
+  "violations": [
+    {
+      "id": "button-name",
+      "impact": "critical",
+      "help": "Buttons must have discernible text",
+      "nodes": 1,
+      "targets": [
+        [
+          ".p-1\\.5"
+        ]
+      ]
+    },
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 5,
+      "targets": [
+        [
+          ".shadow-lg"
+        ],
+        [
+          ".border-slate-200\\/70.p-6.text-center:nth-child(1) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
+        ],
+        [
+          ".border-slate-200\\/70.p-6.text-center:nth-child(2) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
+        ],
+        [
+          ".border-slate-200\\/70.p-6.text-center:nth-child(3) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
+        ],
+        [
+          ".border-slate-200\\/70.p-6.text-center:nth-child(4) > .text-slate-400.dark\\:text-slate-500.mt-0\\.5"
+        ]
+      ]
+    },
+    {
+      "id": "region",
+      "impact": "moderate",
+      "help": "All page content should be contained by landmarks",
+      "nodes": 6,
+      "targets": [
+        [
+          ".modal-header > .gap-3.items-center.flex"
+        ],
+        [
+          ".form-group:nth-child(1)"
+        ],
+        [
+          ".form-group:nth-child(2)"
+        ],
+        [
+          ".form-group:nth-child(3)"
+        ],
+        [
+          ".my-4"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "order-disputed",
+  "project": "mobile-375",
+  "theme": "dark",
+  "url": "http://127.0.0.1:4173/orders/1005",
+  "violationCount": 2,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 19,
+      "targets": [
+        [
+          ".font-mono > span"
+        ],
+        [
+          ".text-3xl"
+        ],
+        [
+          ".uppercase.tracking-wider.text-gray-400"
+        ],
+        [
+          ".text-gray-900.font-bold.text-sm"
+        ],
+        [
+          ".grid-cols-2 > .gap-3.items-center.flex:nth-child(1) > div:nth-child(2) > .text-gray-900"
+        ]
+      ]
+    },
+    {
+      "id": "heading-order",
+      "impact": "moderate",
+      "help": "Heading levels should only increase by one",
+      "nodes": 1,
+      "targets": [
+        [
+          ".text-lg"
+        ]
+      ]
+    }
+  ]
+}

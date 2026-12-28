@@ -1,0 +1,43 @@
+{
+  "name": "order-delivered",
+  "project": "mobile-375",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/orders/1003",
+  "violationCount": 2,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 11,
+      "targets": [
+        [
+          ".p-1\\.5 > .dark\\:bg-primary-950.dark\\:text-primary-300.bg-primary-100"
+        ],
+        [
+          ".uppercase.tracking-wider.text-primary-600"
+        ],
+        [
+          ".font-mono > span"
+        ],
+        [
+          ".uppercase.tracking-wider.text-gray-400"
+        ],
+        [
+          ".btn-primary"
+        ]
+      ]
+    },
+    {
+      "id": "heading-order",
+      "impact": "moderate",
+      "help": "Heading levels should only increase by one",
+      "nodes": 1,
+      "targets": [
+        [
+          ".text-amber-900"
+        ]
+      ]
+    }
+  ]
+}

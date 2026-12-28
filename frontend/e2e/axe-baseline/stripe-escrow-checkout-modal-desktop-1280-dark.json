@@ -1,0 +1,43 @@
+{
+  "name": "stripe-escrow-checkout-modal",
+  "project": "desktop-1280",
+  "theme": "dark",
+  "url": "http://127.0.0.1:4173/listings/fullstack-spring-react-mvp",
+  "violationCount": 2,
+  "violations": [
+    {
+      "id": "button-name",
+      "impact": "critical",
+      "help": "Buttons must have discernible text",
+      "nodes": 1,
+      "targets": [
+        [
+          ".top-5"
+        ]
+      ]
+    },
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 8,
+      "targets": [
+        [
+          ".gap-1.items-center.flex > .dark\\:text-slate-500.text-gray-400"
+        ],
+        [
+          ".mb-1"
+        ],
+        [
+          ".gap-1.text-gray-600.text-xs > .font-semibold"
+        ],
+        [
+          ".gap-1.text-gray-600.text-xs > span:nth-child(3)"
+        ],
+        [
+          ".py-4"
+        ]
+      ]
+    }
+  ]
+}

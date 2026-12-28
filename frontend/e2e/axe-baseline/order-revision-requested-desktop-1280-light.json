@@ -1,0 +1,43 @@
+{
+  "name": "order-revision-requested",
+  "project": "desktop-1280",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/orders/1004",
+  "violationCount": 2,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 10,
+      "targets": [
+        [
+          ".p-1\\.5 > .dark\\:bg-primary-950.dark\\:text-primary-300.bg-primary-100"
+        ],
+        [
+          ".uppercase.tracking-wider.text-primary-600"
+        ],
+        [
+          ".font-mono > span"
+        ],
+        [
+          ".uppercase.tracking-wider.text-gray-400"
+        ],
+        [
+          ".border-primary-600 > span:nth-child(2)"
+        ]
+      ]
+    },
+    {
+      "id": "heading-order",
+      "impact": "moderate",
+      "help": "Heading levels should only increase by one",
+      "nodes": 1,
+      "targets": [
+        [
+          ".text-purple-900"
+        ]
+      ]
+    }
+  ]
+}

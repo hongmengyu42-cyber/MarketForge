@@ -80,6 +80,10 @@ uploads/*
 !uploads/.gitkeep
 backups/
 
+# ──── Playwright transient outputs (snapshots & axe baseline stay committed) ────
+frontend/playwright-report/
+frontend/test-results/
+
 # ──── IDEs & Editors ────
 .idea/
 .vscode/

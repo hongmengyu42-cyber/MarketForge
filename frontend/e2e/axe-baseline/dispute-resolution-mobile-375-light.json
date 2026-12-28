@@ -1,0 +1,43 @@
+{
+  "name": "dispute-resolution",
+  "project": "mobile-375",
+  "theme": "light",
+  "url": "http://127.0.0.1:4173/disputes/901",
+  "violationCount": 2,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": 11,
+      "targets": [
+        [
+          ".p-1\\.5 > .dark\\:bg-primary-950.dark\\:text-primary-300.bg-primary-100"
+        ],
+        [
+          ".inline-flex"
+        ],
+        [
+          ".font-mono.text-gray-400"
+        ],
+        [
+          ".w-10.h-10.bg-primary-100"
+        ],
+        [
+          ".border-emerald-100.text-center.p-4:nth-child(1) > .text-gray-400.mt-0\\.5.text-\\[10px\\]"
+        ]
+      ]
+    },
+    {
+      "id": "heading-order",
+      "impact": "moderate",
+      "help": "Heading levels should only increase by one",
+      "nodes": 1,
+      "targets": [
+        [
+          ".p-6.space-y-4.rounded-3xl > .pb-3"
+        ]
+      ]
+    }
+  ]
+}
