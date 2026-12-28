@@ -22,6 +22,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByStripePaymentIntentId(String stripePaymentIntentId);
 
+    Optional<Order> findByStripeChargeId(String stripeChargeId);
+
+    Optional<Order> findByStripeDisputeId(String stripeDisputeId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM Order o WHERE o.id = :id")
     Optional<Order> findByIdForUpdate(@Param("id") Long id);
@@ -62,8 +66,19 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT COALESCE(SUM(o.amountTotal), 0) FROM Order o WHERE o.buyer.id = :buyerId AND o.status IN ('RELEASED', 'PAID_OUT')")
     Long sumSpentByBuyerId(@Param("buyerId") Long buyerId);
 
-    @Query("SELECT o.id FROM Order o WHERE o.status = 'PENDING_PAYMENT' AND o.paymentExpiresAt IS NOT NULL AND o.paymentExpiresAt <= :now")
-    List<Long> findExpiredPendingPaymentOrderIds(@Param("now") LocalDateTime now);
+    @Query(value = """
+            SELECT id FROM orders
+            WHERE refund_status = 'PENDING_STRIPE_REFUND'
+              AND stripe_payment_intent_id IS NOT NULL
+              AND refund_retry_count < :maxRetries
+              AND id NOT IN (:excludedIds)
+            ORDER BY updated_at ASC, id ASC
+            FOR UPDATE SKIP LOCKED
+            LIMIT 1
+            """, nativeQuery = true)
+    Optional<Long> claimNextPendingStripeRefundOrder(
+            @Param("maxRetries") int maxRetries,
+            @Param("excludedIds") List<Long> excludedIds);
 
     @Query(value = """
             SELECT id FROM orders

@@ -100,6 +100,23 @@ public class Order {
     @Column(name = "stripe_charge_id")
     private String stripeChargeId;
 
+    @Column(name = "stripe_refund_id", unique = true)
+    private String stripeRefundId;
+
+    @Column(name = "stripe_dispute_id", unique = true)
+    private String stripeDisputeId;
+
+    @Column(name = "chargeback_status", nullable = false, length = 32)
+    @Builder.Default
+    private String chargebackStatus = "NONE";
+
+    @Column(name = "refund_retry_count", nullable = false)
+    @Builder.Default
+    private Integer refundRetryCount = 0;
+
+    @Column(name = "refund_last_error", length = 500)
+    private String refundLastError;
+
     // Timeline
     @Column(name = "delivered_at")
     private LocalDateTime deliveredAt;

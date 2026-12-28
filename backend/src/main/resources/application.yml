@@ -71,6 +71,10 @@ marketforge:
     warning-sweep-ms: ${SCHEDULER_WARNING_SWEEP_MS:3600000}
   payments:
     mock-enabled: ${MOCK_PAYMENTS_ENABLED:false}
+  stripe:
+    refund-max-retries: ${STRIPE_REFUND_MAX_RETRIES:5}
+    refund-sweep-ms: ${STRIPE_REFUND_SWEEP_MS:60000}
+    reconciliation-cron: ${STRIPE_RECONCILIATION_CRON:0 0 2 * * *}
   locking:
     timeout-ms: ${DB_LOCK_TIMEOUT_MS:2000}
 
