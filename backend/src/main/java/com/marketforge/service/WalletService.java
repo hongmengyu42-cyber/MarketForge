@@ -56,6 +56,9 @@ public class WalletService {
     private final NotificationService notificationService;
     private final EmailService emailService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.marketforge.config.FeatureFlagsProperties featureFlags;
+
     @Value("${stripe.api-key:sk_test_placeholder}")
     private String stripeApiKey;
 
@@ -79,7 +82,8 @@ public class WalletService {
             throw new PaymentGatewayException("STRIPE_NOT_CONFIGURED",
                     "Stripe API key is not configured and mock payments are disabled");
         }
-        if (!"STRIPE_CONNECT".equals(method) && !mockPaymentsEnabled) {
+        boolean nonStripeEnabled = featureFlags != null && featureFlags.isNonStripePayoutsEnabled();
+        if (!"STRIPE_CONNECT".equals(method) && !nonStripeEnabled) {
             throw new BusinessException("UNSUPPORTED_PAYOUT_METHOD",
                     "External payout method " + method + " is not enabled; use STRIPE_CONNECT.");
         }

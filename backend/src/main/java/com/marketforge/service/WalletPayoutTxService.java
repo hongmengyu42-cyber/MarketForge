@@ -277,7 +277,7 @@ public class WalletPayoutTxService {
                 .currency(MoneyMath.LAUNCH_CURRENCY)
                 .stripeConnected(stripeConnected)
                 .stripeAccountId(stripeAccountId)
-                .defaultPayoutMethod(stripeConnected ? "STRIPE_CONNECT" : "BANK_TRANSFER")
+                .defaultPayoutMethod("STRIPE_CONNECT")
                 .transactions(transactions)
                 .payoutRequests(payoutResponses)
                 .build();

@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.Map;
 
+import org.springframework.test.context.TestPropertySource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -19,6 +20,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Each test asserts CURRENT production behavior via HTTP on Testcontainers PostgreSQL and records
  * the future Phase 1b slice that removes the bypass.
  */
+@TestPropertySource(properties = {
+        "marketforge.features.milestones-enabled=true"
+})
 class FreeOrderBypassCharacterizationTest extends CharacterizationHttpTestSupport {
 
     @AfterEach

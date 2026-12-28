@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Records exact minor-unit math, ledger entries, status transitions, auto-release, dispute verdicts,
  * and illegal state-transition handling WITHOUT modifying production code.
  */
+@TestPropertySource(properties = {
+        "marketforge.features.milestones-enabled=true",
+        "marketforge.features.custom-split-disputes-enabled=true"
+})
 class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSupport {
 
     @AfterEach

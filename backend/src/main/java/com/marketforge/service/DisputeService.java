@@ -35,6 +35,9 @@ public class DisputeService {
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.marketforge.config.FeatureFlagsProperties featureFlags;
+
     @Transactional
     public DisputeResponse createDispute(User user, CreateDisputeRequest req) {
         lockTimeoutService.applyLockTimeout();
@@ -412,6 +415,10 @@ public class DisputeService {
                 ledgerService.recordOrderCompletion(order);
             }
             case "split_50_50" -> {
+                if (featureFlags != null && !featureFlags.isCustomSplitDisputesEnabled()) {
+                    throw new BusinessException("FEATURE_DISABLED",
+                            "Split dispute verdicts are currently disabled; choose refund_buyer or payout_seller.");
+                }
                 Order.OrderStatus prev = orderStateMachine.requireTransition(order, Order.OrderStatus.RELEASED, OrderStateMachine.ActorType.ADMIN);
                 buyerRefund = total / 2;
                 sellerPayout = total - buyerRefund;
@@ -426,6 +433,10 @@ public class DisputeService {
                 ledgerService.recordDisputeSettlement(order, dispute.getId(), buyerRefund, sellerPayout);
             }
             case "custom_split" -> {
+                if (featureFlags != null && !featureFlags.isCustomSplitDisputesEnabled()) {
+                    throw new BusinessException("FEATURE_DISABLED",
+                            "Custom split dispute verdicts are currently disabled; choose refund_buyer or payout_seller.");
+                }
                 buyerRefund = req.getCustomBuyerRefundAmount() != null ? req.getCustomBuyerRefundAmount() : 0L;
                 sellerPayout = req.getCustomSellerPayoutAmount() != null ? req.getCustomSellerPayoutAmount() : 0L;
                 if (buyerRefund + sellerPayout > total) {

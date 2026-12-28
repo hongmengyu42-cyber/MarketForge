@@ -79,6 +79,14 @@ marketforge:
     warning-sweep-ms: ${SCHEDULER_WARNING_SWEEP_MS:3600000}
   payments:
     mock-enabled: ${MOCK_PAYMENTS_ENABLED:false}
+  features:
+    ip-certificate-enabled: ${FEATURE_IP_CERTIFICATE_ENABLED:false}
+    assessments-enabled: ${FEATURE_ASSESSMENTS_ENABLED:false}
+    non-stripe-payouts-enabled: ${FEATURE_NON_STRIPE_PAYOUTS_ENABLED:false}
+    milestones-enabled: ${FEATURE_MILESTONES_ENABLED:false}
+    blind-review-auto-reveal-enabled: ${FEATURE_BLIND_REVIEW_AUTO_REVEAL_ENABLED:false}
+    top-rated-auto-promotion-enabled: ${FEATURE_TOP_RATED_AUTO_PROMOTION_ENABLED:false}
+    custom-split-disputes-enabled: ${FEATURE_CUSTOM_SPLIT_DISPUTES_ENABLED:false}
   stripe:
     refund-max-retries: ${STRIPE_REFUND_MAX_RETRIES:5}
     refund-sweep-ms: ${STRIPE_REFUND_SWEEP_MS:60000}

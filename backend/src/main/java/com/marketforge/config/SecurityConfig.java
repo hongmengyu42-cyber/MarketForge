@@ -81,6 +81,7 @@ public class SecurityConfig {
                     "/api/v1/seller/listings", "/api/v1/seller/profile",
                     "/api/v1/seller/dashboard", "/api/v1/seller/analytics").authenticated()
                 .requestMatchers(HttpMethod.GET,
+                    "/api/v1/config/features",
                     "/api/v1/listings", "/api/v1/listings/**",
                     "/api/v1/categories", "/api/v1/skills",
                     "/api/v1/sellers/**", "/api/v1/seller/{id:\\d+}", "/api/v1/search/**",

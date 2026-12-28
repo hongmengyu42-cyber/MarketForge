@@ -12,6 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.test.context.TestPropertySource;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -36,6 +37,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * - PENDING_PAYMENT expiry releasing CustomOffer & JobPost/JobProposal locks
  * - Universal ledger invariants verified after every test
  */
+@TestPropertySource(properties = {
+        "marketforge.features.milestones-enabled=true",
+        "marketforge.features.custom-split-disputes-enabled=true"
+})
 class OrderStateMachineIntegrationTest extends CharacterizationHttpTestSupport {
 
     @Autowired

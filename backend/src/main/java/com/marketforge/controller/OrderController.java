@@ -1,9 +1,11 @@
 package com.marketforge.controller;
 
+import com.marketforge.config.FeatureFlagsProperties;
 import com.marketforge.dto.request.*;
 import com.marketforge.dto.response.ApiResponse;
 import com.marketforge.dto.response.OrderResponse;
 import com.marketforge.entity.User;
+import com.marketforge.exception.FeatureDisabledException;
 import com.marketforge.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class OrderController {
 
     private final OrderService orderService;
+    private final FeatureFlagsProperties featureFlags;
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<OrderResponse>>> getOrders(
@@ -77,6 +80,9 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> addMilestone(
             @AuthenticationPrincipal User currentUser, @PathVariable Long id,
             @Valid @RequestBody CreateMilestoneRequest request) {
+        if (!featureFlags.isMilestonesEnabled()) {
+            throw new FeatureDisabledException("milestones");
+        }
         return ResponseEntity.ok(ApiResponse.success("Milestone created",
                 orderService.addMilestone(currentUser, id, request)));
     }
@@ -86,6 +92,9 @@ public class OrderController {
             @AuthenticationPrincipal User currentUser, @PathVariable Long id,
             @PathVariable Long milestoneId,
             @Valid @RequestBody DeliverOrderRequest request) {
+        if (!featureFlags.isMilestonesEnabled()) {
+            throw new FeatureDisabledException("milestones");
+        }
         return ResponseEntity.ok(ApiResponse.success("Milestone deliverable submitted",
                 orderService.deliverMilestone(currentUser, id, milestoneId, request)));
     }
@@ -95,6 +104,9 @@ public class OrderController {
             @AuthenticationPrincipal User currentUser, @PathVariable Long id,
             @PathVariable Long milestoneId,
             @Valid @RequestBody RequestRevisionRequest request) {
+        if (!featureFlags.isMilestonesEnabled()) {
+            throw new FeatureDisabledException("milestones");
+        }
         return ResponseEntity.ok(ApiResponse.success("Milestone revision requested",
                 orderService.requestMilestoneRevision(currentUser, id, milestoneId, request)));
     }
@@ -103,6 +115,9 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> approveMilestone(
             @AuthenticationPrincipal User currentUser, @PathVariable Long id,
             @PathVariable Long milestoneId) {
+        if (!featureFlags.isMilestonesEnabled()) {
+            throw new FeatureDisabledException("milestones");
+        }
         return ResponseEntity.ok(ApiResponse.success("Milestone approved",
                 orderService.approveMilestone(currentUser, id, milestoneId)));
     }

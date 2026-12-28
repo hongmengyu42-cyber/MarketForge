@@ -35,7 +35,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * - Failure Micrometer metrics increment on failed order processing
  */
 @TestPropertySource(properties = {
-        "marketforge.scheduler.batch-size=3"
+        "marketforge.scheduler.batch-size=3",
+        "marketforge.features.blind-review-auto-reveal-enabled=true"
 })
 class OrderSchedulerHardeningIntegrationTest extends CharacterizationHttpTestSupport {
 

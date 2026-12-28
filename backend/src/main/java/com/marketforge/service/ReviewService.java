@@ -42,6 +42,9 @@ public class ReviewService {
     @Autowired(required = false)
     private MeterRegistry meterRegistry;
 
+    @Autowired(required = false)
+    private com.marketforge.config.FeatureFlagsProperties featureFlags;
+
     @Value("${marketforge.scheduler.batch-size:50}")
     private int batchSize;
 
@@ -159,15 +162,18 @@ public class ReviewService {
 
         List<Review> reviews = reviewRepository.findByOrderId(orderId);
 
-        // Check if any review has reached 14-day auto-reveal expiration
+        // Check if any review has reached 14-day auto-reveal expiration (only when flag is ON)
         LocalDateTime now = LocalDateTime.now();
+        boolean autoRevealEnabled = featureFlags != null && featureFlags.isBlindReviewAutoRevealEnabled();
         boolean hasExpiredReview = false;
-        for (Review r : reviews) {
-            if (!Boolean.TRUE.equals(r.getIsRevealed()) && r.getAutoRevealAt() != null && now.isAfter(r.getAutoRevealAt())) {
-                r.setIsRevealed(true);
-                r.setRevealedAt(now);
-                reviewRepository.save(r);
-                hasExpiredReview = true;
+        if (autoRevealEnabled) {
+            for (Review r : reviews) {
+                if (!Boolean.TRUE.equals(r.getIsRevealed()) && r.getAutoRevealAt() != null && now.isAfter(r.getAutoRevealAt())) {
+                    r.setIsRevealed(true);
+                    r.setRevealedAt(now);
+                    reviewRepository.save(r);
+                    hasExpiredReview = true;
+                }
             }
         }
         if (hasExpiredReview) {
@@ -191,11 +197,13 @@ public class ReviewService {
 
         LocalDateTime autoRevealAt = null;
         Long daysLeftToReveal = null;
-        for (Review r : reviews) {
-            if (!Boolean.TRUE.equals(r.getIsRevealed()) && r.getAutoRevealAt() != null) {
-                autoRevealAt = r.getAutoRevealAt();
-                daysLeftToReveal = Math.max(0, java.time.Duration.between(now, autoRevealAt).toDays());
-                break;
+        if (autoRevealEnabled) {
+            for (Review r : reviews) {
+                if (!Boolean.TRUE.equals(r.getIsRevealed()) && r.getAutoRevealAt() != null) {
+                    autoRevealAt = r.getAutoRevealAt();
+                    daysLeftToReveal = Math.max(0, java.time.Duration.between(now, autoRevealAt).toDays());
+                    break;
+                }
             }
         }
 
@@ -229,7 +237,8 @@ public class ReviewService {
 
         SellerProfile profile = sellerProfileRepository.findByUserId(sellerId).orElse(null);
         String sellerName = profile != null ? profile.getDisplayName() : "Seller";
-        Boolean isTopRated = profile != null ? Boolean.TRUE.equals(profile.getIsTopRated()) : false;
+        boolean topRatedEnabled = featureFlags != null && featureFlags.isTopRatedAutoPromotionEnabled();
+        Boolean isTopRated = topRatedEnabled && profile != null && Boolean.TRUE.equals(profile.getIsTopRated());
         Integer completedCount = profile != null ? profile.getCompletedOrdersCount() : 0;
 
         Map<Integer, Long> distribution = new HashMap<>();
@@ -274,6 +283,9 @@ public class ReviewService {
 
     @Scheduled(fixedRateString = "${marketforge.scheduler.warning-sweep-ms:3600000}")
     public void autoRevealExpiredReviews() {
+        if (featureFlags != null && !featureFlags.isBlindReviewAutoRevealEnabled()) {
+            return;
+        }
         LocalDateTime now = LocalDateTime.now();
         List<Long> excludedIds = new ArrayList<>();
         excludedIds.add(-1L);
@@ -339,11 +351,13 @@ public class ReviewService {
             profile.setAvgDeadlineRating(avgDeadline != null ? Math.round(avgDeadline * 100.0) / 100.0 : null);
             profile.setRecommendationRate(Math.round(recRate * 10.0) / 10.0);
 
-            int completed = profile.getCompletedOrdersCount() != null ? profile.getCompletedOrdersCount() : 0;
-            boolean isTopRated = completed >= 5
-                    && avgRating != null && avgRating >= 4.8
-                    && (recRate >= 90.0);
-            profile.setIsTopRated(isTopRated);
+            if (featureFlags != null && featureFlags.isTopRatedAutoPromotionEnabled()) {
+                int completed = profile.getCompletedOrdersCount() != null ? profile.getCompletedOrdersCount() : 0;
+                boolean isTopRated = completed >= 5
+                        && avgRating != null && avgRating >= 4.8
+                        && (recRate >= 90.0);
+                profile.setIsTopRated(isTopRated);
+            }
 
             sellerProfileRepository.save(profile);
         });

@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.test.context.TestPropertySource;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,6 +25,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * - Configurable min order amount (1000 cents / $10.00) enforced across all creation paths -> 422
  * - Fee deducted from amount (no buyer surcharge) using HALF_UP minor units + snapshot rate
  */
+@TestPropertySource(properties = {
+        "marketforge.features.custom-split-disputes-enabled=true"
+})
 class MoneyValidationIntegrationTest extends CharacterizationHttpTestSupport {
 
     @Autowired
