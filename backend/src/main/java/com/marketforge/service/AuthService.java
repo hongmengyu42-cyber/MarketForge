@@ -38,11 +38,17 @@ public class AuthService {
     private final EmailService emailService;
     private final RefreshTokenService refreshTokenService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private PlatformControlService platformControlService;
+
     /**
      * Register a new user. Does NOT issue an access token until email is verified.
      */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        if (platformControlService != null) {
+            platformControlService.enforceInviteAccess(request.getEmail(), request.getInviteCode());
+        }
         if (userRepository.existsByEmail(request.getEmail().toLowerCase().trim())) {
             throw new BusinessException("EMAIL_TAKEN", "An account with this email already exists");
         }
@@ -145,6 +151,9 @@ public class AuthService {
             userRepository.save(user);
             log.info("User logged in via Google: id={}", user.getId());
         } else {
+            if (platformControlService != null) {
+                platformControlService.enforceInviteAccess(email, request.getInviteCode());
+            }
             // Register new user via Google
             user = User.builder()
                     .name(StringUtils.hasText(googleUser.name()) ? googleUser.name() : email.split("@")[0])

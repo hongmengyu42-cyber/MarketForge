@@ -32,6 +32,9 @@ public class PaymentService {
     @Autowired(required = false)
     private MeterRegistry meterRegistry;
 
+    @Autowired(required = false)
+    private PlatformControlService platformControlService;
+
     @Value("${stripe.api-key:sk_test_placeholder}")
     private String stripeApiKey;
 
@@ -45,10 +48,16 @@ public class PaymentService {
     private boolean mockPaymentsEnabled;
 
     public PaymentIntentResponse createPaymentIntent(User buyer, CreatePaymentIntentRequest req) {
+        if (platformControlService != null) {
+            platformControlService.requirePaymentsNotPaused();
+        }
         if (req.getAmount() == null || req.getAmount() <= 0) {
             throw new BusinessException("INVALID_AMOUNT", "Amount must be greater than 0 cents");
         }
         String currency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
+        if (platformControlService != null && req.getOrderId() == null) {
+            platformControlService.enforceBuyerDailyCap(buyer.getId(), req.getAmount());
+        }
 
         OrderPaymentTxService.OrderSummaryForIntent summary;
         if (req.getOrderId() != null) {

@@ -59,6 +59,9 @@ public class WalletService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.marketforge.config.FeatureFlagsProperties featureFlags;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private PlatformControlService platformControlService;
+
     @Value("${stripe.api-key:sk_test_placeholder}")
     private String stripeApiKey;
 
@@ -76,6 +79,9 @@ public class WalletService {
     }
 
     public WalletResponse requestPayout(User user, CreatePayoutRequest req) {
+        if (platformControlService != null) {
+            platformControlService.requirePaymentsNotPaused();
+        }
         String method = req.getPayoutMethod().toUpperCase();
         boolean hasStripeKey = hasConfiguredStripeKey();
         if (!hasStripeKey && !mockPaymentsEnabled) {

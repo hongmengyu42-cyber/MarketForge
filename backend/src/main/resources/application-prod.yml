@@ -79,6 +79,13 @@ springdoc:
 marketforge:
   payments:
     mock-enabled: false
+  launch:
+    payments-paused: ${PAYMENTS_PAUSED:false}
+    max-order-amount-cents: ${MAX_ORDER_AMOUNT_CENTS:100000}
+    max-user-daily-volume-cents: ${MAX_USER_DAILY_VOLUME_CENTS:200000}
+    invite-only-enabled: ${INVITE_ONLY_ENABLED:true}
+    allowed-emails: ${ALLOWED_EMAILS:}
+    invite-code: ${INVITE_CODE:}
 
 management:
   endpoints:

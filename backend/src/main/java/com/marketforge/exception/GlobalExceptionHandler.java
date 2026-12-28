@@ -28,6 +28,30 @@ import java.util.Map;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(PaymentsPausedException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handlePaymentsPaused(PaymentsPausedException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message(ex.getMessage())
+                        .data(Map.of("error", "PAYMENTS_PAUSED"))
+                        .build());
+    }
+
+    @ExceptionHandler(TransactionLimitExceededException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleTransactionLimit(TransactionLimitExceededException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .message(ex.getMessage())
+                        .data(Map.of(
+                                "error", ex.getCode(),
+                                "limitCents", ex.getLimitCents(),
+                                "actualCents", ex.getActualCents()
+                        ))
+                        .build());
+    }
+
     @ExceptionHandler(FeatureDisabledException.class)
     public ResponseEntity<ApiResponse<Map<String, Object>>> handleFeatureDisabled(FeatureDisabledException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)

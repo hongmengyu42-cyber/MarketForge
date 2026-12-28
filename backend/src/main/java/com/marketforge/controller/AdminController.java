@@ -37,6 +37,23 @@ public class AdminController {
     private final OrderService orderService;
     private final NotificationService notificationService;
     private final PayoutRequestRepository payoutRequestRepository;
+    private final com.marketforge.service.PlatformControlService platformControlService;
+
+    @GetMapping("/controls")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getControls() {
+        return ResponseEntity.ok(ApiResponse.success(platformControlService.getControlsSnapshot()));
+    }
+
+    @PostMapping("/controls/payments-pause")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> togglePaymentsPause(
+            @AuthenticationPrincipal User admin,
+            @RequestBody Map<String, Object> body) {
+        boolean paused = body != null && Boolean.parseBoolean(String.valueOf(body.getOrDefault("paused", false)));
+        String reason = body != null && body.get("reason") != null ? String.valueOf(body.get("reason")) : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                paused ? "New payments and payouts paused" : "Payments and payouts resumed",
+                platformControlService.setPaymentsPaused(admin, paused, reason)));
+    }
 
     @GetMapping("/dashboard/stats")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getDashboardStats() {

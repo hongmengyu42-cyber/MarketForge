@@ -91,6 +91,13 @@ marketforge:
     refund-max-retries: ${STRIPE_REFUND_MAX_RETRIES:5}
     refund-sweep-ms: ${STRIPE_REFUND_SWEEP_MS:60000}
     reconciliation-cron: ${STRIPE_RECONCILIATION_CRON:0 0 2 * * *}
+  launch:
+    payments-paused: ${PAYMENTS_PAUSED:false}
+    max-order-amount-cents: ${MAX_ORDER_AMOUNT_CENTS:100000}
+    max-user-daily-volume-cents: ${MAX_USER_DAILY_VOLUME_CENTS:200000}
+    invite-only-enabled: ${INVITE_ONLY_ENABLED:false}
+    allowed-emails: ${ALLOWED_EMAILS:}
+    invite-code: ${INVITE_CODE:}
   locking:
     timeout-ms: ${DB_LOCK_TIMEOUT_MS:2000}
 
