@@ -4,6 +4,7 @@ import com.marketforge.dto.request.SubmitAssessmentRequest;
 import com.marketforge.dto.response.*;
 import com.marketforge.entity.User;
 import com.marketforge.service.SkillAssessmentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,8 +28,9 @@ public class SkillAssessmentController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<SkillAssessmentDetailResponse>> getAssessmentDetail(
+            @AuthenticationPrincipal User user,
             @PathVariable Long id) {
-        SkillAssessmentDetailResponse detail = assessmentService.getAssessmentForTest(id);
+        SkillAssessmentDetailResponse detail = assessmentService.getAssessmentForTest(user, id);
         return ResponseEntity.ok(ApiResponse.success(detail));
     }
 
@@ -36,7 +38,7 @@ public class SkillAssessmentController {
     public ResponseEntity<ApiResponse<AssessmentResultResponse>> submitAssessment(
             @AuthenticationPrincipal User user,
             @PathVariable Long id,
-            @RequestBody SubmitAssessmentRequest request) {
+            @Valid @RequestBody SubmitAssessmentRequest request) {
         AssessmentResultResponse result = assessmentService.submitAssessment(user, id, request);
         return ResponseEntity.ok(ApiResponse.success(result.getFeedbackMessage(), result));
     }

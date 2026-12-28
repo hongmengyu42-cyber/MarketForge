@@ -45,19 +45,24 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
+            .headers(headers -> headers
+                .contentTypeOptions(c -> {})
+                .frameOptions(f -> f.deny())
+                .httpStrictTransportSecurity(h -> h.includeSubDomains(true).maxAgeInSeconds(31536000))
+                .referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter(
+                        "Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
+                .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
+            )
             .cors(cors -> cors.configurationSource(request -> {
                 List<String> origins = Arrays.stream(allowedOriginsRaw.split(","))
                         .map(String::trim)
-                        .filter(s -> !s.isBlank())
+                        .filter(s -> !s.isBlank() && !s.equals("*"))
                         .toList();
                 CorsConfiguration corsConfig = new CorsConfiguration();
-                if (origins.contains("*")) {
-                    corsConfig.addAllowedOriginPattern("*");
-                } else {
-                    corsConfig.setAllowedOrigins(origins);
-                }
+                corsConfig.setAllowedOrigins(origins);
                 corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-                corsConfig.setAllowedHeaders(List.of("*"));
+                corsConfig.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
                 corsConfig.setAllowCredentials(true);
                 corsConfig.setMaxAge(3600L);
                 return corsConfig;

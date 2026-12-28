@@ -17,6 +17,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
@@ -31,7 +33,7 @@ public class DeliverableVaultService {
     private final OrderDeliveryRepository deliveryRepository;
     private final OrderMilestoneRepository milestoneRepository;
 
-    @Value("${jwt.secret:marketforge-super-secret-key-please-change-in-production-2026}")
+    @Value("${vault.secret:${jwt.secret:}}")
     private String vaultSecret;
 
     @Transactional(readOnly = true)
@@ -133,11 +135,15 @@ public class DeliverableVaultService {
             throw new BusinessException("FORBIDDEN", "You are not authorized to generate vault tokens for this order");
         }
 
+        if (vaultSecret == null || vaultSecret.isBlank()) {
+            throw new IllegalStateException("Vault signing secret is not configured");
+        }
         long expiresAt = System.currentTimeMillis() + (60 * 60 * 1000); // 60 minutes
         String tokenPayload = orderId + "|" + user.getId() + "|" + expiresAt + "|" + (assetUrl != null ? assetUrl : "");
-        String signature = computeSha256(tokenPayload + ":" + vaultSecret);
+        String signature = computeHmacSha256(tokenPayload, vaultSecret);
 
-        String signedToken = Base64.getUrlEncoder().encodeToString((tokenPayload + "|" + signature).getBytes(StandardCharsets.UTF_8));
+        String signedToken = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString((tokenPayload + "|" + signature).getBytes(StandardCharsets.UTF_8));
 
         return Map.of(
                 "token", signedToken,
@@ -145,6 +151,17 @@ public class DeliverableVaultService {
                 "orderNumber", order.getOrderNumber(),
                 "assetUrl", assetUrl != null ? assetUrl : ""
         );
+    }
+
+    private String computeHmacSha256(String data, String secret) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] hash = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to sign vault token", e);
+        }
     }
 
     private String computeSha256(String input) {

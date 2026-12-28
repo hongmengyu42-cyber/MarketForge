@@ -1,9 +1,11 @@
 package com.marketforge.controller;
 
+import com.marketforge.dto.request.GenerateVaultTokenRequest;
 import com.marketforge.dto.response.ApiResponse;
 import com.marketforge.dto.response.IpCertificateResponse;
 import com.marketforge.entity.User;
 import com.marketforge.service.DeliverableVaultService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,11 +31,9 @@ public class DeliverableVaultController {
     @PostMapping("/token")
     public ResponseEntity<ApiResponse<Map<String, Object>>> generateVaultToken(
             @AuthenticationPrincipal User currentUser,
-            @RequestBody Map<String, Object> req) {
-        Long orderId = Long.valueOf(req.get("orderId").toString());
-        String assetUrl = req.get("assetUrl") != null ? req.get("assetUrl").toString() : null;
+            @Valid @RequestBody GenerateVaultTokenRequest req) {
         return ResponseEntity.ok(ApiResponse.success(
                 "Secure vault token generated",
-                vaultService.generateSecureVaultToken(currentUser, orderId, assetUrl)));
+                vaultService.generateSecureVaultToken(currentUser, req.getOrderId(), req.getAssetUrl())));
     }
 }

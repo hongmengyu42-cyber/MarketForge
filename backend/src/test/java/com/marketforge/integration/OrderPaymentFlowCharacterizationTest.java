@@ -483,8 +483,9 @@ class OrderPaymentFlowCharacterizationTest extends CharacterizationHttpTestSuppo
                 .buyer(buyer).seller(seller).listing(listing)
                 .amountTotal(4_000L).platformFeeAmount(400L).sellerPayoutAmount(3_600L)
                 .currency("usd").status(Order.OrderStatus.PENDING_PAYMENT).build());
+        // Phase 2-2: unauthorized cancel now returns HTTP 403 FORBIDDEN (was 400 BAD_REQUEST in 1b)
         assertThat(postJson("/api/v1/orders/" + pendingOrder.getId() + "/cancel", seller, null).getStatusCode())
-                .isEqualTo(HttpStatus.BAD_REQUEST);
+                .isEqualTo(HttpStatus.FORBIDDEN);
         Map<String, Long> beforePendingCancel = snapshotAccountBalances();
         ResponseEntity<JsonNode> buyerCancelPending = postJson("/api/v1/orders/" + pendingOrder.getId() + "/cancel", buyer, null);
         assertThat(buyerCancelPending.getStatusCode()).isEqualTo(HttpStatus.OK);

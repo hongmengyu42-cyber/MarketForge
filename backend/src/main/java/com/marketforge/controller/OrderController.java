@@ -53,7 +53,7 @@ public class OrderController {
     @PostMapping("/{id}/deliver")
     public ResponseEntity<ApiResponse<OrderResponse>> deliverOrder(
             @AuthenticationPrincipal User currentUser, @PathVariable Long id,
-            @RequestBody DeliverOrderRequest request) {
+            @Valid @RequestBody DeliverOrderRequest request) {
         return ResponseEntity.ok(ApiResponse.success("Work delivered successfully",
                 orderService.deliverOrder(currentUser, id, request)));
     }
@@ -85,7 +85,7 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> deliverMilestone(
             @AuthenticationPrincipal User currentUser, @PathVariable Long id,
             @PathVariable Long milestoneId,
-            @RequestBody DeliverOrderRequest request) {
+            @Valid @RequestBody DeliverOrderRequest request) {
         return ResponseEntity.ok(ApiResponse.success("Milestone deliverable submitted",
                 orderService.deliverMilestone(currentUser, id, milestoneId, request)));
     }
