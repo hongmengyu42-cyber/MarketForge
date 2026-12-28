@@ -74,7 +74,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="w-full bg-white dark:bg-slate-950">
+    <div className="w-full bg-surface">
       {/* ──── Hero Section ──── */}
       <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white dark:from-slate-900/90 dark:via-slate-900 dark:to-slate-950 pt-16 pb-20 lg:pt-24 lg:pb-28 border-b border-slate-100 dark:border-slate-800">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -148,7 +148,7 @@ export default function AboutPage() {
       </section>
 
       {/* ──── 4 Core Infrastructure Pillars ──── */}
-      <section className="bg-slate-50/70 dark:bg-slate-900/50 py-16 lg:py-24 border-y border-slate-200/80 dark:border-slate-800">
+      <section className="bg-surface-muted py-16 lg:py-24 border-y border-slate-200/80 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Engineered for Security</span>
@@ -164,10 +164,10 @@ export default function AboutPage() {
             {pillars.map((pillar) => (
               <div
                 key={pillar.title}
-                className="bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all duration-200"
+                className="bg-surface p-7 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all duration-200"
               >
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center mb-5">
+                  <div className="w-12 h-12 rounded-xl bg-surface-muted border border-slate-100 dark:border-slate-700 flex items-center justify-center mb-5">
                     {pillar.icon}
                   </div>
                   <span className="inline-block px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 font-bold text-[10px] mb-3">
@@ -188,7 +188,7 @@ export default function AboutPage() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-sm text-center"
+              className="p-6 rounded-2xl bg-surface border border-slate-200/70 dark:border-slate-800 shadow-sm text-center"
             >
               <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">{stat.value}</div>
               <div className="text-sm font-bold text-slate-800 dark:text-slate-200 mt-1">{stat.label}</div>
@@ -199,7 +199,7 @@ export default function AboutPage() {
       </section>
 
       {/* ──── Core Values ──── */}
-      <section className="bg-slate-50/50 dark:bg-slate-900/50 py-16 lg:py-24 border-t border-slate-200/80 dark:border-slate-800">
+      <section className="bg-surface-muted py-16 lg:py-24 border-t border-slate-200/80 dark:border-slate-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Our Commitments</span>
@@ -210,7 +210,7 @@ export default function AboutPage() {
 
           <div className="grid sm:grid-cols-2 gap-8">
             {coreValues.map((val) => (
-              <div key={val.title} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div key={val.title} className="bg-surface p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                 <div className="flex items-center gap-2 mb-2">
                   <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
                   <h3 className="font-bold text-slate-900 dark:text-white text-base">{val.title}</h3>
@@ -236,7 +236,7 @@ export default function AboutPage() {
             <button
               type="button"
               onClick={() => openModal('auth')}
-              className="font-bold text-sm text-slate-900 bg-white hover:bg-slate-100 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
+              className="font-bold text-sm text-slate-900 bg-surface hover:bg-slate-100 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               Create Free Account
             </button>

@@ -28,27 +28,27 @@ export default function SavedServicesPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-surface-muted dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Header */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-gray-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-surface rounded-3xl border border-border-subtle p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold flex-shrink-0">
               <Heart className="w-6 h-6 fill-rose-500 text-rose-500" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight">
                 Saved Services & Wishlist
               </h1>
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400">
+              <p className="text-xs sm:text-sm text-fg-muted">
                 Quickly access and compare your bookmarked freelancer gigs for upcoming projects.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 border border-gray-200 dark:border-slate-700">
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-surface-muted text-fg border border-border-subtle">
               {favorites.length} {favorites.length === 1 ? 'Service' : 'Services'} Saved
             </span>
             <Link to="/explore" className="btn-secondary btn-sm flex items-center gap-1.5">
@@ -62,17 +62,17 @@ export default function SavedServicesPage() {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-72 rounded-3xl bg-gray-200 dark:bg-slate-800 animate-pulse" />
+              <div key={i} className="h-72 rounded-3xl bg-surface-muted animate-pulse" />
             ))}
           </div>
         ) : favorites.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-700 rounded-3xl p-16 text-center space-y-4 max-w-lg mx-auto">
+          <div className="bg-surface border border-dashed border-border-subtle rounded-3xl p-16 text-center space-y-4 max-w-lg mx-auto">
             <div className="w-16 h-16 rounded-3xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto shadow-sm">
               <Bookmark className="w-8 h-8" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Your wishlist is empty</h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400 leading-relaxed">
+              <h3 className="text-lg font-bold text-fg">Your wishlist is empty</h3>
+              <p className="text-xs text-fg-muted leading-relaxed">
                 Click the heart icon on any service card while exploring the marketplace to bookmark top talent for later.
               </p>
             </div>
@@ -88,7 +88,7 @@ export default function SavedServicesPage() {
             {favorites.map((listing) => (
               <div
                 key={listing.id}
-                className="bg-white dark:bg-slate-900 rounded-3xl border border-gray-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col justify-between"
+                className="bg-surface rounded-3xl border border-border-subtle overflow-hidden shadow-sm hover:shadow-md transition-all group flex flex-col justify-between"
               >
                 <div>
                   {/* Thumbnail & Remove Heart Button */}
@@ -110,7 +110,7 @@ export default function SavedServicesPage() {
                     <button
                       type="button"
                       onClick={() => removeMutation.mutate(listing.id)}
-                      className="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md text-rose-500 hover:text-rose-600 shadow-md transition-transform hover:scale-110 active:scale-95"
+                      className="absolute top-3 right-3 p-2 rounded-full bg-surface/90 backdrop-blur-md text-rose-500 hover:text-rose-600 shadow-md transition-transform hover:scale-110 active:scale-95"
                       title="Remove from saved services"
                     >
                       <Heart className="w-4 h-4 fill-rose-500" />
@@ -124,14 +124,14 @@ export default function SavedServicesPage() {
                       <div className="w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 flex items-center justify-center text-[10px] font-bold">
                         {getInitials(listing.seller?.displayName || listing.seller?.name || 'S')}
                       </div>
-                      <span className="text-xs text-gray-600 dark:text-slate-300 font-semibold truncate">
+                      <span className="text-xs text-fg-muted font-semibold truncate">
                         {listing.seller?.displayName || listing.seller?.name}
                       </span>
                     </div>
 
                     {/* Title */}
                     <Link to={`/listings/${listing.slug}`}>
-                      <h3 className="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                      <h3 className="text-sm font-bold text-fg line-clamp-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                         {listing.title}
                       </h3>
                     </Link>
@@ -139,20 +139,20 @@ export default function SavedServicesPage() {
                     {/* Rating */}
                     <div className="flex items-center gap-1 text-xs">
                       <Star size={13} className="rating-star" />
-                      <span className="font-bold text-gray-900 dark:text-white">{listing.averageRating?.toFixed(1) || '5.0'}</span>
-                      <span className="text-gray-400 dark:text-slate-500">({listing.reviewCount || 0})</span>
+                      <span className="font-bold text-fg">{listing.averageRating?.toFixed(1) || '5.0'}</span>
+                      <span className="text-fg-muted">({listing.reviewCount || 0})</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Footer */}
-                <div className="p-4 bg-gray-50/75 dark:bg-slate-800/60 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs text-gray-500 dark:text-slate-400 flex items-center gap-1">
+                <div className="p-4 bg-surface-muted border-t border-border-subtle flex items-center justify-between">
+                  <span className="text-xs text-fg-muted flex items-center gap-1">
                     <Clock size={12} /> {listing.deliveryDays}d delivery
                   </span>
                   <div className="text-right">
-                    <span className="text-[10px] text-gray-400 dark:text-slate-500 uppercase tracking-wider block">Starting at</span>
-                    <span className="text-base font-extrabold text-gray-900 dark:text-white">
+                    <span className="text-[10px] text-fg-muted uppercase tracking-wider block">Starting at</span>
+                    <span className="text-base font-extrabold text-fg">
                       {formatPrice(listing.priceAmount)}
                     </span>
                   </div>

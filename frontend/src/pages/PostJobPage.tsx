@@ -123,7 +123,7 @@ export default function PostJobPage() {
       <div className="flex items-center gap-3">
         <Link
           to="/jobs"
-          className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+          className="p-2 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-xl transition-colors"
         >
           <ArrowLeft size={20} />
         </Link>
@@ -132,23 +132,23 @@ export default function PostJobPage() {
             <span className="text-xs font-bold text-primary-600 uppercase tracking-wider">
               Client Portal
             </span>
-            <span className="text-gray-300">•</span>
-            <span className="text-xs text-gray-500">Post a New Project</span>
+            <span className="text-slate-300 dark:text-slate-600">•</span>
+            <span className="text-xs text-fg-muted">Post a New Project</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mt-0.5">
+          <h1 className="text-2xl sm:text-3xl font-black text-fg mt-0.5">
             Create a Project & Receive Freelancer Proposals
           </h1>
         </div>
       </div>
 
       {/* Main Form */}
-      <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-8">
+      <form onSubmit={handleSubmit} className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-10 shadow-sm space-y-8">
         {/* Title */}
         <div className="space-y-2">
-          <label className="block text-sm font-bold text-gray-900">
+          <label className="block text-sm font-bold text-fg">
             Project Title *
           </label>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-fg-muted">
             Write a clear, concise title describing the role or deliverable.
           </p>
           <input
@@ -164,7 +164,7 @@ export default function PostJobPage() {
 
         {/* Category */}
         <div className="space-y-2">
-          <label className="block text-sm font-bold text-gray-900">
+          <label className="block text-sm font-bold text-fg">
             Primary Category
           </label>
           <select
@@ -183,10 +183,10 @@ export default function PostJobPage() {
 
         {/* Description */}
         <div className="space-y-2">
-          <label className="block text-sm font-bold text-gray-900">
+          <label className="block text-sm font-bold text-fg">
             Project Scope & Specifications *
           </label>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-fg-muted">
             Describe your project goals, required deliverables, existing codebase/designs, and expectations.
           </p>
           <textarea
@@ -201,10 +201,10 @@ export default function PostJobPage() {
 
         {/* Skills Required */}
         <div className="space-y-3">
-          <label className="block text-sm font-bold text-gray-900">
+          <label className="block text-sm font-bold text-fg">
             Required Skills & Technologies
           </label>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-fg-muted">
             Add relevant skills so expert freelancers can find your post.
           </p>
           <div className="flex gap-2">
@@ -245,8 +245,8 @@ export default function PostJobPage() {
         </div>
 
         {/* Budget Section */}
-        <div className="pt-6 border-t border-gray-100 space-y-4">
-          <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+        <div className="pt-6 border-t border-border-subtle space-y-4">
+          <h3 className="text-base font-bold text-fg flex items-center gap-2">
             <DollarSign size={18} className="text-primary-600" />
             <span>Budget & Payment Structure</span>
           </h3>
@@ -258,11 +258,11 @@ export default function PostJobPage() {
               className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                 budgetType === 'FIXED_PRICE'
                   ? 'border-primary-600 bg-primary-50/30'
-                  : 'border-gray-200 hover:border-gray-300'
+                  : 'border-border-subtle hover:border-gray-300'
               }`}
             >
-              <div className="font-bold text-sm text-gray-900">Fixed Price Project</div>
-              <p className="text-xs text-gray-500 mt-1">
+              <div className="font-bold text-sm text-fg">Fixed Price Project</div>
+              <p className="text-xs text-fg-muted mt-1">
                 Pay a single milestone-based total price for complete delivery.
               </p>
             </div>
@@ -272,11 +272,11 @@ export default function PostJobPage() {
               className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                 budgetType === 'HOURLY'
                   ? 'border-primary-600 bg-primary-50/30'
-                  : 'border-gray-200 hover:border-gray-300'
+                  : 'border-border-subtle hover:border-gray-300'
               }`}
             >
-              <div className="font-bold text-sm text-gray-900">Hourly Rate</div>
-              <p className="text-xs text-gray-500 mt-1">
+              <div className="font-bold text-sm text-fg">Hourly Rate</div>
+              <p className="text-xs text-fg-muted mt-1">
                 Pay per hour of logged work with weekly hour limits.
               </p>
             </div>
@@ -284,7 +284,7 @@ export default function PostJobPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">
+              <label className="block text-xs font-bold text-fg mb-1">
                 {budgetType === 'FIXED_PRICE' ? 'Total Project Budget ($) *' : 'Hourly Rate ($/hr) *'}
               </label>
               <input
@@ -300,7 +300,7 @@ export default function PostJobPage() {
 
             {budgetType === 'HOURLY' && (
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Maximum Hourly Rate ($/hr)
                 </label>
                 <input
@@ -317,9 +317,9 @@ export default function PostJobPage() {
         </div>
 
         {/* Experience & Timeline */}
-        <div className="pt-6 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="pt-6 border-t border-border-subtle grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-bold text-gray-900">
+            <label className="block text-sm font-bold text-fg">
               Preferred Experience Level
             </label>
             <select
@@ -334,7 +334,7 @@ export default function PostJobPage() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-bold text-gray-900">
+            <label className="block text-sm font-bold text-fg">
               Estimated Project Duration
             </label>
             <select
@@ -351,7 +351,7 @@ export default function PostJobPage() {
         </div>
 
         {/* Submit Bar */}
-        <div className="pt-6 border-t border-gray-100 flex items-center justify-between gap-4">
+        <div className="pt-6 border-t border-border-subtle flex items-center justify-between gap-4">
           <Link to="/jobs" className="btn-secondary btn-sm">
             Cancel
           </Link>

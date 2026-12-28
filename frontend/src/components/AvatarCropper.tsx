@@ -230,7 +230,7 @@ export default function AvatarCropper({
           onTouchEnd={handleTouchEnd}
           onWheel={handleWheel}
           style={{ width: `${VIEWPORT_SIZE}px`, height: `${VIEWPORT_SIZE}px` }}
-          className="relative bg-gray-900 rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing select-none shadow-inner flex items-center justify-center border border-gray-700"
+          className="relative bg-slate-900 rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing select-none shadow-inner flex items-center justify-center border border-gray-700"
         >
           {/* Active Image Layer */}
           {imageLoaded && (
@@ -261,10 +261,10 @@ export default function AvatarCropper({
           >
             {/* Rule of thirds grid inside circle */}
             <div className="w-full h-full relative opacity-30">
-              <div className="absolute top-1/3 left-0 right-0 h-[1px] bg-white border-dashed border-t border-white" />
-              <div className="absolute top-2/3 left-0 right-0 h-[1px] bg-white border-dashed border-t border-white" />
-              <div className="absolute left-1/3 top-0 bottom-0 w-[1px] bg-white border-dashed border-l border-white" />
-              <div className="absolute left-2/3 top-0 bottom-0 w-[1px] bg-white border-dashed border-l border-white" />
+              <div className="absolute top-1/3 left-0 right-0 h-[1px] bg-surface border-dashed border-t border-white" />
+              <div className="absolute top-2/3 left-0 right-0 h-[1px] bg-surface border-dashed border-t border-white" />
+              <div className="absolute left-1/3 top-0 bottom-0 w-[1px] bg-surface border-dashed border-l border-white" />
+              <div className="absolute left-2/3 top-0 bottom-0 w-[1px] bg-surface border-dashed border-l border-white" />
             </div>
           </div>
 
@@ -277,29 +277,29 @@ export default function AvatarCropper({
         {/* Small live result preview */}
         {previewDataUrl && (
           <div className="absolute -right-3 sm:-right-8 top-2 flex flex-col items-center">
-            <div className="w-14 h-14 rounded-full ring-2 ring-primary-500 shadow-lg overflow-hidden bg-white">
+            <div className="w-14 h-14 rounded-full ring-2 ring-primary-500 shadow-lg overflow-hidden bg-surface">
               <img src={previewDataUrl} alt="Preview" className="w-full h-full object-cover" />
             </div>
-            <span className="text-[10px] font-semibold text-gray-500 mt-1">Preview</span>
+            <span className="text-[10px] font-semibold text-fg-muted mt-1">Preview</span>
           </div>
         )}
       </div>
 
       {/* Editing Controls: Zoom & Rotate */}
-      <div className="w-full max-w-sm space-y-3.5 bg-gray-50 p-4 rounded-2xl border border-gray-200">
+      <div className="w-full max-w-sm space-y-3.5 bg-surface-muted p-4 rounded-2xl border border-border-subtle">
         {/* Zoom Slider */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-gray-700">
-            <span className="flex items-center gap-1 text-gray-600">
+          <div className="flex items-center justify-between text-xs font-semibold text-fg">
+            <span className="flex items-center gap-1 text-fg-muted">
               <ZoomIn size={14} /> Zoom
             </span>
-            <span className="text-gray-500 font-mono text-[11px]">{Math.round(zoom * 100)}%</span>
+            <span className="text-fg-muted font-mono text-[11px]">{Math.round(zoom * 100)}%</span>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(2))))}
-              className="p-1 text-gray-500 hover:text-gray-800 hover:bg-gray-200 rounded transition-colors"
+              className="p-1 text-fg-muted hover:text-fg hover:bg-surface-muted rounded transition-colors"
               title="Zoom out"
             >
               <ZoomOut size={16} />
@@ -311,12 +311,12 @@ export default function AvatarCropper({
               step={0.05}
               value={zoom}
               onChange={(e) => setZoom(parseFloat(e.target.value))}
-              className="w-full accent-primary-600 h-1.5 bg-gray-200 rounded-lg cursor-pointer"
+              className="w-full accent-primary-600 h-1.5 bg-surface-muted rounded-lg cursor-pointer"
             />
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(3.0, Number((z + 0.1).toFixed(2))))}
-              className="p-1 text-gray-500 hover:text-gray-800 hover:bg-gray-200 rounded transition-colors"
+              className="p-1 text-fg-muted hover:text-fg hover:bg-surface-muted rounded transition-colors"
               title="Zoom in"
             >
               <ZoomIn size={16} />
@@ -325,7 +325,7 @@ export default function AvatarCropper({
         </div>
 
         {/* Rotate and Reset Actions */}
-        <div className="flex items-center justify-between pt-2 border-t border-gray-200 text-xs">
+        <div className="flex items-center justify-between pt-2 border-t border-border-subtle text-xs">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -348,7 +348,7 @@ export default function AvatarCropper({
           <button
             type="button"
             onClick={resetAll}
-            className="text-xs text-gray-500 hover:text-gray-800 flex items-center gap-1 p-1 hover:bg-gray-200/60 rounded transition-colors"
+            className="text-xs text-fg-muted hover:text-fg flex items-center gap-1 p-1 hover:bg-surface-muted rounded transition-colors"
             title="Reset position and zoom"
           >
             <RefreshCcw size={12} /> Reset

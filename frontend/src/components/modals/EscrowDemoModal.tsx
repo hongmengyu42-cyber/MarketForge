@@ -70,7 +70,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-3xl w-full p-6 sm:p-8 border border-slate-100 dark:border-slate-800 relative overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-surface rounded-3xl shadow-2xl max-w-3xl w-full p-6 sm:p-8 border border-slate-100 dark:border-slate-800 relative overflow-hidden flex flex-col max-h-[90vh]">
         {/* Ambient Top Glow */}
         <div className="absolute top-0 right-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -109,7 +109,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
                 className={`p-3 rounded-2xl text-left border transition-all ${
                   isActive
                     ? 'bg-blue-50/80 dark:bg-blue-950/50 border-blue-300 dark:border-blue-600 text-blue-900 dark:text-blue-200 shadow-sm'
-                    : 'bg-slate-50/60 dark:bg-slate-800/60 border-slate-200/60 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800'
+                    : 'bg-surface-muted border-slate-200/60 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800'
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1.5">
@@ -152,7 +152,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
 
           {/* Value Guarantee Pillars */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted border border-slate-200/80 dark:border-slate-700/60 space-y-1">
               <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 text-xs font-bold">
                 <ShieldCheck size={16} /> Zero Non-Payment Risk
               </div>
@@ -161,7 +161,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted border border-slate-200/80 dark:border-slate-700/60 space-y-1">
               <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 text-xs font-bold">
                 <Award size={16} /> Legal IP Transfer Deed
               </div>
@@ -170,7 +170,7 @@ export default function EscrowDemoModal({ isOpen, onClose }: EscrowDemoModalProp
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1">
+            <div className="p-3.5 rounded-2xl bg-surface-muted border border-slate-200/80 dark:border-slate-700/60 space-y-1">
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
                 <Wallet size={16} /> Instant Payouts
               </div>

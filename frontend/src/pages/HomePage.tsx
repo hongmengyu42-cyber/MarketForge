@@ -33,7 +33,7 @@ export default function HomePage() {
            Full viewport height (100dvh - navbar) with centered layout,
            guaranteed 2-line headline, clean Get Started CTA, and pure CSS 3D Orb.
       ══════════════════════════════════════════════════════════════ */}
-      <section className="w-full min-h-[calc(100vh-4rem)] min-h-[calc(100dvh-4rem)] flex flex-col justify-between bg-white dark:bg-slate-950 overflow-hidden relative transition-colors duration-150">
+      <section className="w-full min-h-[calc(100vh-4rem)] min-h-[calc(100dvh-4rem)] flex flex-col justify-between bg-surface overflow-hidden relative transition-colors duration-150">
         {/* Subtle full-width background gradient that bleeds edge-to-edge */}
         <div className="relative flex-1 flex items-center w-full">
           {/* Background decorative blobs */}
@@ -281,7 +281,7 @@ export default function HomePage() {
         </div>
 
         {/* ── Pinned Bottom Bar: Trust badges & Smooth Scroll Down cue ── */}
-        <div className="border-t border-slate-100/90 bg-white/95 backdrop-blur-sm py-4 shrink-0 z-20">
+        <div className="border-t border-slate-100/90 bg-surface/90 backdrop-blur-sm py-4 shrink-0 z-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-xs text-slate-400 font-medium">
               <span className="text-slate-300 font-semibold uppercase tracking-widest text-[10px]">
@@ -311,7 +311,7 @@ export default function HomePage() {
       </section>
 
       {/* ──── Section 2: Featured Marketplace Services ──── */}
-      <section id="featured-services" className="bg-slate-50/70 dark:bg-slate-900/60 py-16 lg:py-20 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-150">
+      <section id="featured-services" className="bg-surface-muted py-16 lg:py-20 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
@@ -356,7 +356,7 @@ export default function HomePage() {
                   <Link
                     key={listing.id}
                     to={`/listings/${listing.slug}`}
-                    className="group card overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900"
+                    className="group card overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg border-slate-200/80 dark:border-slate-800 bg-surface"
                   >
                     <div className="relative aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <img
@@ -415,7 +415,7 @@ export default function HomePage() {
       </section>
 
       {/* ──── Section 3: How Smart Escrow Works ──── */}
-      <section className="bg-white dark:bg-slate-950 py-16 lg:py-24 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-150">
+      <section className="bg-surface py-16 lg:py-24 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Built for Zero Risk</span>
@@ -428,7 +428,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            <div className="bg-slate-50/80 dark:bg-slate-900/80 p-8 rounded-3xl border border-slate-200/70 dark:border-slate-800 relative">
+            <div className="bg-surface-muted p-8 rounded-3xl border border-slate-200/70 dark:border-slate-800 relative">
               <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg mb-6 shadow-md shadow-indigo-500/25">
                 1
               </div>
@@ -438,7 +438,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="bg-slate-50/80 dark:bg-slate-900/80 p-8 rounded-3xl border border-slate-200/70 dark:border-slate-800 relative">
+            <div className="bg-surface-muted p-8 rounded-3xl border border-slate-200/70 dark:border-slate-800 relative">
               <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center font-black text-lg mb-6 shadow-md shadow-purple-500/25">
                 2
               </div>
@@ -448,7 +448,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="bg-slate-50/80 dark:bg-slate-900/80 p-8 rounded-3xl border border-slate-200/70 dark:border-slate-800 relative">
+            <div className="bg-surface-muted p-8 rounded-3xl border border-slate-200/70 dark:border-slate-800 relative">
               <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-lg mb-6 shadow-md shadow-emerald-500/25">
                 3
               </div>
@@ -476,7 +476,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => openModal('auth')}
-                className="font-bold text-sm text-slate-900 bg-white hover:bg-slate-100 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
+                className="font-bold text-sm text-slate-900 bg-surface hover:bg-slate-100 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
               >
                 Get Started Now
               </button>

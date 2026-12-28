@@ -513,7 +513,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in duration-300">
       {/* ──── HERO PROFILE CARD ──── */}
-      <div className="relative rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 shadow-xl shadow-gray-200/50 dark:shadow-none">
+      <div className="relative rounded-3xl overflow-hidden bg-surface border border-border-subtle shadow-xl shadow-gray-200/50 dark:shadow-none">
         {/* Dynamic Cover Banner */}
         <div className={`h-48 sm:h-56 bg-gradient-to-r ${activeCoverClass} relative overflow-hidden transition-all duration-500`}>
           {/* Subtle Ambient Radial Glow */}
@@ -539,7 +539,7 @@ export default function ProfilePage() {
             <div className="relative group self-center sm:self-auto">
               <div
                 onClick={() => setIsViewerOpen(true)}
-                className="w-32 h-32 sm:w-40 sm:h-40 rounded-full ring-4 ring-white dark:ring-slate-900 shadow-2xl overflow-hidden bg-white dark:bg-slate-900 flex items-center justify-center cursor-pointer relative"
+                className="w-32 h-32 sm:w-40 sm:h-40 rounded-full ring-4 ring-white dark:ring-slate-900 shadow-2xl overflow-hidden bg-surface flex items-center justify-center cursor-pointer relative"
                 title="Click to view full photo"
               >
                 {heroAvatarToRender ? (
@@ -584,7 +584,7 @@ export default function ProfilePage() {
                   setCropImageSrc(null);
                   setIsAvatarModalOpen(true);
                 }}
-                className="absolute top-2 right-0 p-2.5 bg-gray-900/80 hover:bg-black text-white rounded-full ring-2 ring-white shadow-lg backdrop-blur-md transition-all hover:scale-110 flex items-center justify-center"
+                className="absolute top-2 right-0 p-2.5 bg-slate-900/80 hover:bg-black text-white rounded-full ring-2 ring-white shadow-lg backdrop-blur-md transition-all hover:scale-110 flex items-center justify-center"
                 title="Change or crop picture"
               >
                 <Camera size={15} />
@@ -596,7 +596,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={handleShareProfile}
-                className="px-4 py-2 rounded-xl text-xs font-semibold border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
+                className="px-4 py-2 rounded-xl text-xs font-semibold border border-border-subtle bg-surface hover:bg-surface-muted text-fg shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
               >
                 <Share2 size={14} />
                 <span>Share Profile</span>
@@ -645,7 +645,7 @@ export default function ProfilePage() {
           {/* User Name & Badges */}
           <div className="space-y-3 text-center sm:text-left">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight">
                 {profileUser?.sellerProfile?.displayName || profileUser?.name}
               </h1>
 
@@ -681,19 +681,19 @@ export default function ProfilePage() {
             </div>
 
             {/* Quick Metadata */}
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-gray-500 dark:text-slate-400 pt-1">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-fg-muted pt-1">
               <span className="flex items-center gap-1.5">
-                <Mail size={14} className="text-gray-400 dark:text-slate-500" />
-                <span className="font-medium text-gray-700 dark:text-slate-300">{profileUser?.email}</span>
+                <Mail size={14} className="text-fg-muted" />
+                <span className="font-medium text-fg">{profileUser?.email}</span>
               </span>
               {profileUser?.phone && (
                 <span className="flex items-center gap-1.5">
-                  <Phone size={14} className="text-gray-400 dark:text-slate-500" />
-                  <span className="font-medium text-gray-700 dark:text-slate-300">{profileUser.phone}</span>
+                  <Phone size={14} className="text-fg-muted" />
+                  <span className="font-medium text-fg">{profileUser.phone}</span>
                 </span>
               )}
               <span className="flex items-center gap-1.5">
-                <Clock size={14} className="text-gray-400 dark:text-slate-500" />
+                <Clock size={14} className="text-fg-muted" />
                 <span>Joined {formatDate(profileUser?.createdAt || new Date().toISOString())}</span>
               </span>
               <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
@@ -705,14 +705,14 @@ export default function ProfilePage() {
         </div>
 
         {/* ──── TAB NAVIGATION PILLS ──── */}
-        <div className="border-t border-gray-100 dark:border-slate-800 px-6 sm:px-10 py-3 bg-gray-50/70 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-3">
+        <div className="border-t border-border-subtle px-6 sm:px-10 py-3 bg-surface-muted flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab('overview')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'overview'
                   ? 'bg-primary-600 text-white shadow-sm'
-                  : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
+                  : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
               }`}
             >
               <UserIcon size={14} />
@@ -724,7 +724,7 @@ export default function ProfilePage() {
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'edit'
                   ? 'bg-primary-600 text-white shadow-sm'
-                  : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
+                  : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
               }`}
             >
               <Edit3 size={14} />
@@ -736,7 +736,7 @@ export default function ProfilePage() {
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'portfolio'
                   ? 'bg-primary-600 text-white shadow-sm'
-                  : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
+                  : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
               }`}
             >
               <Briefcase size={14} />
@@ -749,7 +749,7 @@ export default function ProfilePage() {
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                   activeTab === 'badges'
                     ? 'bg-primary-600 text-white shadow-sm'
-                    : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
+                    : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
                 }`}
               >
                 <Award size={14} />
@@ -762,7 +762,7 @@ export default function ProfilePage() {
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'security'
                   ? 'bg-primary-600 text-white shadow-sm'
-                  : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800'
+                  : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
               }`}
             >
               <Lock size={14} />
@@ -770,8 +770,8 @@ export default function ProfilePage() {
             </button>
           </div>
 
-          <div className="text-xs text-gray-400 dark:text-slate-500 font-medium hidden sm:block">
-            MarketForge Account ID: <span className="font-mono text-gray-600 dark:text-slate-400">#MF-{profileUser?.id || '001'}</span>
+          <div className="text-xs text-fg-muted font-medium hidden sm:block">
+            MarketForge Account ID: <span className="font-mono text-fg-muted">#MF-{profileUser?.id || '001'}</span>
           </div>
         </div>
       </div>
@@ -779,49 +779,49 @@ export default function ProfilePage() {
       {/* ──── KEY METRIC HIGHLIGHT CARDS (Row of 4) ──── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1 */}
-        <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5">
+        <div className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400 flex-shrink-0 shadow-sm">
             <UserIcon size={20} />
           </div>
           <div>
-            <p className="text-[11px] font-medium text-gray-400 dark:text-slate-400 uppercase tracking-wider">Account Role</p>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">{isSeller ? 'Top Freelancer' : 'Verified Buyer'}</p>
+            <p className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">Account Role</p>
+            <p className="text-sm font-bold text-fg">{isSeller ? 'Top Freelancer' : 'Verified Buyer'}</p>
           </div>
         </div>
 
         {/* Metric 2 */}
-        <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5">
+        <div className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 flex-shrink-0 shadow-sm">
             <CheckCircle2 size={20} />
           </div>
           <div>
-            <p className="text-[11px] font-medium text-gray-400 dark:text-slate-400 uppercase tracking-wider">Orders Completed</p>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">{profileUser?.sellerProfile?.completedOrdersCount || 0} Orders</p>
+            <p className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">Orders Completed</p>
+            <p className="text-sm font-bold text-fg">{profileUser?.sellerProfile?.completedOrdersCount || 0} Orders</p>
           </div>
         </div>
 
         {/* Metric 3 */}
-        <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5">
+        <div className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-purple-50 dark:bg-purple-950/60 flex items-center justify-center text-purple-600 dark:text-purple-400 flex-shrink-0 shadow-sm">
             <ShieldCheck size={20} />
           </div>
           <div>
-            <p className="text-[11px] font-medium text-gray-400 dark:text-slate-400 uppercase tracking-wider">Payment Safety</p>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">100% Escrow</p>
+            <p className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">Payment Safety</p>
+            <p className="text-sm font-bold text-fg">100% Escrow</p>
           </div>
         </div>
 
         {/* Metric 4 */}
-        <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5">
+        <div className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center text-amber-600 dark:text-amber-400 flex-shrink-0 shadow-sm">
             <Zap size={20} />
           </div>
           <div className="flex-1">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-medium text-gray-400 dark:text-slate-400 uppercase tracking-wider">Profile Strength</p>
+              <p className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">Profile Strength</p>
               <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{profileStrength}%</span>
             </div>
-            <div className="w-full bg-gray-100 dark:bg-slate-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+            <div className="w-full bg-surface-muted h-1.5 rounded-full mt-1.5 overflow-hidden">
               <div className="bg-amber-500 h-full rounded-full transition-all duration-500" style={{ width: `${profileStrength}%` }} />
             </div>
           </div>
@@ -834,9 +834,9 @@ export default function ProfilePage() {
           {/* Main 2-Column Section */}
           <div className="lg:col-span-2 space-y-6">
             {/* Professional Bio Card */}
-            <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
-                <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                <h2 className="text-base font-bold text-fg flex items-center gap-2">
                   <UserIcon size={18} className="text-primary-600" />
                   About Me & Background
                 </h2>
@@ -851,18 +851,18 @@ export default function ProfilePage() {
 
               {profileUser?.sellerProfile?.bio ? (
                 <div className="relative pl-4 border-l-2 border-primary-500/40">
-                  <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed whitespace-pre-line font-normal">
+                  <p className="text-sm text-fg leading-relaxed whitespace-pre-line font-normal">
                     {profileUser.sellerProfile.bio}
                   </p>
                 </div>
               ) : (
-                <div className="py-6 px-4 bg-gray-50/70 dark:bg-slate-800/40 border border-dashed border-gray-200 dark:border-slate-700 rounded-2xl text-center space-y-3">
+                <div className="py-6 px-4 bg-surface-muted border border-dashed border-border-subtle rounded-2xl text-center space-y-3">
                   <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
                     <Edit3 size={18} />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-gray-800 dark:text-slate-200">No biography added yet</p>
-                    <p className="text-xs text-gray-500 dark:text-slate-400 max-w-md mx-auto">
+                    <p className="text-sm font-semibold text-fg">No biography added yet</p>
+                    <p className="text-xs text-fg-muted max-w-md mx-auto">
                       Share your skills, work experience, and what you're looking to build on MarketForge.
                     </p>
                   </div>
@@ -878,9 +878,9 @@ export default function ProfilePage() {
             </div>
 
             {/* Skills & Expertise Showcase */}
-            <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
-                <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                <h2 className="text-base font-bold text-fg flex items-center gap-2">
                   <Award size={18} className="text-amber-500" />
                   Skills & Endorsements
                 </h2>
@@ -896,7 +896,7 @@ export default function ProfilePage() {
                 {['Full-Stack Development', 'React & TypeScript', 'Spring Boot', 'UI/UX Design', 'API Architecture', 'Marketplace Specialist'].map((skill, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-700 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-slate-600 text-gray-700 dark:text-slate-300 border border-gray-200/80 dark:border-slate-700 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-muted hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-700 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-slate-600 text-fg border border-border-subtle transition-colors cursor-pointer"
                   >
                     {skill}
                   </span>
@@ -905,9 +905,9 @@ export default function ProfilePage() {
             </div>
 
             {/* Featured Portfolio Case Studies Preview */}
-            <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
-                <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                <h2 className="text-base font-bold text-fg flex items-center gap-2">
                   <Briefcase size={18} className="text-primary-600" />
                   Portfolio & Case Studies ({myPortfolio.length})
                 </h2>
@@ -920,7 +920,7 @@ export default function ProfilePage() {
                   </button>
                   <button
                     onClick={() => setActiveTab('portfolio')}
-                    className="text-xs font-semibold text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
+                    className="text-xs font-semibold text-fg-muted hover:text-fg"
                   >
                     View All
                   </button>
@@ -928,7 +928,7 @@ export default function ProfilePage() {
               </div>
 
               {myPortfolio.length === 0 ? (
-                <div className="py-6 text-center text-xs text-gray-500 dark:text-slate-400 bg-gray-50/60 dark:bg-slate-800/40 rounded-2xl border border-dashed border-gray-200 dark:border-slate-700">
+                <div className="py-6 text-center text-xs text-fg-muted bg-surface-muted rounded-2xl border border-dashed border-border-subtle">
                   <p>No portfolio case studies published yet.</p>
                   <button
                     onClick={handleOpenAddPortfolio}
@@ -942,20 +942,20 @@ export default function ProfilePage() {
                   {myPortfolio.slice(0, 2).map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden bg-gray-50/40 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition-all"
+                      className="rounded-2xl border border-border-subtle overflow-hidden bg-surface-muted hover:bg-surface dark:hover:bg-slate-800 hover:shadow-sm transition-all"
                     >
-                      <div className="h-32 bg-gray-100 dark:bg-slate-800 overflow-hidden">
+                      <div className="h-32 bg-surface-muted overflow-hidden">
                         {item.thumbnailUrl ? (
                           <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center font-bold text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-slate-800">
+                          <div className="w-full h-full flex items-center justify-center font-bold text-fg-muted bg-surface-muted">
                             {item.title[0]}
                           </div>
                         )}
                       </div>
                       <div className="p-3.5 space-y-1">
-                        <h4 className="text-xs font-bold text-gray-900 dark:text-white truncate">{item.title}</h4>
-                        <p className="text-[11px] text-gray-500 dark:text-slate-400 line-clamp-2">{item.description}</p>
+                        <h4 className="text-xs font-bold text-fg truncate">{item.title}</h4>
+                        <p className="text-[11px] text-fg-muted line-clamp-2">{item.description}</p>
                       </div>
                     </div>
                   ))}
@@ -965,9 +965,9 @@ export default function ProfilePage() {
 
             {/* Verified Skill Badges Preview */}
             {featureFlags.assessmentsEnabled && (
-            <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
-                <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                <h2 className="text-base font-bold text-fg flex items-center gap-2">
                   <Trophy size={18} className="text-amber-500" />
                   Verified Skill Badges ({myBadges.length})
                 </h2>
@@ -980,7 +980,7 @@ export default function ProfilePage() {
               </div>
 
               {myBadges.length === 0 ? (
-                <div className="py-6 text-center text-xs text-gray-500 dark:text-slate-400 bg-gray-50/60 dark:bg-slate-800/40 rounded-2xl border border-dashed border-gray-200 dark:border-slate-700">
+                <div className="py-6 text-center text-xs text-fg-muted bg-surface-muted rounded-2xl border border-dashed border-border-subtle">
                   <p>Prove your technical skills with our 15-minute proctored tests.</p>
                   <Link to="/assessments" className="mt-2 inline-block text-primary-600 font-bold hover:underline">
                     Take an assessment & get verified
@@ -997,8 +997,8 @@ export default function ProfilePage() {
                         <Award size={18} />
                       </div>
                       <div className="space-y-0.5 overflow-hidden">
-                        <h4 className="text-xs font-bold text-gray-900 dark:text-white truncate">{b.skillName}</h4>
-                        <p className="text-[10px] text-gray-500 dark:text-slate-400">{b.badgeLevel} • {b.score}%</p>
+                        <h4 className="text-xs font-bold text-fg truncate">{b.skillName}</h4>
+                        <p className="text-[10px] text-fg-muted">{b.badgeLevel} • {b.score}%</p>
                       </div>
                     </div>
                   ))}
@@ -1042,7 +1042,7 @@ export default function ProfilePage() {
                   <div className="pt-2">
                     <Link
                       to="/seller-studio"
-                      className="px-5 py-2.5 rounded-xl bg-white text-blue-900 hover:bg-blue-50 font-bold text-xs shadow-lg transition-transform active:scale-95 inline-flex items-center gap-1.5"
+                      className="px-5 py-2.5 rounded-xl bg-surface text-blue-900 hover:bg-blue-50 font-bold text-xs shadow-lg transition-transform active:scale-95 inline-flex items-center gap-1.5 dark:text-blue-300"
                     >
                       <span>Activate Seller Studio</span>
                       <ArrowRight size={14} />
@@ -1052,9 +1052,9 @@ export default function ProfilePage() {
               </div>
             ) : (
               /* If Seller: Published Services */
-              <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
-                <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
-                  <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                  <h2 className="text-base font-bold text-fg flex items-center gap-2">
                     <Layers size={18} className="text-primary-600" />
                     Published Services ({myListings.length})
                   </h2>
@@ -1067,19 +1067,19 @@ export default function ProfilePage() {
                 </div>
 
                 {myListings.length === 0 ? (
-                  <p className="text-xs text-gray-500 dark:text-slate-400 py-6 text-center">
+                  <p className="text-xs text-fg-muted py-6 text-center">
                     You have not published any service listings yet.
                   </p>
                 ) : (
-                  <div className="divide-y divide-gray-100 dark:divide-slate-800">
+                  <div className="divide-y divide-border-subtle">
                     {myListings.map((listing) => (
                       <Link
                         key={listing.id}
                         to={`/listings/${listing.slug}`}
-                        className="py-3 flex items-center justify-between hover:bg-gray-50/50 dark:hover:bg-slate-800/50 p-2 rounded-xl transition-colors group"
+                        className="py-3 flex items-center justify-between hover:bg-surface-muted dark:hover:bg-slate-800/50 p-2 rounded-xl transition-colors group"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-slate-800 flex items-center justify-center font-bold text-primary-600 dark:text-primary-400 border border-gray-200 dark:border-slate-700 overflow-hidden">
+                          <div className="w-12 h-12 rounded-xl bg-surface-muted flex items-center justify-center font-bold text-primary-600 dark:text-primary-400 border border-border-subtle overflow-hidden">
                             {listing.imageUrls && listing.imageUrls.length > 0 ? (
                               <img src={listing.imageUrls[0]} alt="" className="w-full h-full object-cover" />
                             ) : (
@@ -1087,17 +1087,17 @@ export default function ProfilePage() {
                             )}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 line-clamp-1">
+                            <p className="text-sm font-semibold text-fg group-hover:text-primary-600 dark:group-hover:text-primary-400 line-clamp-1">
                               {listing.title}
                             </p>
-                            <p className="text-xs text-gray-400 dark:text-slate-500">
+                            <p className="text-xs text-fg-muted">
                               {listing.deliveryDays}d delivery • {listing.completedOrdersCount || 0} orders
                             </p>
                           </div>
                         </div>
 
                         <div className="text-right">
-                          <span className="text-sm font-bold text-gray-900 dark:text-white">
+                          <span className="text-sm font-bold text-fg">
                             {formatPrice(listing.priceAmount)}
                           </span>
                         </div>
@@ -1112,9 +1112,9 @@ export default function ProfilePage() {
           {/* Right Sidebar Section */}
           <div className="space-y-6">
             {/* Profile Completion Checklist */}
-            <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">Profile Checklist</h3>
+                <h3 className="text-sm font-bold text-fg">Profile Checklist</h3>
                 <span className="text-xs font-bold text-primary-600 dark:text-primary-400">{profileStrength}% Complete</span>
               </div>
 
@@ -1136,23 +1136,23 @@ export default function ProfilePage() {
                 </div>
 
                 <div className={`flex items-center justify-between p-2.5 rounded-xl border ${
-                  currentAvatar ? 'bg-emerald-50/50 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-300' : 'bg-gray-50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300'
+                  currentAvatar ? 'bg-emerald-50/50 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-300' : 'bg-surface-muted border-border-subtle text-fg'
                 }`}>
                   <span className="flex items-center gap-2 font-medium">
-                    <CheckCircle2 size={15} className={currentAvatar ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-slate-500'} />
+                    <CheckCircle2 size={15} className={currentAvatar ? 'text-emerald-600 dark:text-emerald-400' : 'text-fg-muted'} />
                     Profile Picture Added
                   </span>
-                  <span className="font-bold text-gray-600 dark:text-slate-400">{currentAvatar ? 'Done' : '+20%'}</span>
+                  <span className="font-bold text-fg-muted">{currentAvatar ? 'Done' : '+20%'}</span>
                 </div>
 
                 <div
                   onClick={() => setActiveTab('edit')}
                   className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer hover:border-primary-300 transition-colors ${
-                    profileUser?.sellerProfile?.bio ? 'bg-emerald-50/50 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-300' : 'bg-gray-50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300'
+                    profileUser?.sellerProfile?.bio ? 'bg-emerald-50/50 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-300' : 'bg-surface-muted border-border-subtle text-fg'
                   }`}
                 >
                   <span className="flex items-center gap-2 font-medium">
-                    <CheckCircle2 size={15} className={profileUser?.sellerProfile?.bio ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-slate-500'} />
+                    <CheckCircle2 size={15} className={profileUser?.sellerProfile?.bio ? 'text-emerald-600 dark:text-emerald-400' : 'text-fg-muted'} />
                     Add Professional Bio
                   </span>
                   <span className="font-bold text-primary-600 dark:text-primary-400">{profileUser?.sellerProfile?.bio ? 'Done' : 'Add'}</span>
@@ -1161,30 +1161,30 @@ export default function ProfilePage() {
             </div>
 
             {/* Trust & Verification Badges */}
-            <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-slate-400">
+            <div className="bg-surface border border-border-subtle rounded-3xl p-6 shadow-sm space-y-4">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                 Trust & Security Badges
               </h3>
 
               <div className="space-y-3 text-xs">
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-gray-50/80 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/60">
-                  <span className="text-gray-700 dark:text-slate-200 font-medium flex items-center gap-2">
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-surface-muted border border-border-subtle">
+                  <span className="text-fg font-medium flex items-center gap-2">
                     <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
                     Identity Status
                   </span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.5 rounded-md">Verified</span>
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-gray-50/80 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/60">
-                  <span className="text-gray-700 dark:text-slate-200 font-medium flex items-center gap-2">
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-surface-muted border border-border-subtle">
+                  <span className="text-fg font-medium flex items-center gap-2">
                     <Mail size={16} className="text-primary-600 dark:text-primary-400" />
                     Email Confirmation
                   </span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.5 rounded-md">Active</span>
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-gray-50/80 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/60">
-                  <span className="text-gray-700 dark:text-slate-200 font-medium flex items-center gap-2">
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-surface-muted border border-border-subtle">
+                  <span className="text-fg font-medium flex items-center gap-2">
                     <Lock size={16} className="text-indigo-600 dark:text-indigo-400" />
                     Escrow Protection
                   </span>
@@ -1201,21 +1201,21 @@ export default function ProfilePage() {
         <div className="modal-overlay" onClick={() => setIsCoverModalOpen(false)}>
           <div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+              <h3 className="text-base font-bold text-fg flex items-center gap-2">
                 <Palette size={18} className="text-primary-600" />
                 Choose Cover Theme
               </h3>
               <button
                 type="button"
                 onClick={() => setIsCoverModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700"
+                className="p-1 rounded-lg hover:bg-surface-muted text-fg-muted hover:text-fg"
               >
                 <X size={18} />
               </button>
             </div>
 
             <div className="modal-body space-y-3 py-4">
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-fg-muted">
                 Select a modern banner gradient for your profile page:
               </p>
 
@@ -1233,12 +1233,12 @@ export default function ProfilePage() {
                     className={`flex items-center justify-between p-3 rounded-2xl border transition-all text-left ${
                       coverPreset === preset.id
                         ? 'border-primary-600 ring-2 ring-primary-100 bg-primary-50/30'
-                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                        : 'border-border-subtle hover:border-gray-300 hover:bg-surface-muted'
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <div className={`w-12 h-8 rounded-lg bg-gradient-to-r ${preset.class} shadow-sm border border-white/20`} />
-                      <span className="text-sm font-semibold text-gray-800">{preset.label}</span>
+                      <span className="text-sm font-semibold text-fg">{preset.label}</span>
                     </div>
                     {coverPreset === preset.id && (
                       <CheckCircle2 size={18} className="text-primary-600" />
@@ -1255,8 +1255,8 @@ export default function ProfilePage() {
       {activeTab === 'edit' && (
         <div className="card p-6 sm:p-8 space-y-6">
           <div className="border-b pb-4">
-            <h2 className="text-lg font-bold text-gray-900">Edit Profile Information</h2>
-            <p className="text-xs text-gray-500 mt-1">
+            <h2 className="text-lg font-bold text-fg">Edit Profile Information</h2>
+            <p className="text-xs text-fg-muted mt-1">
               Update your public freelancer persona, contact details, and hourly compensation.
             </p>
           </div>
@@ -1282,7 +1282,7 @@ export default function ProfilePage() {
                   className="input text-sm"
                   placeholder="e.g. Alex Morgan (Fullstack Pro)"
                 />
-                <p className="text-[11px] text-gray-400 mt-1">Shown to clients on your services and reviews.</p>
+                <p className="text-[11px] text-fg-muted mt-1">Shown to clients on your services and reviews.</p>
               </div>
             </div>
 
@@ -1312,10 +1312,10 @@ export default function ProfilePage() {
             </div>
 
             {/* Enhanced Profile Picture Section */}
-            <div className="bg-gray-50 dark:bg-slate-900/60 border border-gray-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="bg-surface-muted border border-border-subtle rounded-2xl p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="relative w-16 h-16 rounded-2xl ring-2 ring-primary-100 dark:ring-primary-900/40 overflow-hidden bg-white dark:bg-slate-800 flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <div className="relative w-16 h-16 rounded-2xl ring-2 ring-primary-100 dark:ring-primary-900/40 overflow-hidden bg-surface flex items-center justify-center flex-shrink-0 shadow-sm">
                     {editAvatarToRender ? (
                       <img
                         src={getMediaUrl(editAvatarToRender)}
@@ -1337,8 +1337,8 @@ export default function ProfilePage() {
                     )}
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">Profile Picture</h3>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">
+                    <h3 className="text-sm font-bold text-fg">Profile Picture</h3>
+                    <p className="text-xs text-fg-muted">
                       Upload a photo or choose from our curated presets. Visible to clients across MarketForge.
                     </p>
                   </div>
@@ -1405,15 +1405,15 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-gray-200/70 dark:border-slate-800">
-                <label className="text-xs font-semibold text-gray-600 dark:text-slate-400 mb-1.5 block">
+              <div className="pt-3 border-t border-border-subtle">
+                <label className="text-xs font-semibold text-fg-muted mb-1.5 block">
                   Or use a custom image link (URL)
                 </label>
                 <div className="flex gap-2">
                   <input
                     value={avatarUrl}
                     onChange={(e) => setAvatarUrl(e.target.value)}
-                    className="input text-xs flex-1 bg-white dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
+                    className="input text-xs flex-1 bg-surface dark:border-slate-700 dark:text-slate-100"
                     placeholder="https://images.unsplash.com/... or hosted profile picture"
                   />
                   {avatarUrl && (
@@ -1465,10 +1465,10 @@ export default function ProfilePage() {
       {activeTab === 'security' && (
         <div className="card p-6 sm:p-8 space-y-6 max-w-2xl">
           <div className="border-b pb-4">
-            <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+            <h2 className="text-lg font-bold text-fg flex items-center gap-2">
               <Lock size={20} className="text-primary-600" /> Account Security & Password
             </h2>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-fg-muted mt-1">
               Keep your marketplace account secure with an updated password.
             </p>
           </div>
@@ -1510,11 +1510,11 @@ export default function ProfilePage() {
               />
             </div>
 
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex gap-3 text-xs text-amber-800">
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex gap-3 text-xs text-amber-800 dark:bg-amber-950/35 dark:text-amber-300 dark:border-amber-800/40">
               <AlertCircle size={18} className="flex-shrink-0 text-amber-600 mt-0.5" />
               <div>
                 <p className="font-semibold">Security Best Practices</p>
-                <p className="mt-0.5 text-amber-700">
+                <p className="mt-0.5 text-amber-700 dark:text-amber-300">
                   Use at least 8 characters with a mix of letters, numbers, and symbols. Never share your password with anyone.
                 </p>
               </div>
@@ -1544,13 +1544,13 @@ export default function ProfilePage() {
       {/* ──── TAB 4: PORTFOLIO & CASE STUDIES ──── */}
       {activeTab === 'portfolio' && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-xl font-bold text-fg flex items-center gap-2">
                 <Briefcase className="text-primary-600 dark:text-primary-400 w-5 h-5" />
                 My Portfolio & Case Studies ({myPortfolio.length})
               </h2>
-              <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Showcase past client projects, architectural diagrams, and code demonstrations on your public profile.
               </p>
             </div>
@@ -1565,13 +1565,13 @@ export default function ProfilePage() {
           </div>
 
           {myPortfolio.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-700 rounded-3xl p-12 text-center space-y-4">
+            <div className="bg-surface border border-dashed border-border-subtle rounded-3xl p-12 text-center space-y-4">
               <div className="w-14 h-14 rounded-2xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center mx-auto">
                 <Briefcase size={28} />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-gray-900 dark:text-white">No portfolio projects added yet</h3>
-                <p className="text-xs text-gray-500 dark:text-slate-400 max-w-md mx-auto">
+                <h3 className="text-base font-bold text-fg">No portfolio projects added yet</h3>
+                <p className="text-xs text-fg-muted max-w-md mx-auto">
                   Freelancers with at least 2 portfolio case studies receive 4x more direct client inquiries.
                 </p>
               </div>
@@ -1588,10 +1588,10 @@ export default function ProfilePage() {
               {myPortfolio.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white dark:bg-slate-900 rounded-3xl border border-gray-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                  className="bg-surface rounded-3xl border border-border-subtle overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-44 bg-gray-100 dark:bg-slate-800 overflow-hidden relative">
+                    <div className="h-44 bg-surface-muted overflow-hidden relative">
                       {item.thumbnailUrl ? (
                         <img
                           src={item.thumbnailUrl}
@@ -1611,15 +1611,15 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="p-5 space-y-2">
-                      <h3 className="text-base font-bold text-gray-900 dark:text-white line-clamp-1">{item.title}</h3>
-                      <p className="text-xs text-gray-600 dark:text-slate-300 line-clamp-2 leading-relaxed">{item.description}</p>
+                      <h3 className="text-base font-bold text-fg line-clamp-1">{item.title}</h3>
+                      <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">{item.description}</p>
 
                       {item.skills && item.skills.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           {item.skills.map((s, idx) => (
                             <span
                               key={idx}
-                              className="text-[10px] font-semibold bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-2 py-0.5 rounded-md"
+                              className="text-[10px] font-semibold bg-surface-muted text-fg px-2 py-0.5 rounded-md"
                             >
                               {s}
                             </span>
@@ -1629,7 +1629,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
 
-                  <div className="p-4 bg-gray-50/75 dark:bg-slate-800/60 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="p-4 bg-surface-muted border-t border-border-subtle flex items-center justify-between">
                     {item.projectUrl ? (
                       <a
                         href={item.projectUrl}
@@ -1640,14 +1640,14 @@ export default function ProfilePage() {
                         <ExternalLink size={13} /> View Demo
                       </a>
                     ) : (
-                      <span className="text-xs text-gray-400 dark:text-slate-500">Internal Case Study</span>
+                      <span className="text-xs text-fg-muted">Internal Case Study</span>
                     )}
 
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleOpenEditPortfolio(item)}
-                        className="p-1.5 text-gray-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-white dark:hover:bg-slate-800 rounded-lg transition-colors border border-gray-200 dark:border-slate-700"
+                        className="p-1.5 text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 hover:bg-surface dark:hover:bg-slate-800 rounded-lg transition-colors border border-border-subtle"
                         title="Edit project"
                       >
                         <Edit3 size={13} />
@@ -1659,7 +1659,7 @@ export default function ProfilePage() {
                             deletePortfolioMutation.mutate(item.id);
                           }
                         }}
-                        className="p-1.5 text-gray-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-slate-800 rounded-lg transition-colors border border-gray-200 dark:border-slate-700"
+                        className="p-1.5 text-fg-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-surface dark:hover:bg-slate-800 rounded-lg transition-colors border border-border-subtle"
                         title="Delete project"
                       >
                         <Trash2 size={13} />
@@ -1676,13 +1676,13 @@ export default function ProfilePage() {
       {/* ──── TAB 5: VERIFIED SKILL BADGES ──── */}
       {activeTab === 'badges' && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-xl font-bold text-fg flex items-center gap-2">
                 <Trophy className="text-amber-500 w-5 h-5" />
                 Verified Skill Badges ({myBadges.length})
               </h2>
-              <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Certificates and badges earned by completing MarketForge standardized technical assessments.
               </p>
             </div>
@@ -1696,13 +1696,13 @@ export default function ProfilePage() {
           </div>
 
           {myBadges.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-700 rounded-3xl p-12 text-center space-y-4">
+            <div className="bg-surface border border-dashed border-border-subtle rounded-3xl p-12 text-center space-y-4">
               <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
                 <Award size={28} />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-gray-900 dark:text-white">No skill badges earned yet</h3>
-                <p className="text-xs text-gray-500 dark:text-slate-400 max-w-md mx-auto">
+                <h3 className="text-base font-bold text-fg">No skill badges earned yet</h3>
+                <p className="text-xs text-fg-muted max-w-md mx-auto">
                   Pass our 15-minute quick assessments in React, Spring Boot, or UI/UX Design to earn top-tier verified badges for your profile.
                 </p>
               </div>
@@ -1715,21 +1715,21 @@ export default function ProfilePage() {
               {myBadges.map((b) => (
                 <div
                   key={b.id}
-                  className="bg-white dark:bg-slate-900 rounded-3xl border border-amber-200/80 dark:border-amber-800/50 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden"
+                  className="bg-surface rounded-3xl border border-amber-200/80 dark:border-amber-800/50 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden"
                 >
                   <div className="flex items-center gap-4">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white flex items-center justify-center shadow-md flex-shrink-0">
                       <Award size={28} />
                     </div>
                     <div className="space-y-1 overflow-hidden">
-                      <h4 className="font-bold text-gray-900 dark:text-white text-base truncate">{b.skillName}</h4>
+                      <h4 className="font-bold text-fg text-base truncate">{b.skillName}</h4>
                       <span className="inline-block text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/60">
                         {b.badgeLevel}
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-4 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
+                  <div className="mt-4 pt-4 border-t border-border-subtle flex items-center justify-between text-xs text-fg-muted">
                     <span>
                       Score: <strong className="text-emerald-600 dark:text-emerald-400 font-bold">{b.score}%</strong>
                     </span>
@@ -1745,23 +1745,23 @@ export default function ProfilePage() {
       {/* ──── MODAL: Add / Edit Portfolio Project ──── */}
       {isPortfolioModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-lg w-full my-8 overflow-hidden border border-gray-100 dark:border-slate-800">
-            <div className="p-6 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full my-8 overflow-hidden border border-border-subtle">
+            <div className="p-6 border-b border-border-subtle flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold">
                   <Briefcase className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg">
+                  <h3 className="font-bold text-fg text-lg">
                     {editingPortfolioId ? 'Edit Case Study' : 'Add Portfolio Case Study'}
                   </h3>
-                  <p className="text-xs text-gray-500 dark:text-slate-400">Share your achievements with potential clients</p>
+                  <p className="text-xs text-fg-muted">Share your achievements with potential clients</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsPortfolioModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800"
+                className="p-1 rounded-lg text-fg-muted hover:text-fg dark:hover:text-white hover:bg-surface-muted"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1769,7 +1769,7 @@ export default function ProfilePage() {
 
             <form onSubmit={handleSavePortfolioSubmit} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-fg uppercase tracking-wider mb-1">
                   Project Title *
                 </label>
                 <input
@@ -1778,12 +1778,12 @@ export default function ProfilePage() {
                   placeholder="e.g. Next-Gen Mobile Banking Application"
                   value={portfolioTitle}
                   onChange={(e) => setPortfolioTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-surface text-fg placeholder-gray-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-fg uppercase tracking-wider mb-1">
                   Thumbnail / Screenshot URL
                 </label>
                 <input
@@ -1791,12 +1791,12 @@ export default function ProfilePage() {
                   placeholder="https://images.unsplash.com/photo-..."
                   value={portfolioThumbUrl}
                   onChange={(e) => setPortfolioThumbUrl(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-surface text-fg placeholder-gray-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-fg uppercase tracking-wider mb-1">
                   Live Demo / Demonstration URL
                 </label>
                 <input
@@ -1804,13 +1804,13 @@ export default function ProfilePage() {
                   placeholder="https://example.com/demo"
                   value={portfolioProjectUrl}
                   onChange={(e) => setPortfolioProjectUrl(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-surface text-fg placeholder-gray-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-fg uppercase tracking-wider mb-1">
                     Skills Used (Comma-separated)
                   </label>
                   <input
@@ -1818,11 +1818,11 @@ export default function ProfilePage() {
                     placeholder="React, TypeScript, AWS"
                     value={portfolioSkills}
                     onChange={(e) => setPortfolioSkills(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3.5 py-2 rounded-xl border border-border-subtle bg-surface text-fg placeholder-gray-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-fg uppercase tracking-wider mb-1">
                     Completion Date
                   </label>
                   <input
@@ -1830,13 +1830,13 @@ export default function ProfilePage() {
                     placeholder="e.g. November 2026"
                     value={portfolioDate}
                     onChange={(e) => setPortfolioDate(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3.5 py-2 rounded-xl border border-border-subtle bg-surface text-fg placeholder-gray-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-fg uppercase tracking-wider mb-1">
                   Case Study: Client Challenge & Delivered Solution
                 </label>
                 <textarea
@@ -1844,11 +1844,11 @@ export default function ProfilePage() {
                   placeholder="Describe the architectural challenges, client business goals, and measurable outcomes..."
                   value={portfolioDesc}
                   onChange={(e) => setPortfolioDesc(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 leading-relaxed"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-surface text-fg placeholder-gray-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 leading-relaxed"
                 />
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-gray-100 dark:border-slate-800">
+              <div className="pt-2 flex items-center justify-end gap-3 border-t border-border-subtle">
                 <button
                   type="button"
                   onClick={() => setIsPortfolioModalOpen(false)}
@@ -1872,11 +1872,11 @@ export default function ProfilePage() {
       {/* Avatar Change Modal */}
       {isAvatarModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 dark:border-slate-800 flex flex-col max-h-[92vh]">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-border-subtle flex flex-col max-h-[92vh]">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between bg-gray-50/60 dark:bg-slate-800/40">
+            <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-surface-muted">
               <div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-lg font-bold text-fg flex items-center gap-2">
                   {isCropping ? (
                     <>
                       <Crop size={18} className="text-primary-600" />
@@ -1889,7 +1889,7 @@ export default function ProfilePage() {
                     </>
                   )}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   {isCropping
                     ? 'Drag to pan, use slider to zoom, and rotate to fit your frame'
                     : 'Choose how you would like to set your avatar'}
@@ -1904,7 +1904,7 @@ export default function ProfilePage() {
                     setCropImageSrc(null);
                   }
                 }}
-                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+                className="p-1.5 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-full transition-colors"
               >
                 <X size={18} />
               </button>
@@ -1926,14 +1926,14 @@ export default function ProfilePage() {
             ) : (
               <>
                 {/* Modal Navigation Tabs */}
-                <div className="flex border-b border-gray-100 dark:border-slate-800 px-6 bg-white dark:bg-slate-900">
+                <div className="flex border-b border-border-subtle px-6 bg-surface">
                   <button
                     type="button"
                     onClick={() => setAvatarModalTab('upload')}
                     className={`py-3 text-xs sm:text-sm font-semibold border-b-2 flex items-center gap-1.5 transition-colors ${
                       avatarModalTab === 'upload'
                         ? 'border-primary-600 text-primary-600'
-                        : 'border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200'
+                        : 'border-transparent text-fg-muted hover:text-fg'
                     }`}
                   >
                     <UploadCloud size={15} /> Upload Photo
@@ -1944,7 +1944,7 @@ export default function ProfilePage() {
                     className={`py-3 text-xs sm:text-sm font-semibold border-b-2 flex items-center gap-1.5 transition-colors ml-6 ${
                       avatarModalTab === 'preset'
                         ? 'border-primary-600 text-primary-600'
-                        : 'border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200'
+                        : 'border-transparent text-fg-muted hover:text-fg'
                     }`}
                   >
                     <Sparkles size={15} /> Curated Presets
@@ -1955,7 +1955,7 @@ export default function ProfilePage() {
                     className={`py-3 text-xs sm:text-sm font-semibold border-b-2 flex items-center gap-1.5 transition-colors ml-6 ${
                       avatarModalTab === 'url'
                         ? 'border-primary-600 text-primary-600'
-                        : 'border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200'
+                        : 'border-transparent text-fg-muted hover:text-fg'
                     }`}
                   >
                     <Link2 size={15} /> Web Link (URL)
@@ -1988,17 +1988,17 @@ export default function ProfilePage() {
                         className={`border-2 border-dashed rounded-3xl p-10 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3.5 ${
                           dragActive
                             ? 'border-primary-500 bg-primary-50/50 dark:bg-primary-950/40 scale-[0.99]'
-                            : 'border-gray-200 dark:border-slate-700 hover:border-primary-400 dark:hover:border-primary-500 bg-gray-50/50 dark:bg-slate-800/40 hover:bg-gray-50 dark:hover:bg-slate-800/60'
+                            : 'border-border-subtle hover:border-primary-400 dark:hover:border-primary-500 bg-surface-muted hover:bg-surface-muted'
                         }`}
                       >
                         <div className="w-16 h-16 rounded-2xl bg-primary-100 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center shadow-sm">
                           <UploadCloud size={32} />
                         </div>
                         <div>
-                          <p className="text-base font-bold text-gray-800 dark:text-slate-100">
+                          <p className="text-base font-bold text-fg">
                             Click to upload or drag & drop photo
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+                          <p className="text-xs text-fg-muted mt-1">
                             JPG, PNG, WEBP, or GIF up to 5MB
                           </p>
                         </div>
@@ -2027,7 +2027,7 @@ export default function ProfilePage() {
                   {/* TAB 2: CURATED PRESETS */}
                   {avatarModalTab === 'preset' && (
                     <div className="space-y-4">
-                      <p className="text-xs text-gray-500 dark:text-slate-400">
+                      <p className="text-xs text-fg-muted">
                         Select an avatar preset:
                       </p>
                       <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 max-h-72 overflow-y-auto pr-1">
@@ -2043,7 +2043,7 @@ export default function ProfilePage() {
                                   : 'ring-gray-200 dark:ring-slate-700 hover:ring-primary-300 dark:hover:ring-primary-500 hover:shadow-sm'
                               }`}
                             >
-                              <div className="aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-slate-800">
+                              <div className="aspect-square rounded-xl overflow-hidden bg-surface-muted">
                                 <img
                                   src={preset.url}
                                   alt={preset.label}
@@ -2055,7 +2055,7 @@ export default function ProfilePage() {
                                   <Check size={12} strokeWidth={3} />
                                 </div>
                               )}
-                              <p className="text-[10px] text-gray-600 dark:text-slate-300 font-medium text-center mt-1 truncate">
+                              <p className="text-[10px] text-fg-muted font-medium text-center mt-1 truncate">
                                 {preset.label}
                               </p>
                             </div>
@@ -2101,7 +2101,7 @@ export default function ProfilePage() {
                   {avatarModalTab === 'url' && (
                     <div className="space-y-4">
                       <div>
-                        <label className="text-xs font-semibold text-gray-700 dark:text-slate-300 block mb-1">
+                        <label className="text-xs font-semibold text-fg block mb-1">
                           Direct Image Web Address
                         </label>
                         <input
@@ -2110,14 +2110,14 @@ export default function ProfilePage() {
                           placeholder="https://images.unsplash.com/photo-..."
                           className="input text-sm"
                         />
-                        <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">
+                        <p className="text-[11px] text-fg-muted mt-1">
                           Make sure the link points directly to an image (.jpg, .png, etc.)
                         </p>
                       </div>
 
                       {customUrlInput.trim() && (
-                        <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-slate-800/60 rounded-2xl border border-gray-200 dark:border-slate-700">
-                          <div className="w-16 h-16 rounded-xl overflow-hidden ring-2 ring-gray-200 dark:ring-slate-700 bg-white dark:bg-slate-800 flex-shrink-0">
+                        <div className="flex items-center gap-4 p-4 bg-surface-muted rounded-2xl border border-border-subtle">
+                          <div className="w-16 h-16 rounded-xl overflow-hidden ring-2 ring-gray-200 dark:ring-slate-700 bg-surface flex-shrink-0">
                             <img
                               src={customUrlInput}
                               alt="URL Preview"
@@ -2131,8 +2131,8 @@ export default function ProfilePage() {
                             />
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-gray-800">Preview</p>
-                            <p className="text-[11px] text-gray-500">
+                            <p className="text-xs font-bold text-fg">Preview</p>
+                            <p className="text-[11px] text-fg-muted">
                               Image loaded from the web URL provided.
                             </p>
                           </div>
@@ -2175,7 +2175,7 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Modal Footer with Remove Avatar option */}
-                <div className="px-6 py-3.5 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+                <div className="px-6 py-3.5 border-t border-border-subtle bg-surface-muted flex items-center justify-between">
                   <div>
                     {currentAvatar ? (
                       <button
@@ -2187,7 +2187,7 @@ export default function ProfilePage() {
                         <Trash2 size={14} /> Remove Current Picture
                       </button>
                     ) : (
-                      <span className="text-xs text-gray-400">Currently using monogram avatar</span>
+                      <span className="text-xs text-fg-muted">Currently using monogram avatar</span>
                     )}
                   </div>
                   <button

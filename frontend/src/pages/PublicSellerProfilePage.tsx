@@ -147,12 +147,12 @@ export default function PublicSellerProfilePage() {
   if (isLoading) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-12 animate-pulse space-y-6">
-        <div className="h-48 bg-gray-200 rounded-3xl" />
-        <div className="h-8 bg-gray-200 rounded w-1/3" />
+        <div className="h-48 bg-surface-muted rounded-3xl" />
+        <div className="h-8 bg-surface-muted rounded w-1/3" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="h-40 bg-gray-200 rounded-2xl" />
-          <div className="h-40 bg-gray-200 rounded-2xl" />
-          <div className="h-40 bg-gray-200 rounded-2xl" />
+          <div className="h-40 bg-surface-muted rounded-2xl" />
+          <div className="h-40 bg-surface-muted rounded-2xl" />
+          <div className="h-40 bg-surface-muted rounded-2xl" />
         </div>
       </div>
     );
@@ -161,8 +161,8 @@ export default function PublicSellerProfilePage() {
   if (isError || !seller) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-gray-900">Freelancer Profile Not Found</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-2xl font-bold text-fg">Freelancer Profile Not Found</h2>
+        <p className="text-sm text-fg-muted">
           The seller profile you are looking for does not exist or may have been deactivated.
         </p>
         <Link to="/explore" className="btn-primary inline-flex items-center gap-2">
@@ -175,7 +175,7 @@ export default function PublicSellerProfilePage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Freelancer Hero Card */}
-      <div className="relative rounded-3xl overflow-hidden bg-white border border-gray-200 shadow-sm">
+      <div className="relative rounded-3xl overflow-hidden bg-surface border border-border-subtle shadow-sm">
         {/* Banner */}
         <div className="h-44 sm:h-52 bg-gradient-to-r from-primary-700 via-primary-800 to-indigo-900 relative">
           <div className="absolute inset-0 bg-black/10" />
@@ -187,7 +187,7 @@ export default function PublicSellerProfilePage() {
             <div className="relative group">
               <div
                 onClick={() => setIsAvatarViewerOpen(true)}
-                className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl ring-4 ring-white shadow-xl overflow-hidden bg-white flex items-center justify-center cursor-pointer relative"
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl ring-4 ring-white shadow-xl overflow-hidden bg-surface flex items-center justify-center cursor-pointer relative"
                 title="Click to view profile picture"
               >
                 {seller.avatarUrl && !avatarLoadError ? (
@@ -221,10 +221,10 @@ export default function PublicSellerProfilePage() {
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">{seller.displayName}</h1>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-fg">{seller.displayName}</h1>
               {featureFlags.topRatedAutoPromotionEnabled && (reputation?.isTopRated || seller.isTopRated) && (
-                <span className="font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-amber-950 shadow-sm border border-amber-300/80">
-                  <Trophy size={13} className="text-amber-950 fill-amber-950" />
+                <span className="font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-amber-950 shadow-sm border border-amber-300/80 dark:text-amber-300 dark:border-amber-800/40">
+                  <Trophy size={13} className="text-amber-950 fill-amber-950 dark:text-amber-300" />
                   <span>Top Rated Freelancer</span>
                 </span>
               )}
@@ -237,35 +237,35 @@ export default function PublicSellerProfilePage() {
             </div>
 
             {/* Quick Metrics */}
-            <div className="flex flex-wrap items-center gap-6 text-sm text-gray-600 pt-1">
+            <div className="flex flex-wrap items-center gap-6 text-sm text-fg-muted pt-1">
               <div className="flex items-center gap-1.5">
                 <Star size={16} className="rating-star" />
-                <span className="font-bold text-gray-900">
+                <span className="font-bold text-fg">
                   {(reputation?.averageRating ?? seller.averageRating)?.toFixed(1) || '5.0'}
                 </span>
-                <span className="text-gray-400">({reputation?.reviewCount ?? seller.reviewCount ?? 0} reviews)</span>
+                <span className="text-fg-muted">({reputation?.reviewCount ?? seller.reviewCount ?? 0} reviews)</span>
               </div>
 
               {(reputation?.recommendationRate != null || seller.recommendationRate != null) && (
-                <div className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100 font-semibold text-xs">
+                <div className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100 font-semibold text-xs dark:bg-emerald-950/35 dark:text-emerald-300 dark:border-emerald-800/40">
                   <ThumbsUp size={12} />
                   <span>{reputation?.recommendationRate ?? seller.recommendationRate}% Recommended</span>
                 </div>
               )}
 
               <div>
-                <span className="font-bold text-gray-900">{seller.completedOrdersCount || 0}</span> orders completed
+                <span className="font-bold text-fg">{seller.completedOrdersCount || 0}</span> orders completed
               </div>
 
               {seller.hourlyRate != null && (
                 <div className="flex items-center gap-1">
-                  <span className="text-gray-400">Rate:</span>
-                  <span className="font-bold text-gray-900">{formatPrice(seller.hourlyRate)}/hr</span>
+                  <span className="text-fg-muted">Rate:</span>
+                  <span className="font-bold text-fg">{formatPrice(seller.hourlyRate)}/hr</span>
                 </div>
               )}
 
               {seller.createdAt && (
-                <div className="text-xs text-gray-400 flex items-center gap-1">
+                <div className="text-xs text-fg-muted flex items-center gap-1">
                   <Clock size={14} /> Member since {formatDate(seller.createdAt)}
                 </div>
               )}
@@ -273,7 +273,7 @@ export default function PublicSellerProfilePage() {
 
             {/* Bio */}
             {seller.bio && (
-              <div className="pt-2 text-sm text-gray-700 leading-relaxed max-w-3xl whitespace-pre-line">
+              <div className="pt-2 text-sm text-fg leading-relaxed max-w-3xl whitespace-pre-line">
                 {seller.bio}
               </div>
             )}
@@ -283,18 +283,18 @@ export default function PublicSellerProfilePage() {
 
       {/* ──── VERIFIED SKILL BADGES ──── */}
       {badges.length > 0 && (
-        <div className="bg-white rounded-3xl border border-gray-200/90 p-6 sm:p-8 shadow-sm space-y-4">
+        <div className="bg-surface rounded-3xl border border-border-subtle p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <h2 className="text-xl font-bold text-fg flex items-center gap-2">
                 <Trophy className="text-amber-500 w-5 h-5" />
                 Verified Skill Credentials ({badges.length})
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-fg-muted">
                 Certified through MarketForge standardized technical examinations.
               </p>
             </div>
-            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 flex items-center gap-1">
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300 dark:border-emerald-800/40">
               <CheckCircle2 className="w-3.5 h-3.5" /> 100% Proctored & Tested
             </span>
           </div>
@@ -303,20 +303,20 @@ export default function PublicSellerProfilePage() {
             {badges.map((b) => (
               <div
                 key={b.id}
-                className="p-4 rounded-2xl bg-gradient-to-br from-amber-50/60 to-emerald-50/40 border border-amber-200/80 flex items-center gap-3.5 shadow-sm"
+                className="p-4 rounded-2xl bg-gradient-to-br from-amber-50/60 to-emerald-50/40 border border-amber-200/80 flex items-center gap-3.5 shadow-sm dark:border-amber-800/40"
               >
                 <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shadow-sm flex-shrink-0">
                   <Award className="w-6 h-6" />
                 </div>
                 <div className="space-y-0.5 overflow-hidden">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-bold text-gray-900 text-sm truncate">{b.skillName}</h4>
-                    <span className="text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.2 rounded-full border border-amber-200">
+                    <h4 className="font-bold text-fg text-sm truncate">{b.skillName}</h4>
+                    <span className="text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.2 rounded-full border border-amber-200 dark:bg-amber-950/35 dark:text-amber-300 dark:border-amber-800/40">
                       {b.badgeLevel}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500">
-                    Score: <strong className="text-emerald-700 font-bold">{b.score}%</strong> • Verified Pro
+                  <p className="text-xs text-fg-muted">
+                    Score: <strong className="text-emerald-700 font-bold dark:text-emerald-300">{b.score}%</strong> • Verified Pro
                   </p>
                 </div>
               </div>
@@ -330,15 +330,15 @@ export default function PublicSellerProfilePage() {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <h2 className="text-xl font-bold text-fg flex items-center gap-2">
                 <Briefcase className="text-primary-600 w-5 h-5" />
                 Portfolio & Case Studies ({portfolioItems.length})
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-fg-muted">
                 Real client work, architecture diagrams, and delivered solutions.
               </p>
             </div>
-            <span className="text-xs text-gray-500 font-medium">Click any project to inspect</span>
+            <span className="text-xs text-fg-muted font-medium">Click any project to inspect</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -346,10 +346,10 @@ export default function PublicSellerProfilePage() {
               <div
                 key={p.id}
                 onClick={() => setSelectedPortfolio(p)}
-                className="bg-white rounded-3xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+                className="bg-surface rounded-3xl border border-border-subtle overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
               >
                 <div>
-                  <div className="h-48 bg-gray-100 overflow-hidden relative">
+                  <div className="h-48 bg-surface-muted overflow-hidden relative">
                     {p.thumbnailUrl ? (
                       <img
                         src={p.thumbnailUrl}
@@ -369,10 +369,10 @@ export default function PublicSellerProfilePage() {
                   </div>
 
                   <div className="p-5 space-y-2.5">
-                    <h3 className="text-base font-bold text-gray-900 group-hover:text-primary-600 transition-colors line-clamp-1">
+                    <h3 className="text-base font-bold text-fg group-hover:text-primary-600 transition-colors line-clamp-1">
                       {p.title}
                     </h3>
-                    <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">
                       {p.description}
                     </p>
 
@@ -382,13 +382,13 @@ export default function PublicSellerProfilePage() {
                         {p.skills.slice(0, 3).map((s, idx) => (
                           <span
                             key={idx}
-                            className="text-[10px] font-semibold bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md"
+                            className="text-[10px] font-semibold bg-surface-muted text-fg px-2 py-0.5 rounded-md"
                           >
                             {s}
                           </span>
                         ))}
                         {p.skills.length > 3 && (
-                          <span className="text-[10px] text-gray-400 font-medium">
+                          <span className="text-[10px] text-fg-muted font-medium">
                             +{p.skills.length - 3} more
                           </span>
                         )}
@@ -397,7 +397,7 @@ export default function PublicSellerProfilePage() {
                   </div>
                 </div>
 
-                <div className="px-5 py-3 bg-gray-50/75 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-primary-600">
+                <div className="px-5 py-3 bg-surface-muted border-t border-border-subtle flex items-center justify-between text-xs font-semibold text-primary-600">
                   <span>View Project Case Study</span>
                   <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
@@ -410,11 +410,11 @@ export default function PublicSellerProfilePage() {
       {/* Services Section */}
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-fg flex items-center gap-2">
             <Layers className="text-primary-600" />
             Services by {seller.displayName} ({seller.listings?.length || 0})
           </h2>
-          <span className="text-xs text-gray-500">Fixed-price escrow packages</span>
+          <span className="text-xs text-fg-muted">Fixed-price escrow packages</span>
         </div>
 
         {seller.listings && seller.listings.length > 0 ? (
@@ -423,9 +423,9 @@ export default function PublicSellerProfilePage() {
               <Link
                 key={item.id}
                 to={`/listings/${item.slug}`}
-                className="card-hover group overflow-hidden border border-gray-200"
+                className="card-hover group overflow-hidden border border-border-subtle"
               >
-                <div className="h-44 bg-gray-100 overflow-hidden relative">
+                <div className="h-44 bg-surface-muted overflow-hidden relative">
                   {item.imageUrls && item.imageUrls.length > 0 ? (
                     <img
                       src={item.imageUrls[0]}
@@ -440,21 +440,21 @@ export default function PublicSellerProfilePage() {
                 </div>
 
                 <div className="p-4 space-y-2">
-                  <h3 className="text-sm font-bold text-gray-900 group-hover:text-primary-600 line-clamp-2 transition-colors">
+                  <h3 className="text-sm font-bold text-fg group-hover:text-primary-600 line-clamp-2 transition-colors">
                     {item.title}
                   </h3>
 
-                  <div className="flex items-center gap-1 text-xs text-gray-600">
+                  <div className="flex items-center gap-1 text-xs text-fg-muted">
                     <Star size={13} className="rating-star" />
                     <span className="font-bold">{item.averageRating?.toFixed(1) || '5.0'}</span>
-                    <span className="text-gray-400">({item.reviewCount || 0})</span>
+                    <span className="text-fg-muted">({item.reviewCount || 0})</span>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t text-xs">
-                    <span className="text-gray-500 flex items-center gap-1">
+                    <span className="text-fg-muted flex items-center gap-1">
                       <Clock size={12} /> {item.deliveryDays}d delivery
                     </span>
-                    <span className="text-base font-extrabold text-gray-900">
+                    <span className="text-base font-extrabold text-fg">
                       {formatPrice(item.priceAmount)}
                     </span>
                   </div>
@@ -463,34 +463,34 @@ export default function PublicSellerProfilePage() {
             ))}
           </div>
         ) : (
-          <div className="card p-12 text-center text-gray-400">
+          <div className="card p-12 text-center text-fg-muted">
             This seller does not have any active public listings at this time.
           </div>
         )}
       </div>
 
       {/* ──── VERIFIED CLIENT REVIEWS & DOUBLE-BLIND REPUTATION SCORECARD ──── */}
-      <div className="bg-white rounded-3xl border border-gray-200/90 p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+      <div className="bg-surface rounded-3xl border border-border-subtle p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-5">
           <div>
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+            <h2 className="text-xl font-bold text-fg flex items-center gap-2">
               <Star className="text-amber-500 fill-amber-500 w-5 h-5" />
               Verified Client Reviews & Reputation ({reputation?.reviewCount ?? reviewsList.length})
             </h2>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-fg-muted">
               Evaluated via MarketForge's Double-Blind Feedback Protocol for authentic ratings without retaliation.
             </p>
           </div>
-          <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100 flex items-center gap-1.5 self-start sm:self-auto">
+          <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100 flex items-center gap-1.5 self-start sm:self-auto dark:bg-indigo-950/35 dark:text-indigo-300 dark:border-indigo-800/40">
             <Lock size={12} /> Double-Blind Verified
           </span>
         </div>
 
         {/* Reputation Scorecard Breakdown */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 rounded-2xl bg-gradient-to-br from-gray-50 to-primary-50/20 border border-gray-200/70">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 rounded-2xl bg-gradient-to-br from-gray-50 to-primary-50/20 border border-border-subtle">
           {/* Overall Score */}
-          <div className="text-center md:border-r border-gray-200/80 pr-4 flex flex-col items-center justify-center space-y-2">
-            <span className="text-4xl font-extrabold text-gray-900">
+          <div className="text-center md:border-r border-border-subtle pr-4 flex flex-col items-center justify-center space-y-2">
+            <span className="text-4xl font-extrabold text-fg">
               {(reputation?.averageRating ?? seller.averageRating)?.toFixed(1) || '5.0'}
             </span>
             <div className="flex items-center gap-1 text-amber-500">
@@ -498,33 +498,33 @@ export default function PublicSellerProfilePage() {
                 <Star
                   key={star}
                   size={18}
-                  className={star <= Math.round(reputation?.averageRating ?? seller.averageRating ?? 5) ? 'fill-amber-500' : 'text-gray-300'}
+                  className={star <= Math.round(reputation?.averageRating ?? seller.averageRating ?? 5) ? 'fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                 />
               ))}
             </div>
-            <p className="text-xs text-gray-500 font-medium">
+            <p className="text-xs text-fg-muted font-medium">
               Based on {reputation?.reviewCount ?? reviewsList.length} completed contracts
             </p>
             {(reputation?.recommendationRate != null || seller.recommendationRate != null) && (
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300">
                 <ThumbsUp size={11} /> {reputation?.recommendationRate ?? seller.recommendationRate}% would recommend
               </span>
             )}
           </div>
 
           {/* Category Dimensions */}
-          <div className="space-y-3.5 md:border-r border-gray-200/80 px-2 flex flex-col justify-center">
-            <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+          <div className="space-y-3.5 md:border-r border-border-subtle px-2 flex flex-col justify-center">
+            <h4 className="text-xs font-bold text-fg uppercase tracking-wider mb-1">
               Performance Dimensions
             </h4>
 
             {/* Quality */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
-                <span className="text-gray-600 font-medium">Quality of Delivery</span>
-                <span className="font-bold text-gray-900">{(reputation?.avgQualityRating || 5.0).toFixed(1)} / 5.0</span>
+                <span className="text-fg-muted font-medium">Quality of Delivery</span>
+                <span className="font-bold text-fg">{(reputation?.avgQualityRating || 5.0).toFixed(1)} / 5.0</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="w-full bg-surface-muted rounded-full h-2">
                 <div
                   className="bg-primary-600 h-2 rounded-full"
                   style={{ width: `${((reputation?.avgQualityRating || 5.0) / 5) * 100}%` }}
@@ -535,10 +535,10 @@ export default function PublicSellerProfilePage() {
             {/* Communication */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
-                <span className="text-gray-600 font-medium">Communication</span>
-                <span className="font-bold text-gray-900">{(reputation?.avgCommunicationRating || 5.0).toFixed(1)} / 5.0</span>
+                <span className="text-fg-muted font-medium">Communication</span>
+                <span className="font-bold text-fg">{(reputation?.avgCommunicationRating || 5.0).toFixed(1)} / 5.0</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="w-full bg-surface-muted rounded-full h-2">
                 <div
                   className="bg-emerald-500 h-2 rounded-full"
                   style={{ width: `${((reputation?.avgCommunicationRating || 5.0) / 5) * 100}%` }}
@@ -549,10 +549,10 @@ export default function PublicSellerProfilePage() {
             {/* Deadlines */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
-                <span className="text-gray-600 font-medium">On-Time Milestones</span>
-                <span className="font-bold text-gray-900">{(reputation?.avgDeadlineRating || 5.0).toFixed(1)} / 5.0</span>
+                <span className="text-fg-muted font-medium">On-Time Milestones</span>
+                <span className="font-bold text-fg">{(reputation?.avgDeadlineRating || 5.0).toFixed(1)} / 5.0</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="w-full bg-surface-muted rounded-full h-2">
                 <div
                   className="bg-amber-500 h-2 rounded-full"
                   style={{ width: `${((reputation?.avgDeadlineRating || 5.0) / 5) * 100}%` }}
@@ -563,7 +563,7 @@ export default function PublicSellerProfilePage() {
 
           {/* Star Distribution */}
           <div className="space-y-2 pl-2 flex flex-col justify-center">
-            <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+            <h4 className="text-xs font-bold text-fg uppercase tracking-wider mb-1">
               Rating Distribution
             </h4>
             {[5, 4, 3, 2, 1].map((star) => {
@@ -571,15 +571,15 @@ export default function PublicSellerProfilePage() {
               const total = reputation?.reviewCount || 1;
               const pct = total > 0 ? (count / total) * 100 : 0;
               return (
-                <div key={star} className="flex items-center gap-2 text-xs text-gray-600">
+                <div key={star} className="flex items-center gap-2 text-xs text-fg-muted">
                   <span className="w-6 font-semibold">{star} ★</span>
-                  <div className="flex-1 bg-gray-200 rounded-full h-1.5">
+                  <div className="flex-1 bg-surface-muted rounded-full h-1.5">
                     <div
                       className="bg-amber-400 h-1.5 rounded-full"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className="w-6 text-right text-[11px] text-gray-400">{count}</span>
+                  <span className="w-6 text-right text-[11px] text-fg-muted">{count}</span>
                 </div>
               );
             })}
@@ -588,11 +588,11 @@ export default function PublicSellerProfilePage() {
 
         {/* Reviews List */}
         {reviewsList.length === 0 ? (
-          <div className="text-center py-8 text-gray-400 text-sm">
+          <div className="text-center py-8 text-fg-muted text-sm">
             No public reviews yet. Once orders are completed and double-blind feedback is submitted, verified client testimonials will appear here.
           </div>
         ) : (
-          <div className="space-y-4 divide-y divide-gray-100">
+          <div className="space-y-4 divide-y divide-border-subtle">
             {reviewsList.map((rev) => (
               <div key={rev.id} className="pt-4 first:pt-0 space-y-2.5">
                 <div className="flex items-start justify-between">
@@ -601,15 +601,15 @@ export default function PublicSellerProfilePage() {
                       {getInitials(rev.reviewerName || rev.reviewer?.name || 'Client')}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-gray-900">
+                      <p className="text-xs font-bold text-fg">
                         {rev.reviewerName || rev.reviewer?.name || 'Verified Client'}
                       </p>
                       {rev.listingTitle && (
-                        <p className="text-[10px] text-gray-500 truncate max-w-xs">{rev.listingTitle}</p>
+                        <p className="text-[10px] text-fg-muted truncate max-w-xs">{rev.listingTitle}</p>
                       )}
                     </div>
                   </div>
-                  <span className="text-[11px] text-gray-400 font-medium">
+                  <span className="text-[11px] text-fg-muted font-medium">
                     {formatDate(rev.revealedAt || rev.createdAt)}
                   </span>
                 </div>
@@ -620,36 +620,36 @@ export default function PublicSellerProfilePage() {
                       <Star
                         key={s}
                         size={14}
-                        className={s <= rev.rating ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}
+                        className={s <= rev.rating ? 'text-amber-500 fill-amber-500' : 'text-slate-300 dark:text-slate-600'}
                       />
                     ))}
-                    <span className="text-xs font-bold text-gray-900 ml-1">{rev.rating}.0</span>
+                    <span className="text-xs font-bold text-fg ml-1">{rev.rating}.0</span>
                   </div>
 
                   {rev.qualityRating && (
-                    <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-md">
                       Quality: {rev.qualityRating}★
                     </span>
                   )}
                   {rev.communicationRating && (
-                    <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-md">
                       Communication: {rev.communicationRating}★
                     </span>
                   )}
                   {rev.deadlineRating && (
-                    <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-md">
                       On-Time: {rev.deadlineRating}★
                     </span>
                   )}
                   {rev.wouldRecommend && (
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300">
                       <ThumbsUp size={10} /> Recommends
                     </span>
                   )}
                 </div>
 
                 {rev.comment && (
-                  <p className="text-xs text-gray-700 italic bg-gray-50/80 p-3.5 rounded-xl border border-gray-100/80">
+                  <p className="text-xs text-fg italic bg-surface-muted p-3.5 rounded-xl border border-border-subtle">
                     "{rev.comment}"
                   </p>
                 )}
@@ -669,12 +669,12 @@ export default function PublicSellerProfilePage() {
       </div>
 
       {/* Trust & Guarantee Banner */}
-      <div className="card p-6 bg-gray-50 border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="card p-6 bg-surface-muted border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Shield size={28} className="text-primary-600 flex-shrink-0" />
           <div className="text-xs">
-            <p className="font-bold text-gray-900 text-sm">MarketForge Escrow Protection</p>
-            <p className="text-gray-500">Your payments are held in escrow until you approve the delivered work.</p>
+            <p className="font-bold text-fg text-sm">MarketForge Escrow Protection</p>
+            <p className="text-fg-muted">Your payments are held in escrow until you approve the delivered work.</p>
           </div>
         </div>
 
@@ -736,15 +736,15 @@ export default function PublicSellerProfilePage() {
       {/* ──── Portfolio Project Details Lightbox Modal ──── */}
       {selectedPortfolio && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full my-8 overflow-hidden border border-gray-100 flex flex-col">
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+          <div className="bg-surface rounded-3xl shadow-2xl max-w-2xl w-full my-8 overflow-hidden border border-border-subtle flex flex-col">
+            <div className="p-5 border-b border-border-subtle flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Briefcase className="w-5 h-5 text-primary-600" />
-                <h3 className="font-bold text-gray-900 text-base">{selectedPortfolio.title}</h3>
+                <h3 className="font-bold text-fg text-base">{selectedPortfolio.title}</h3>
               </div>
               <button
                 onClick={() => setSelectedPortfolio(null)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                className="p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -754,7 +754,7 @@ export default function PublicSellerProfilePage() {
               {/* Screenshots gallery */}
               {selectedPortfolio.imageUrls && selectedPortfolio.imageUrls.length > 0 ? (
                 <div className="space-y-3">
-                  <div className="rounded-2xl overflow-hidden border border-gray-200 h-64 sm:h-80 bg-gray-100">
+                  <div className="rounded-2xl overflow-hidden border border-border-subtle h-64 sm:h-80 bg-surface-muted">
                     <img
                       src={selectedPortfolio.imageUrls[0]}
                       alt={selectedPortfolio.title}
@@ -764,7 +764,7 @@ export default function PublicSellerProfilePage() {
                   {selectedPortfolio.imageUrls.length > 1 && (
                     <div className="grid grid-cols-3 gap-2">
                       {selectedPortfolio.imageUrls.slice(1).map((img, idx) => (
-                        <div key={idx} className="rounded-xl overflow-hidden border border-gray-200 h-24 bg-gray-100">
+                        <div key={idx} className="rounded-xl overflow-hidden border border-border-subtle h-24 bg-surface-muted">
                           <img src={img} alt="Screenshot" className="w-full h-full object-cover" />
                         </div>
                       ))}
@@ -772,7 +772,7 @@ export default function PublicSellerProfilePage() {
                   )}
                 </div>
               ) : selectedPortfolio.thumbnailUrl ? (
-                <div className="rounded-2xl overflow-hidden border border-gray-200 h-64 bg-gray-100">
+                <div className="rounded-2xl overflow-hidden border border-border-subtle h-64 bg-surface-muted">
                   <img
                     src={selectedPortfolio.thumbnailUrl}
                     alt={selectedPortfolio.title}
@@ -784,7 +784,7 @@ export default function PublicSellerProfilePage() {
               {/* Case Study Details */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-gray-400">
+                  <span className="text-xs font-semibold text-fg-muted">
                     Completed: {selectedPortfolio.completionDate || 'Recent'}
                   </span>
                   {selectedPortfolio.projectUrl && (
@@ -799,21 +799,21 @@ export default function PublicSellerProfilePage() {
                   )}
                 </div>
 
-                <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider">Project Challenge & Solution</h4>
-                <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+                <h4 className="text-sm font-bold text-fg uppercase tracking-wider">Project Challenge & Solution</h4>
+                <p className="text-sm text-fg leading-relaxed whitespace-pre-line">
                   {selectedPortfolio.description}
                 </p>
               </div>
 
               {/* Skills utilized */}
               {selectedPortfolio.skills && selectedPortfolio.skills.length > 0 && (
-                <div className="pt-2 border-t border-gray-100 space-y-2">
-                  <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider">Technologies & Stack</h4>
+                <div className="pt-2 border-t border-border-subtle space-y-2">
+                  <h4 className="text-xs font-bold text-fg-muted uppercase tracking-wider">Technologies & Stack</h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedPortfolio.skills.map((s, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 rounded-xl text-xs font-semibold bg-gray-100 text-gray-800"
+                        className="px-3 py-1 rounded-xl text-xs font-semibold bg-surface-muted text-fg"
                       >
                         {s}
                       </span>
@@ -823,7 +823,7 @@ export default function PublicSellerProfilePage() {
               )}
             </div>
 
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+            <div className="p-4 bg-surface-muted border-t border-border-subtle flex justify-end">
               <button
                 type="button"
                 onClick={() => setSelectedPortfolio(null)}
