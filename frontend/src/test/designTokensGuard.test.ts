@@ -32,6 +32,9 @@ const MIGRATED_TOKEN_FILES: string[] = [
   'pages/JobDetailPage.tsx',
   'pages/ListingDetailPage.tsx',
   'pages/MessagesPage.tsx',
+  'pages/messages/ConversationList.tsx',
+  'pages/messages/CustomOfferModal.tsx',
+  'pages/messages/useMessages.ts',
   'pages/OrderWorkspacePage.tsx',
   'pages/order-workspace/OrderActivityTab.tsx',
   'pages/order-workspace/OrderDeliveriesTab.tsx',
@@ -50,6 +53,9 @@ const MIGRATED_TOKEN_FILES: string[] = [
   'pages/ServicesPage.tsx',
   'pages/VerifyEmailPage.tsx',
   'pages/WalletPage.tsx',
+  'pages/wallet/WalletModals.tsx',
+  'pages/wallet/useWallet.ts',
+  'pages/wallet/walletFormatters.ts',
 ];
 
 const INVALID_TAILWIND_V3_PATTERNS: Array<{ name: string; regex: RegExp }> = [

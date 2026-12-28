@@ -1,0 +1,360 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { messagingApi } from '@/api';
+import { useAuthStore } from '@/store';
+import { parseUsdInputToCentsStrict } from '@/utils';
+import type { Conversation, Message, CustomOffer } from '@/types';
+import { wsService } from '@/services/websocket';
+import toast from 'react-hot-toast';
+
+export function useMessages() {
+  const { user } = useAuthStore();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryClient = useQueryClient();
+
+  const [activeConversationId, setActiveConversationId] = useState<number | null>(() => {
+    const id = searchParams.get('conversationId');
+    return id ? Number(id) : null;
+  });
+
+  const [searchFilter, setSearchFilter] = useState('');
+  const [activeFilterTab, setActiveFilterTab] = useState<'all' | 'unread'>('all');
+  const [messageInput, setMessageInput] = useState('');
+  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
+
+  // Custom offer form state
+  const [offerTitle, setOfferTitle] = useState('');
+  const [offerDescription, setOfferDescription] = useState('');
+  const [offerPrice, setOfferPrice] = useState<number | ''>(100);
+  const [offerDays, setOfferDays] = useState<number>(3);
+  const [pendingOfferCheckout, setPendingOfferCheckout] = useState<{
+    orderId: number;
+    amount: number;
+    currency: string;
+    title: string;
+  } | null>(null);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // 1. Fetch Conversations list
+  const {
+    data: conversationsData,
+    isLoading: isConversationsLoading,
+    refetch: refetchConversations,
+  } = useQuery({
+    queryKey: ['conversations'],
+    queryFn: () => messagingApi.getConversations(),
+    refetchInterval: 5000,
+  });
+
+  const conversations: Conversation[] = conversationsData?.data?.data || [];
+
+  // Auto-select first conversation if none selected
+  useEffect(() => {
+    if (!activeConversationId && conversations.length > 0) {
+      const paramId = searchParams.get('conversationId');
+      if (paramId) {
+        setActiveConversationId(Number(paramId));
+      } else {
+        setActiveConversationId(conversations[0].id);
+      }
+    }
+  }, [conversations, activeConversationId, searchParams]);
+
+  // Sync activeConversationId with URL param
+  const selectConversation = (id: number) => {
+    setActiveConversationId(id);
+    setSearchParams({ conversationId: String(id) });
+  };
+
+  const activeConversation = conversations.find((c) => c.id === activeConversationId);
+
+  // 2. Fetch Messages for active conversation
+  const {
+    data: messagesData,
+    isLoading: isMessagesLoading,
+    refetch: refetchMessages,
+  } = useQuery({
+    queryKey: ['messages', activeConversationId],
+    queryFn: () => (activeConversationId ? messagingApi.getMessages(activeConversationId) : null),
+    enabled: !!activeConversationId,
+    refetchInterval: 3000,
+  });
+
+  const messages: Message[] = messagesData?.data?.data || [];
+
+  // 3. Fetch Custom Offers for active conversation
+  const { data: offersData, refetch: refetchOffers } = useQuery({
+    queryKey: ['custom-offers', activeConversationId],
+    queryFn: () => (activeConversationId ? messagingApi.getCustomOffers(activeConversationId) : null),
+    enabled: !!activeConversationId,
+    refetchInterval: 5000,
+  });
+
+  const offers: CustomOffer[] = offersData?.data?.data || [];
+
+  // Mark conversation as read when active
+  useEffect(() => {
+    if (activeConversationId && activeConversation?.unreadCount && activeConversation.unreadCount > 0) {
+      messagingApi.markAsRead(activeConversationId).then(() => {
+        queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
+        queryClient.invalidateQueries({ queryKey: ['conversations'] });
+      });
+    }
+  }, [activeConversationId, activeConversation?.unreadCount, queryClient]);
+
+  const [partnerTyping, setPartnerTyping] = useState<string | null>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // ⚡ Live WebSocket Subscriptions for 0ms Active Chat Streaming
+  useEffect(() => {
+    if (!activeConversationId) return;
+
+    // 1. Live Chat Message Inflow
+    const unsubMessages = wsService.subscribe(`/topic/conversations/${activeConversationId}`, (newMsg: Message) => {
+      queryClient.setQueryData(['messages', activeConversationId], (oldData: any) => {
+        const currentList: Message[] = oldData?.data?.data || [];
+        if (currentList.some((m) => m.id === newMsg.id)) {
+          return oldData;
+        }
+        return {
+          ...oldData,
+          data: {
+            ...oldData?.data,
+            data: [...currentList, newMsg],
+          },
+        };
+      });
+
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
+
+      // Auto mark read if from partner
+      if (newMsg.senderId !== user?.id) {
+        messagingApi.markAsRead(activeConversationId);
+      }
+    });
+
+    // 2. Live Typing Indicator Stream
+    const unsubTyping = wsService.subscribe(`/topic/conversations/${activeConversationId}/typing`, (event: any) => {
+      if (event.userId !== user?.id) {
+        if (event.typing) {
+          setPartnerTyping(event.userName || 'Someone');
+          if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+          typingTimeoutRef.current = setTimeout(() => {
+            setPartnerTyping(null);
+          }, 3000);
+        } else {
+          setPartnerTyping(null);
+        }
+      }
+    });
+
+    // 3. Live Custom Offers Stream
+    const unsubOffers = wsService.subscribe(`/topic/conversations/${activeConversationId}/offers`, () => {
+      queryClient.invalidateQueries({ queryKey: ['custom-offers', activeConversationId] });
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
+    });
+
+    return () => {
+      unsubMessages();
+      unsubTyping();
+      unsubOffers();
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    };
+  }, [activeConversationId, user?.id, queryClient]);
+
+  // Scroll to bottom on new messages
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages.length, partnerTyping]);
+
+  // 4. Send Message Mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: (body: string) =>
+      messagingApi.sendMessage({ conversationId: activeConversationId!, body }),
+    onSuccess: () => {
+      setMessageInput('');
+      refetchMessages();
+      refetchConversations();
+    },
+    onError: (err: unknown) => {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to send message';
+      toast.error(msg);
+    },
+  });
+
+  const lastTypingSentRef = useRef<number>(0);
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setMessageInput(e.target.value);
+    const now = Date.now();
+    if (activeConversationId && user && now - lastTypingSentRef.current > 1500) {
+      lastTypingSentRef.current = now;
+      wsService.send('/app/chat.typing', {
+        conversationId: activeConversationId,
+        userId: user.id,
+        userName: user.name,
+        typing: true,
+      });
+    }
+  };
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!messageInput.trim() || !activeConversationId) return;
+    sendMessageMutation.mutate(messageInput.trim());
+  };
+
+  // 5. Create Custom Offer Mutation
+  const createOfferMutation = useMutation({
+    mutationFn: (data: { title: string; description?: string; priceAmount: number; deliveryDays: number }) =>
+      messagingApi.createCustomOffer(activeConversationId!, data),
+    onSuccess: () => {
+      toast.success('Custom offer proposed in conversation!');
+      setIsOfferModalOpen(false);
+      setOfferTitle('');
+      setOfferDescription('');
+      setOfferPrice(100);
+      setOfferDays(3);
+      refetchOffers();
+      refetchMessages();
+      refetchConversations();
+    },
+    onError: (err: unknown) => {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to create custom offer';
+      toast.error(msg);
+    },
+  });
+
+  const handleCreateOffer = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!offerTitle.trim()) {
+      toast.error('Offer title is required');
+      return;
+    }
+    let priceCents: number;
+    try {
+      priceCents = parseUsdInputToCentsStrict(offerPrice);
+    } catch (err) {
+      toast.error((err as Error).message);
+      return;
+    }
+    if (priceCents < 500) {
+      toast.error('Minimum offer price is $5.00');
+      return;
+    }
+    createOfferMutation.mutate({
+      title: offerTitle.trim(),
+      description: offerDescription.trim() || undefined,
+      priceAmount: priceCents,
+      deliveryDays: Number(offerDays) || 3,
+    });
+  };
+
+  // 6. Accept Custom Offer Mutation
+  const acceptOfferMutation = useMutation({
+    mutationFn: (offerId: number) => messagingApi.acceptCustomOffer(offerId),
+    onSuccess: (res) => {
+      const offer = res.data?.data as (CustomOffer & { orderStatus?: string }) | undefined;
+      refetchOffers();
+      refetchMessages();
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      if (offer?.orderId && (offer.status === 'awaiting_payment' || offer.orderStatus === 'pending_payment')) {
+        setPendingOfferCheckout({
+          orderId: offer.orderId,
+          amount: offer.priceAmount,
+          currency: offer.currency || 'usd',
+          title: `Custom Offer: ${offer.title}`,
+        });
+        toast.success('Offer accepted! Complete Stripe escrow payment to start the order.');
+        return;
+      }
+      toast.success('Offer accepted! Order created successfully.');
+    },
+    onError: (err: unknown) => {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to accept offer';
+      toast.error(msg);
+    },
+  });
+
+  // 7. Decline Custom Offer Mutation
+  const declineOfferMutation = useMutation({
+    mutationFn: (offerId: number) => messagingApi.declineCustomOffer(offerId),
+    onSuccess: () => {
+      toast.success('Offer declined.');
+      refetchOffers();
+      refetchMessages();
+    },
+    onError: (err: unknown) => {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to decline offer';
+      toast.error(msg);
+    },
+  });
+
+  // Filter conversations
+  const filteredConversations = conversations.filter((c) => {
+    const matchesSearch =
+      c.otherUserName.toLowerCase().includes(searchFilter.toLowerCase()) ||
+      (c.listingTitle && c.listingTitle.toLowerCase().includes(searchFilter.toLowerCase())) ||
+      (c.lastMessage && c.lastMessage.toLowerCase().includes(searchFilter.toLowerCase()));
+
+    if (activeFilterTab === 'unread') {
+      return matchesSearch && (c.unreadCount || 0) > 0;
+    }
+    return matchesSearch;
+  });
+
+  return {
+    user,
+    navigate,
+    activeConversationId,
+    selectConversation,
+    searchFilter,
+    setSearchFilter,
+    activeFilterTab,
+    setActiveFilterTab,
+    messageInput,
+    isOfferModalOpen,
+    setIsOfferModalOpen,
+    offerTitle,
+    setOfferTitle,
+    offerDescription,
+    setOfferDescription,
+    offerPrice,
+    setOfferPrice,
+    offerDays,
+    setOfferDays,
+    pendingOfferCheckout,
+    setPendingOfferCheckout,
+    messagesEndRef,
+    conversations,
+    isConversationsLoading,
+    refetchConversations,
+    activeConversation,
+    messages,
+    isMessagesLoading,
+    refetchMessages,
+    offers,
+    refetchOffers,
+    partnerTyping,
+    sendMessageMutation,
+    handleInputChange,
+    handleSendMessage,
+    createOfferMutation,
+    handleCreateOffer,
+    acceptOfferMutation,
+    declineOfferMutation,
+    filteredConversations,
+  };
+}
+
+export type MessagesContext = ReturnType<typeof useMessages>;
