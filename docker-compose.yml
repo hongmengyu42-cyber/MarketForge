@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME:-marketforge}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
     ports:
-      - "${HOST_DB_PORT:-5432}:5432"
+      - "127.0.0.1:${HOST_DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -37,10 +37,14 @@ services:
       DB_USERNAME: ${DB_USERNAME:-marketforge}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      VAULT_SECRET: ${VAULT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      AUTH_COOKIE_SAME_SITE: ${AUTH_COOKIE_SAME_SITE:-Lax}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost,http://localhost:80,https://marketforge.dev}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_placeholder}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_placeholder}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?STRIPE_SECRET_KEY must be set}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?STRIPE_WEBHOOK_SECRET must be set}
       MAIL_HOST: ${MAIL_HOST:-smtp.mailtrap.io}
       MAIL_PORT: ${MAIL_PORT:-2525}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
@@ -48,7 +52,7 @@ services:
       UPLOAD_DIR: /app/uploads
       BASE_URL: ${BASE_URL:-http://localhost:8080}
     ports:
-      - "${HOST_BACKEND_PORT:-8080}:8080"
+      - "127.0.0.1:${HOST_BACKEND_PORT:-8080}:8080"
     volumes:
       - uploads_data:/app/uploads
     healthcheck:
@@ -70,7 +74,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${HTTP_PORT:-80}:80"
+      - "${HTTP_PORT:-80}:8080"
     volumes:
       - uploads_data:/usr/share/nginx/html/uploads:ro
     networks:
