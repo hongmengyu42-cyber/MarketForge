@@ -155,6 +155,11 @@ public class MessagingService {
 
     @Transactional
     public int markAsRead(User user, Long conversationId) {
+        Conversation conv = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Conversation", conversationId));
+        if (!conv.getBuyer().getId().equals(user.getId()) && !conv.getSeller().getId().equals(user.getId())) {
+            throw new BusinessException("FORBIDDEN", "You do not have access to this conversation");
+        }
         return messageRepository.markConversationMessagesAsRead(conversationId, user.getId());
     }
 

@@ -72,12 +72,15 @@ public class SecurityConfig {
                 .requestMatchers("/ws/**", "/ws", "/ws-raw/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/jobs/my/**", "/api/v1/jobs/*/proposals").authenticated()
                 .requestMatchers(HttpMethod.GET,
+                    "/api/v1/seller/listings", "/api/v1/seller/profile",
+                    "/api/v1/seller/dashboard", "/api/v1/seller/analytics").authenticated()
+                .requestMatchers(HttpMethod.GET,
                     "/api/v1/listings", "/api/v1/listings/**",
                     "/api/v1/categories", "/api/v1/skills",
-                    "/api/v1/sellers/**", "/api/v1/seller/*", "/api/v1/search/**",
+                    "/api/v1/sellers/**", "/api/v1/seller/{id:\\d+}", "/api/v1/search/**",
                     "/api/v1/jobs", "/api/v1/jobs/*",
                     "/api/v1/portfolio/users/**",
-                    "/api/v1/assessments", "/api/v1/assessments/*", "/api/v1/assessments/badges/user/**"
+                    "/api/v1/assessments", "/api/v1/assessments/badges/user/**"
                 ).permitAll()
                 // Stripe webhooks — public (Stripe signs with webhook secret instead of JWT)
                 .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/stripe").permitAll()
