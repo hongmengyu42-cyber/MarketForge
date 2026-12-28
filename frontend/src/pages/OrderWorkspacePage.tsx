@@ -457,7 +457,7 @@ export default function OrderWorkspacePage() {
         <div className="flex items-center gap-2">
           <Link
             to="/wallet"
-            className="btn-secondary btn-sm flex items-center gap-1.5 shadow-xs"
+            className="btn-secondary btn-sm flex items-center gap-1.5 shadow-sm"
             title="View Escrow Ledger & Balance"
           >
             <Wallet size={15} className="text-emerald-600" />
@@ -467,7 +467,7 @@ export default function OrderWorkspacePage() {
           {order.conversationId ? (
             <Link
               to={`/messages?conversationId=${order.conversationId}`}
-              className="btn-secondary btn-sm flex items-center gap-2 shadow-xs"
+              className="btn-secondary btn-sm flex items-center gap-2 shadow-sm"
             >
               <MessageSquare size={15} className="text-primary-600" />
               <span>{isBuyer ? `Chat with ${order.seller?.displayName || order.seller?.name}` : `Chat with ${order.buyer?.name}`}</span>
@@ -475,7 +475,7 @@ export default function OrderWorkspacePage() {
           ) : (
             <Link
               to="/messages"
-              className="btn-secondary btn-sm flex items-center gap-2 shadow-xs"
+              className="btn-secondary btn-sm flex items-center gap-2 shadow-sm"
             >
               <MessageSquare size={15} className="text-primary-600" />
               <span>Inbox & Messages</span>
@@ -544,7 +544,7 @@ export default function OrderWorkspacePage() {
 
           <Link
             to={`/orders/${order.id}/dispute`}
-            className="btn-primary py-3 px-6 rounded-2xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white flex items-center gap-2 shadow-lg shadow-red-600/20 shrink-0 hover:scale-102 transition-all"
+            className="btn-primary py-3 px-6 rounded-2xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white flex items-center gap-2 shadow-lg shadow-red-600/20 shrink-0 hover:scale-[1.02] transition-all"
           >
             <Scale size={16} />
             <span>Enter Dispute Arbitration Room</span>
@@ -600,7 +600,7 @@ export default function OrderWorkspacePage() {
           {/* Right: Counterparty Card */}
           <div className="border border-gray-100 rounded-2xl p-4 bg-gray-50/50 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-xs relative overflow-hidden flex items-center justify-center">
+              <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
                 <span>{isBuyer ? getInitials(order.seller?.displayName || order.seller?.name || 'S') : getInitials(order.buyer?.name || 'B')}</span>
                 {(isBuyer ? order.seller?.avatarUrl : order.buyer?.avatarUrl) && (
                   <img
@@ -628,7 +628,7 @@ export default function OrderWorkspacePage() {
               <Link
                 to={`/listings/${order.listing.slug}`}
                 target="_blank"
-                className="p-2 text-gray-400 hover:text-primary-600 hover:bg-white rounded-xl transition-all shadow-2xs"
+                className="p-2 text-gray-400 hover:text-primary-600 hover:bg-white rounded-xl transition-all shadow-sm"
                 title="View Original Gig Listing"
               >
                 <ExternalLink size={16} />
@@ -869,7 +869,7 @@ export default function OrderWorkspacePage() {
               </div>
 
               {/* IP Assignment & Security Vault Banner */}
-              <div className="p-4 rounded-2xl bg-linear-to-r from-slate-900 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <ShieldCheck size={16} className="text-amber-400" />
@@ -898,7 +898,7 @@ export default function OrderWorkspacePage() {
                   {featureFlags.ipCertificateEnabled && (
                     <button
                       onClick={() => setIsIpModalOpen(true)}
-                      className="btn-primary btn-sm bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs"
+                      className="btn-primary btn-sm bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm"
                     >
                       <Award size={14} />
                       <span>View Legal IP Deed</span>
@@ -1290,7 +1290,7 @@ export default function OrderWorkspacePage() {
               <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-200">
                 {transitions.map((t) => (
                   <div key={t.id} className="relative group">
-                    <div className="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full border-2 border-white bg-primary-600 shadow-xs" />
+                    <div className="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full border-2 border-white bg-primary-600 shadow-sm" />
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-gray-900">
@@ -1341,7 +1341,7 @@ export default function OrderWorkspacePage() {
               </div>
               <button
                 onClick={() => setIsReviewModalOpen(true)}
-                className="btn-primary py-3 px-6 rounded-2xl text-sm font-semibold flex items-center gap-2 shadow-lg shadow-primary-500/20 shrink-0 hover:scale-102 transition-all"
+                className="btn-primary py-3 px-6 rounded-2xl text-sm font-semibold flex items-center gap-2 shadow-lg shadow-primary-500/20 shrink-0 hover:scale-[1.02] transition-all"
               >
                 <Star size={16} />
                 <span>Leave Double-Blind Review</span>
@@ -1712,7 +1712,7 @@ export default function OrderWorkspacePage() {
 
       {/* 1. Deliver Work Modal */}
       {isDeliverModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
             <div>
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -1825,7 +1825,7 @@ export default function OrderWorkspacePage() {
 
       {/* 2. Request Revision Modal */}
       {isRevisionModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
             <div>
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -1899,10 +1899,10 @@ export default function OrderWorkspacePage() {
 
       {/* 3. Double-Blind Multi-Category Review Modal */}
       {isReviewModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in overflow-y-auto">
           <div className="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 sm:p-8 space-y-5 border border-gray-100 my-8">
             <div className="text-center space-y-2">
-              <div className="w-14 h-14 bg-amber-100 text-amber-500 rounded-2xl mx-auto flex items-center justify-center shadow-xs">
+              <div className="w-14 h-14 bg-amber-100 text-amber-500 rounded-2xl mx-auto flex items-center justify-center shadow-sm">
                 <Star size={32} className="fill-amber-500" />
               </div>
               <h3 className="text-xl font-bold text-gray-900">
@@ -2097,7 +2097,7 @@ export default function OrderWorkspacePage() {
                     onClick={() => setWouldRecommend(true)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                       wouldRecommend
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'bg-emerald-600 text-white shadow-sm'
                         : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
                     }`}
                   >
@@ -2108,7 +2108,7 @@ export default function OrderWorkspacePage() {
                     onClick={() => setWouldRecommend(false)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                       !wouldRecommend
-                        ? 'bg-red-600 text-white shadow-xs'
+                        ? 'bg-red-600 text-white shadow-sm'
                         : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
                     }`}
                   >
@@ -2172,7 +2172,7 @@ export default function OrderWorkspacePage() {
 
       {/* 4. Dispute Modal */}
       {isDisputeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
             <div>
               <h3 className="text-lg font-bold text-red-600 flex items-center gap-2">
@@ -2247,7 +2247,7 @@ export default function OrderWorkspacePage() {
 
       {/* 5. Add Milestone Modal */}
       {isMilestoneModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
             <div>
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -2338,7 +2338,7 @@ export default function OrderWorkspacePage() {
 
       {/* 6. Deliver Milestone Modal */}
       {isDeliverMilestoneModalOpen && selectedMilestone && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
             <div>
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -2412,7 +2412,7 @@ export default function OrderWorkspacePage() {
 
       {/* 7. Request Milestone Revision Modal */}
       {isMilestoneRevisionModalOpen && selectedMilestone && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
             <div>
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">

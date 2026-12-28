@@ -79,10 +79,10 @@ export default function MainLayout() {
               }}
               className={`${
                 t.visible ? 'animate-in fade-in zoom-in-95' : 'animate-out fade-out'
-              } max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black/5 p-3.5 cursor-pointer border-l-4 border-primary-600 transition-all hover:scale-102 duration-150`}
+              } max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black/5 p-3.5 cursor-pointer border-l-4 border-primary-600 transition-all hover:scale-[1.02] duration-150`}
             >
               <div className="flex items-start gap-3 w-full">
-                <div className="w-8 h-8 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   <Bell size={16} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -255,7 +255,7 @@ export default function MainLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-150">
       {/* Navbar */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-gray-200 dark:border-slate-800 shadow-xs transition-colors duration-150">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-gray-200 dark:border-slate-800 shadow-sm transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-4">
             {/* Left: Brand Logo */}
@@ -264,12 +264,12 @@ export default function MainLayout() {
                 <img
                   src="/logo.png"
                   alt="MarketForge"
-                  className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-102 dark:hidden"
+                  className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] dark:hidden"
                 />
                 <img
                   src="/logo-dark.png"
                   alt="MarketForge"
-                  className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-102 hidden dark:block"
+                  className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] hidden dark:block"
                 />
               </Link>
             </div>
@@ -280,7 +280,7 @@ export default function MainLayout() {
                 to="/"
                 className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                   location.pathname === '/' || location.pathname === '/home'
-                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
                 }`}
               >
@@ -290,7 +290,7 @@ export default function MainLayout() {
                 to="/services"
                 className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                   location.pathname === '/services' || location.pathname === '/explore'
-                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
                 }`}
               >
@@ -300,7 +300,7 @@ export default function MainLayout() {
                 to="/jobs"
                 className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                   location.pathname.startsWith('/jobs')
-                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
                 }`}
               >
@@ -311,7 +311,7 @@ export default function MainLayout() {
                   to="/assessments"
                   className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                     location.pathname === '/assessments'
-                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs'
+                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-sm'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
                   }`}
                 >
@@ -322,7 +322,7 @@ export default function MainLayout() {
                 to="/contact"
                 className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                   location.pathname === '/contact'
-                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
                 }`}
               >
@@ -333,7 +333,7 @@ export default function MainLayout() {
                   to="/orders"
                   className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                     location.pathname.startsWith('/orders')
-                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs'
+                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-sm'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
                   }`}
                 >
@@ -429,7 +429,7 @@ export default function MainLayout() {
                             onClick={() => setNotificationTab('all')}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                               notificationTab === 'all'
-                                ? 'bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-xs'
+                                ? 'bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-sm'
                                 : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
                             }`}
                           >
@@ -439,7 +439,7 @@ export default function MainLayout() {
                             onClick={() => setNotificationTab('unread')}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                               notificationTab === 'unread'
-                                ? 'bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-xs'
+                                ? 'bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm'
                                 : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'
                             }`}
                           >
@@ -484,7 +484,7 @@ export default function MainLayout() {
                                     isUnread ? 'bg-primary-50/30 dark:bg-primary-950/20' : 'bg-white dark:bg-slate-900'
                                   }`}
                                 >
-                                  <div className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5 shadow-xs text-gray-700 dark:text-slate-300">
+                                  <div className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5 shadow-sm text-gray-700 dark:text-slate-300">
                                     {getNotificationIcon(notif.type, notif.title)}
                                   </div>
                                   <div className="flex-1 min-w-0">
@@ -644,7 +644,7 @@ export default function MainLayout() {
                   </button>
                   <button
                     onClick={() => openModal('auth')}
-                    className="text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-primary-600 dark:hover:bg-primary-500 px-4 py-2 rounded-xl transition-all shadow-xs hover:shadow cursor-pointer"
+                    className="text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-primary-600 dark:hover:bg-primary-500 px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
                   >
                     Get Started
                   </button>
@@ -755,7 +755,7 @@ export default function MainLayout() {
                   type="button"
                   onClick={() => setTheme('light')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    theme === 'light' ? 'bg-white dark:bg-slate-700 text-amber-500 shadow-xs' : 'text-gray-500 dark:text-slate-400'
+                    theme === 'light' ? 'bg-white dark:bg-slate-700 text-amber-500 shadow-sm' : 'text-gray-500 dark:text-slate-400'
                   }`}
                   title="Light mode"
                 >
@@ -765,7 +765,7 @@ export default function MainLayout() {
                   type="button"
                   onClick={() => setTheme('dark')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    theme === 'dark' ? 'bg-white dark:bg-slate-700 text-primary-400 shadow-xs' : 'text-gray-500 dark:text-slate-400'
+                    theme === 'dark' ? 'bg-white dark:bg-slate-700 text-primary-400 shadow-sm' : 'text-gray-500 dark:text-slate-400'
                   }`}
                   title="Dark mode"
                 >
@@ -775,7 +775,7 @@ export default function MainLayout() {
                   type="button"
                   onClick={() => setTheme('system')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    theme === 'system' ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-xs' : 'text-gray-500 dark:text-slate-400'
+                    theme === 'system' ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-sm' : 'text-gray-500 dark:text-slate-400'
                   }`}
                   title="System mode"
                 >

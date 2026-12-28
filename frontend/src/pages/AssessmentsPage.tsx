@@ -178,7 +178,7 @@ export default function AssessmentsPage() {
               {myBadges.map((b) => (
                 <div
                   key={b.id}
-                  className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-emerald-500/5 to-transparent border border-amber-200/80 dark:border-amber-800/40 shadow-xs flex items-center gap-4 hover:shadow-md transition-shadow"
+                  className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-emerald-500/5 to-transparent border border-amber-200/80 dark:border-amber-800/40 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow"
                 >
                   <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white flex items-center justify-center font-black text-xl shadow-md flex-shrink-0">
                     <Award className="w-6 h-6" />
@@ -441,7 +441,7 @@ export default function AssessmentsPage() {
                                 onClick={() => handleSelectOption(q.id, oIdx)}
                                 className={`w-full text-left p-4 rounded-2xl border text-sm transition-all flex items-start gap-3 ${
                                   isChosen
-                                    ? 'border-primary-600 bg-primary-50/40 dark:bg-primary-950/40 text-primary-950 dark:text-primary-200 font-semibold shadow-xs ring-1 ring-primary-600'
+                                    ? 'border-primary-600 bg-primary-50/40 dark:bg-primary-950/40 text-primary-950 dark:text-primary-200 font-semibold shadow-sm ring-1 ring-primary-600'
                                     : 'border-gray-200 dark:border-slate-800 hover:border-gray-300 dark:hover:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50 text-gray-700 dark:text-slate-300'
                                 }`}
                               >

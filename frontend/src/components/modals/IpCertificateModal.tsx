@@ -51,7 +51,7 @@ export default function IpCertificateModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs overflow-y-auto animate-in fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-sm overflow-y-auto animate-in fade-in">
       <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Top Control Bar (Hidden during print) */}
         <div className="p-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 print:hidden shrink-0">
@@ -83,7 +83,7 @@ export default function IpCertificateModal({
         <div className="p-6 sm:p-10 overflow-y-auto bg-slate-50/50 print:p-0 print:bg-white print:overflow-visible">
           {isLoading ? (
             <div className="py-20 text-center space-y-3">
-              <div className="w-10 h-10 border-3 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="w-10 h-10 border-[3px] border-primary-600 border-t-transparent rounded-full animate-spin mx-auto" />
               <p className="text-xs text-gray-500 font-medium">Authenticating & Verifying Cryptographic Seal...</p>
             </div>
           ) : isError || !cert ? (

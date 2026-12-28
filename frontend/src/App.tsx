@@ -33,7 +33,7 @@ const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage'));
 function PageLoader() {
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 space-y-3">
-      <div className="w-9 h-9 border-3 border-primary-100 border-t-primary-600 rounded-full animate-spin" />
+      <div className="w-9 h-9 border-[3px] border-primary-100 border-t-primary-600 rounded-full animate-spin" />
       <span className="text-xs font-medium text-gray-400 tracking-wide">Loading MarketForge...</span>
     </div>
   );

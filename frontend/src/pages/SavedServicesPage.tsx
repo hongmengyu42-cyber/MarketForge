@@ -67,7 +67,7 @@ export default function SavedServicesPage() {
           </div>
         ) : favorites.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-700 rounded-3xl p-16 text-center space-y-4 max-w-lg mx-auto">
-            <div className="w-16 h-16 rounded-3xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto shadow-xs">
+            <div className="w-16 h-16 rounded-3xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto shadow-sm">
               <Bookmark className="w-8 h-8" />
             </div>
             <div className="space-y-1">

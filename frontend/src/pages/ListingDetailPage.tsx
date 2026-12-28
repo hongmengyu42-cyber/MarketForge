@@ -155,7 +155,7 @@ export default function ListingDetailPage() {
                   {listing.seller?.displayName || listing.seller?.name}
                 </span>
                 {featureFlags.topRatedAutoPromotionEnabled && listing.seller?.isTopRated && (
-                  <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-xs border border-amber-300">
+                  <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-sm border border-amber-300">
                     <Trophy size={10} className="fill-amber-950" /> Top Rated
                   </span>
                 )}
@@ -224,7 +224,7 @@ export default function ListingDetailPage() {
                     {listing.seller?.displayName || listing.seller?.name}
                   </h3>
                   {featureFlags.topRatedAutoPromotionEnabled && listing.seller?.isTopRated && (
-                    <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-xs border border-amber-300">
+                    <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-sm border border-amber-300">
                       <Trophy size={10} className="fill-amber-950" /> Top Rated
                     </span>
                   )}

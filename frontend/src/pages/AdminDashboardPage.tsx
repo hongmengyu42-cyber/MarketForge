@@ -843,7 +843,7 @@ export default function AdminDashboardPage() {
                   onClick={() => setPayoutFilter(filter)}
                   className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition-all ${
                     payoutFilter === filter
-                      ? 'bg-primary-600 text-white shadow-xs'
+                      ? 'bg-primary-600 text-white shadow-sm'
                       : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-700 dark:hover:text-white'
                   }`}
                 >
@@ -919,7 +919,7 @@ export default function AdminDashboardPage() {
                                   type="button"
                                   onClick={() => payoutActionMutation.mutate({ id: p.id, action: 'approve' })}
                                   disabled={payoutActionMutation.isPending}
-                                  className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                                  className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
                                 >
                                   Approve
                                 </button>
@@ -1112,7 +1112,7 @@ export default function AdminDashboardPage() {
 
       {/* Email Preview Modal */}
       {previewEmail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-4 border border-gray-100 dark:border-slate-800 max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-slate-800">
               <div>

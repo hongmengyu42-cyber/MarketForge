@@ -416,7 +416,7 @@ export default function ExplorePage() {
       </section>
 
       {/* ──── Sticky Categories Bar ──── */}
-      <section id="services-catalog" className="bg-white border-b border-gray-200 sticky top-16 z-30 shadow-xs">
+      <section id="services-catalog" className="bg-white border-b border-gray-200 sticky top-16 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 py-3 overflow-x-auto scrollbar-hide">
             <button
@@ -455,7 +455,7 @@ export default function ExplorePage() {
               onClick={() => setIsFilterOpen((prev) => !prev)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all ${
                 isFilterOpen || hasActiveFilters
-                  ? 'bg-primary-50 border-primary-200 text-primary-700 shadow-xs'
+                  ? 'bg-primary-50 border-primary-200 text-primary-700 shadow-sm'
                   : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
               }`}
             >
@@ -489,7 +489,7 @@ export default function ExplorePage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 font-medium shadow-xs"
+                className="text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 font-medium shadow-sm"
               >
                 <option value="created_at">Newest Arrivals</option>
                 <option value="popular">Most Popular</option>
@@ -505,7 +505,7 @@ export default function ExplorePage() {
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-lg transition-colors ${
                   viewMode === 'grid'
-                    ? 'bg-white text-primary-600 shadow-xs'
+                    ? 'bg-white text-primary-600 shadow-sm'
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
                 title="Grid View"
@@ -516,7 +516,7 @@ export default function ExplorePage() {
                 onClick={() => setViewMode('list')}
                 className={`p-1.5 rounded-lg transition-colors ${
                   viewMode === 'list'
-                    ? 'bg-white text-primary-600 shadow-xs'
+                    ? 'bg-white text-primary-600 shadow-sm'
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
                 title="List View"
@@ -736,7 +736,7 @@ export default function ExplorePage() {
                         </div>
                       )}
                       {listing.deliveryDays <= 1 && (
-                        <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-amber-500/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs flex items-center gap-1 shadow-sm">
+                        <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-amber-500/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm flex items-center gap-1 shadow-sm">
                           <Zap size={10} fill="currentColor" /> Express 24h
                         </span>
                       )}
@@ -816,7 +816,7 @@ export default function ExplorePage() {
                       </div>
                     )}
                     {listing.deliveryDays <= 1 && (
-                      <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-amber-500/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs flex items-center gap-1 shadow-sm">
+                      <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-amber-500/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm flex items-center gap-1 shadow-sm">
                         <Zap size={10} fill="currentColor" /> Express 24h
                       </span>
                     )}

@@ -216,7 +216,7 @@ export default function DisputeResolutionPage() {
 
       {/* ──── STAGE STEPPER ──── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-4 rounded-2xl bg-white border border-gray-200 flex items-center gap-3 shadow-xs">
+        <div className="p-4 rounded-2xl bg-white border border-gray-200 flex items-center gap-3 shadow-sm">
           <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
             ✓
           </div>
@@ -227,7 +227,7 @@ export default function DisputeResolutionPage() {
         </div>
 
         <div
-          className={`p-4 rounded-2xl border flex items-center gap-3 shadow-xs ${
+          className={`p-4 rounded-2xl border flex items-center gap-3 shadow-sm ${
             !isResolved
               ? 'bg-primary-50/70 border-primary-200 text-primary-900'
               : 'bg-white border-gray-200 text-gray-700'
@@ -249,7 +249,7 @@ export default function DisputeResolutionPage() {
         </div>
 
         <div
-          className={`p-4 rounded-2xl border flex items-center gap-3 shadow-xs ${
+          className={`p-4 rounded-2xl border flex items-center gap-3 shadow-sm ${
             isResolved
               ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
               : 'bg-white border-gray-200 text-gray-400'
@@ -539,7 +539,7 @@ export default function DisputeResolutionPage() {
               if (m.isSystemEvent) {
                 return (
                   <div key={m.id} className="flex justify-center my-3">
-                    <div className="max-w-md bg-amber-50/80 border border-amber-200 text-amber-900 text-xs px-4 py-2 rounded-2xl text-center shadow-xs">
+                    <div className="max-w-md bg-amber-50/80 border border-amber-200 text-amber-900 text-xs px-4 py-2 rounded-2xl text-center shadow-sm">
                       <p className="whitespace-pre-line font-medium">{m.body}</p>
                       <span className="text-[10px] text-amber-600 mt-1 block font-mono">
                         {formatDate(m.createdAt)}
@@ -589,10 +589,10 @@ export default function DisputeResolutionPage() {
                     <div
                       className={`p-4 rounded-2xl text-xs leading-relaxed ${
                         isMe
-                          ? 'bg-primary-600 text-white shadow-xs rounded-tr-none'
+                          ? 'bg-primary-600 text-white shadow-sm rounded-tr-none'
                           : isMediator
                           ? 'bg-amber-50 border border-amber-200 text-gray-900 rounded-tl-none font-medium'
-                          : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none shadow-xs'
+                          : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none shadow-sm'
                       }`}
                     >
                       <p className="whitespace-pre-line">{m.body}</p>
@@ -677,7 +677,7 @@ export default function DisputeResolutionPage() {
 
       {/* ──── SETTLEMENT OFFER PROPOSAL MODAL ──── */}
       {showOfferModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
             <div className="flex items-center justify-between border-b pb-4">
               <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">

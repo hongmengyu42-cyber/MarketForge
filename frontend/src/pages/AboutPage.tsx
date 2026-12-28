@@ -87,7 +87,7 @@ export default function AboutPage() {
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-100/80 dark:border-indigo-800/40 shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-100/80 dark:border-indigo-800/40 shadow-sm">
             <Sparkles size={13} className="text-indigo-600 dark:text-indigo-400" />
             <span>Next-Gen Freelance Infrastructure</span>
           </div>
@@ -164,7 +164,7 @@ export default function AboutPage() {
             {pillars.map((pillar) => (
               <div
                 key={pillar.title}
-                className="bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all duration-200"
+                className="bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all duration-200"
               >
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center mb-5">
@@ -188,7 +188,7 @@ export default function AboutPage() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-xs text-center"
+              className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-sm text-center"
             >
               <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">{stat.value}</div>
               <div className="text-sm font-bold text-slate-800 dark:text-slate-200 mt-1">{stat.label}</div>
@@ -210,7 +210,7 @@ export default function AboutPage() {
 
           <div className="grid sm:grid-cols-2 gap-8">
             {coreValues.map((val) => (
-              <div key={val.title} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div key={val.title} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                 <div className="flex items-center gap-2 mb-2">
                   <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
                   <h3 className="font-bold text-slate-900 dark:text-white text-base">{val.title}</h3>

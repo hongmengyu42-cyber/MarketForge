@@ -437,7 +437,7 @@ export default function JobDetailPage() {
               <h3 className="text-base font-bold text-gray-900 border-b pb-3">About the Client</h3>
 
               <div className="flex items-center gap-3">
-                <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-xs relative overflow-hidden flex items-center justify-center">
+                <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
                   <span>{getInitials(job.client?.name || 'C')}</span>
                   {job.client?.avatarUrl && (
                     <img
@@ -500,12 +500,12 @@ export default function JobDetailPage() {
               {proposals.map((proposal) => (
                 <div
                   key={proposal.id}
-                  className="bg-white border border-gray-200 rounded-3xl p-6 hover:border-primary-300 transition-all shadow-xs space-y-4"
+                  className="bg-white border border-gray-200 rounded-3xl p-6 hover:border-primary-300 transition-all shadow-sm space-y-4"
                 >
                   {/* Freelancer Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
                     <div className="flex items-center gap-3.5">
-                      <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-xs relative overflow-hidden flex items-center justify-center">
+                      <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
                         <span>{getInitials(proposal.freelancer?.displayName || proposal.freelancer?.name || 'F')}</span>
                         {proposal.freelancer?.avatarUrl && (
                           <img
@@ -635,7 +635,7 @@ export default function JobDetailPage() {
 
       {/* ──── MODAL: SUBMIT PROPOSAL ──── */}
       {isProposalModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 border border-gray-100">
             <div>
               <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">

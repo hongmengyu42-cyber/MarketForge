@@ -131,7 +131,7 @@ export default function JobBoardPage() {
                   onClick={() => setBudgetType(type)}
                   className={`px-3 py-1 rounded-lg transition-all ${
                     budgetType === type
-                      ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow-xs font-bold'
+                      ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow-sm font-bold'
                       : 'text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200'
                   }`}
                 >

@@ -365,7 +365,7 @@ export default function HomePage() {
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       {listing.category && (
-                        <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-[10px] font-medium text-white">
+                        <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-[10px] font-medium text-white">
                           {listing.category.name}
                         </span>
                       )}

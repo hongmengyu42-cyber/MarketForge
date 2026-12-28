@@ -411,7 +411,7 @@ export default function MessagesPage() {
                     onClick={() => selectConversation(conv.id)}
                     className={`w-full text-left p-3.5 transition-all flex items-start gap-3 relative group ${
                       isActive
-                        ? 'bg-white dark:bg-slate-800/90 border-l-4 border-l-primary-600 shadow-xs'
+                        ? 'bg-white dark:bg-slate-800/90 border-l-4 border-l-primary-600 shadow-sm'
                         : 'hover:bg-white/80 dark:hover:bg-slate-800/40'
                     }`}
                   >
@@ -424,7 +424,7 @@ export default function MessagesPage() {
                           className="w-11 h-11 rounded-full object-cover ring-2 ring-gray-100 dark:ring-slate-700"
                         />
                       ) : (
-                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary-600 to-indigo-700 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary-600 to-indigo-700 text-white flex items-center justify-center font-bold text-sm shadow-sm">
                           {getInitials(conv.otherUserName)}
                         </div>
                       )}
@@ -462,7 +462,7 @@ export default function MessagesPage() {
 
                     {/* Unread Pill */}
                     {hasUnread && (
-                      <span className="w-5 h-5 rounded-full bg-primary-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-1 shadow-xs">
+                      <span className="w-5 h-5 rounded-full bg-primary-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-1 shadow-sm">
                         {conv.unreadCount}
                       </span>
                     )}
@@ -477,7 +477,7 @@ export default function MessagesPage() {
         {activeConversation ? (
           <div className="flex-1 flex flex-col bg-white dark:bg-slate-900">
             {/* Chat Header */}
-            <div className="p-4 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 z-10 shadow-xs">
+            <div className="p-4 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 z-10 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="relative">
                   {activeConversation.otherUserAvatar ? (
@@ -542,7 +542,7 @@ export default function MessagesPage() {
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50/30 dark:bg-slate-950/40">
               {/* Linked Service Card Notice */}
               {activeConversation.listingTitle && (
-                <div className="max-w-md mx-auto p-3 rounded-2xl bg-white dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 shadow-xs flex items-center gap-3">
+                <div className="max-w-md mx-auto p-3 rounded-2xl bg-white dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 shadow-sm flex items-center gap-3">
                   {activeConversation.listingImageUrl ? (
                     <img
                       src={activeConversation.listingImageUrl}
@@ -709,7 +709,7 @@ export default function MessagesPage() {
                     )}
 
                     <div
-                      className={`max-w-[75%] sm:max-w-md rounded-2xl px-4 py-3 shadow-xs space-y-1 ${
+                      className={`max-w-[75%] sm:max-w-md rounded-2xl px-4 py-3 shadow-sm space-y-1 ${
                         msg.isMine
                           ? 'bg-primary-600 text-white rounded-br-none'
                           : 'bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-100 dark:border-slate-700 rounded-bl-none'
@@ -731,7 +731,7 @@ export default function MessagesPage() {
               )}
               {/* Live Typing Indicator Bubble */}
               {partnerTyping && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-300 text-xs w-fit animate-pulse mb-2 border border-gray-200/60 dark:border-slate-700 shadow-xs">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-300 text-xs w-fit animate-pulse mb-2 border border-gray-200/60 dark:border-slate-700 shadow-sm">
                   <div className="flex gap-1 items-center">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-bounce" />
                     <span className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-bounce [animation-delay:0.2s]" />

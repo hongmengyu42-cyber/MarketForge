@@ -223,7 +223,7 @@ export default function PublicSellerProfilePage() {
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">{seller.displayName}</h1>
               {featureFlags.topRatedAutoPromotionEnabled && (reputation?.isTopRated || seller.isTopRated) && (
-                <span className="font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-amber-950 shadow-xs border border-amber-300/80">
+                <span className="font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-amber-950 shadow-sm border border-amber-300/80">
                   <Trophy size={13} className="text-amber-950 fill-amber-950" />
                   <span>Top Rated Freelancer</span>
                 </span>
@@ -303,7 +303,7 @@ export default function PublicSellerProfilePage() {
             {badges.map((b) => (
               <div
                 key={b.id}
-                className="p-4 rounded-2xl bg-gradient-to-br from-amber-50/60 to-emerald-50/40 border border-amber-200/80 flex items-center gap-3.5 shadow-xs"
+                className="p-4 rounded-2xl bg-gradient-to-br from-amber-50/60 to-emerald-50/40 border border-amber-200/80 flex items-center gap-3.5 shadow-sm"
               >
                 <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shadow-sm flex-shrink-0">
                   <Award className="w-6 h-6" />
