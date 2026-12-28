@@ -8,10 +8,42 @@ const __dirname = path.dirname(__filename);
 const SRC_DIR = path.resolve(__dirname, '..');
 
 /**
- * Add each file path (relative to frontend/src/) as it is migrated to semantic tokens in Phase 4.
- * Once listed here, raw `bg-white`, `bg-gray-*`, and `text-gray-*` classes fail CI.
+ * Every launch-core file migrated to semantic tokens in Phase 4.
+ * Raw solid `bg-white`, `bg-gray-*`, and `text-gray-*` classes fail CI.
+ * Translucent glass overlays on dark banners (bg-white/5..30) are allowed.
  */
-const MIGRATED_TOKEN_FILES: string[] = [];
+const MIGRATED_TOKEN_FILES: string[] = [
+  'index.css',
+  'components/AvatarCropper.tsx',
+  'components/ErrorBoundary.tsx',
+  'components/common/ThemeToggle.tsx',
+  'components/modals/AuthModal.tsx',
+  'components/modals/EscrowDemoModal.tsx',
+  'components/modals/ProfilePictureViewerModal.tsx',
+  'components/modals/StripeEscrowCheckoutModal.tsx',
+  'layouts/MainLayout.tsx',
+  'pages/AboutPage.tsx',
+  'pages/AdminDashboardPage.tsx',
+  'pages/ContactPage.tsx',
+  'pages/DisputeResolutionPage.tsx',
+  'pages/ForgotPasswordPage.tsx',
+  'pages/HomePage.tsx',
+  'pages/JobBoardPage.tsx',
+  'pages/JobDetailPage.tsx',
+  'pages/ListingDetailPage.tsx',
+  'pages/MessagesPage.tsx',
+  'pages/OrderWorkspacePage.tsx',
+  'pages/OrdersPage.tsx',
+  'pages/PostJobPage.tsx',
+  'pages/ProfilePage.tsx',
+  'pages/PublicSellerProfilePage.tsx',
+  'pages/ResetPasswordPage.tsx',
+  'pages/SavedServicesPage.tsx',
+  'pages/SellerStudioPage.tsx',
+  'pages/ServicesPage.tsx',
+  'pages/VerifyEmailPage.tsx',
+  'pages/WalletPage.tsx',
+];
 
 const INVALID_TAILWIND_V3_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   { name: 'shadow-xs', regex: /(?<![a-zA-Z0-9_-])shadow-xs(?![a-zA-Z0-9_-])/g },
@@ -21,10 +53,11 @@ const INVALID_TAILWIND_V3_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   { name: 'backdrop-blur-xs', regex: /(?<![a-zA-Z0-9_-])backdrop-blur-xs(?![a-zA-Z0-9_-])/g },
   { name: 'bg-linear-to-r', regex: /(?<![a-zA-Z0-9_-])bg-linear-to-r(?![a-zA-Z0-9_-])/g },
   { name: 'bg-linear-to-br', regex: /(?<![a-zA-Z0-9_-])bg-linear-to-br(?![a-zA-Z0-9_-])/g },
+  { name: 'outline-hidden', regex: /(?<![a-zA-Z0-9_-])outline-hidden(?![a-zA-Z0-9_-])/g },
 ];
 
 const RAW_COLOR_PATTERNS: Array<{ name: string; regex: RegExp }> = [
-  { name: 'bg-white', regex: /(?<![a-zA-Z0-9_-])bg-white(?:\/\d+)?(?![a-zA-Z0-9_-])/g },
+  { name: 'bg-white (solid/opaque)', regex: /(?<![a-zA-Z0-9_-])bg-white(?!\/(?:5|10|15|20|25|30)\b)(?![a-zA-Z0-9_-])/g },
   { name: 'bg-gray-*', regex: /(?<![a-zA-Z0-9_-])bg-gray-\d+(?:\/\d+)?(?![a-zA-Z0-9_-])/g },
   { name: 'text-gray-*', regex: /(?<![a-zA-Z0-9_-])text-gray-\d+(?:\/\d+)?(?![a-zA-Z0-9_-])/g },
 ];
