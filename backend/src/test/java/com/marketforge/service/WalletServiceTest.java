@@ -5,6 +5,7 @@ import com.marketforge.dto.response.WalletResponse;
 import com.marketforge.entity.PayoutRequest;
 import com.marketforge.entity.User;
 import com.marketforge.exception.BusinessException;
+import com.marketforge.exception.PaymentGatewayException;
 import com.marketforge.repository.OrderMilestoneRepository;
 import com.marketforge.repository.OrderRepository;
 import com.marketforge.repository.PayoutRequestRepository;
@@ -18,9 +19,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Collections;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,6 +45,9 @@ class WalletServiceTest {
     private SellerProfileRepository sellerProfileRepository;
 
     @Mock
+    private WalletPayoutTxService walletPayoutTxService;
+
+    @Mock
     private NotificationService notificationService;
 
     @Mock
@@ -61,54 +65,78 @@ class WalletServiceTest {
                 .name("Seller Bob")
                 .email("bob@marketforge.dev")
                 .build();
+        ReflectionTestUtils.setField(walletService, "stripeApiKey", "sk_test_placeholder");
+        ReflectionTestUtils.setField(walletService, "mockPaymentsEnabled", true);
     }
 
     @Test
-    @DisplayName("RequestPayout: throws INSUFFICIENT_FUNDS when withdrawal exceeds available balance")
-    void requestPayout_insufficientBalance_throwsException() {
-        // Earned $100 (10000 cents), already withdrawn $80 (8000 cents) => Available $20
-        when(orderRepository.sumEarnedBySellerId(10L)).thenReturn(10000L);
-        when(milestoneRepository.sumApprovedMilestonesPayoutForActiveOrders(10L)).thenReturn(0L);
-        when(payoutRequestRepository.sumTotalWithdrawnByUserId(10L)).thenReturn(8000L);
+    @DisplayName("RequestPayout: fails closed when Stripe key is placeholder and mock mode is disabled")
+    void requestPayout_failClosedWhenStripeNotConfigured() {
+        ReflectionTestUtils.setField(walletService, "mockPaymentsEnabled", false);
 
         CreatePayoutRequest req = new CreatePayoutRequest();
-        req.setAmount(5000L); // requesting $50.00 (5000 cents) > available $20.00
+        req.setAmount(5000L);
         req.setPayoutMethod("STRIPE_CONNECT");
+
+        assertThatThrownBy(() -> walletService.requestPayout(testUser, req))
+                .isInstanceOf(PaymentGatewayException.class)
+                .hasMessageContaining("Stripe API key is not configured");
+
+        verify(walletPayoutTxService, never()).reservePayout(any(), any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("RequestPayout: propagates INSUFFICIENT_FUNDS when withdrawal exceeds available balance")
+    void requestPayout_insufficientBalance_throwsException() {
+        CreatePayoutRequest req = new CreatePayoutRequest();
+        req.setAmount(5000L);
+        req.setPayoutMethod("STRIPE_CONNECT");
+
+        when(walletPayoutTxService.reservePayout(eq(testUser), eq(req), eq(false)))
+                .thenThrow(new BusinessException("INSUFFICIENT_FUNDS",
+                        "Requested withdrawal of $50.00 exceeds your available balance of $20.00"));
 
         assertThatThrownBy(() -> walletService.requestPayout(testUser, req))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("exceeds your available balance");
 
-        verify(payoutRequestRepository, never()).save(any());
+        verify(walletPayoutTxService, never()).completePayout(any(), any());
     }
 
     @Test
-    @DisplayName("RequestPayout: successfully creates payout and dispatches notification when balance is sufficient")
+    @DisplayName("RequestPayout: reserves, completes payout, and dispatches notification when balance is sufficient")
     void requestPayout_sufficientBalance_success() {
-        // Earned $500, withdrawn $100 => Available $400
-        when(orderRepository.sumEarnedBySellerId(10L)).thenReturn(50000L);
-        when(milestoneRepository.sumApprovedMilestonesPayoutForActiveOrders(10L)).thenReturn(0L);
-        when(payoutRequestRepository.sumTotalWithdrawnByUserId(10L)).thenReturn(10000L);
-
-        // Mock getWallet() calls triggered on return
-        when(orderRepository.sumEscrowBySellerId(10L)).thenReturn(0L);
-        when(orderRepository.sumEscrowByBuyerId(10L)).thenReturn(0L);
-        when(orderRepository.sumSpentByBuyerId(10L)).thenReturn(0L);
-        when(orderRepository.findBySellerId(eq(10L), any(Pageable.class))).thenReturn(new PageImpl<>(Collections.emptyList()));
-        when(orderRepository.findByBuyerId(eq(10L), any(Pageable.class))).thenReturn(new PageImpl<>(Collections.emptyList()));
-        when(milestoneRepository.findApprovedMilestonesForActiveOrders(10L)).thenReturn(Collections.emptyList());
-        when(payoutRequestRepository.findByUserIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
-
         CreatePayoutRequest req = new CreatePayoutRequest();
-        req.setAmount(20000L); // $200.00 (20000 cents) <= $400.00 available
+        req.setAmount(20000L);
         req.setPayoutMethod("STRIPE_CONNECT");
         req.setDestinationDetails("Stripe Express (acct_test123)");
+
+        when(walletPayoutTxService.reservePayout(eq(testUser), eq(req), eq(false)))
+                .thenReturn(new WalletPayoutTxService.PayoutReservation(
+                        42L, 10L, 20000L, "usd", "STRIPE_CONNECT",
+                        "Stripe Express (acct_test123)", "acct_test123"));
+        PayoutRequest settled = PayoutRequest.builder()
+                .id(42L)
+                .user(testUser)
+                .amount(20000L)
+                .currency("usd")
+                .payoutMethod("STRIPE_CONNECT")
+                .destinationDetails("Stripe Express (acct_test123)")
+                .status("COMPLETED")
+                .transactionReference("tr_mf_test")
+                .build();
+        when(walletPayoutTxService.completePayout(eq(42L), anyString())).thenReturn(settled);
+        when(walletPayoutTxService.buildWalletResponse(testUser)).thenReturn(
+                WalletResponse.builder()
+                        .availableBalance(20000L)
+                        .currency("usd")
+                        .build());
 
         WalletResponse resp = walletService.requestPayout(testUser, req);
 
         assertThat(resp).isNotNull();
-        verify(payoutRequestRepository).save(any(PayoutRequest.class));
+        verify(walletPayoutTxService).completePayout(eq(42L), anyString());
         verify(notificationService).send(eq(testUser), eq("wallet"), anyString(), anyString(), anyString());
-        verify(emailService).sendPayoutCompleted(eq(testUser), any(PayoutRequest.class));
+        verify(emailService).sendPayoutCompleted(eq(testUser), eq(settled));
     }
 }
