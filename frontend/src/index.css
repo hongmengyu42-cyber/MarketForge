@@ -52,7 +52,7 @@ html.dark {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-ring-offset disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+    @apply btn bg-primary-700 text-white hover:bg-primary-800 focus:ring-primary-500;
   }
   .btn-secondary {
     @apply btn bg-surface text-fg border border-border-subtle hover:bg-surface-muted focus:ring-primary-500;
