@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '@/api';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
-import { formatPrice, formatDate, getInitials } from '@/utils';
+import { formatPrice, formatDate, getInitials, getRefundStatusMeta } from '@/utils';
 import {
   Shield,
   Users,
@@ -41,6 +41,15 @@ export default function AdminDashboardPage() {
   const [rulingNotes, setRulingNotes] = useState<string>('');
   const [customBuyerRefund, setCustomBuyerRefund] = useState<number>(0);
   const [customSellerPayout, setCustomSellerPayout] = useState<number>(0);
+
+  // Admin order action modal state (backend requires a non-blank reason)
+  const [pendingOrderAction, setPendingOrderAction] = useState<{
+    orderId: number;
+    orderNumber: string;
+    action: 'cancel' | 'complete' | 'force_refund';
+  } | null>(null);
+  const [orderActionReason, setOrderActionReason] = useState('');
+  const [orderActionSubmitting, setOrderActionSubmitting] = useState(false);
 
   // 1. Dashboard Stats
   const { data: statsData, isLoading: statsLoading } = useQuery({
@@ -737,7 +746,7 @@ export default function AdminDashboardPage() {
                       <td className="px-4 py-3 text-gray-700 dark:text-slate-300">{order.seller?.name ?? '—'}</td>
                       <td className="px-4 py-3 text-gray-500 dark:text-slate-400 max-w-[180px] truncate">{order.listing?.title ?? 'Custom'}</td>
                       <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">${((order.amountTotal ?? 0) / 100).toFixed(2)}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 space-y-1">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${
                           order.status === 'IN_PROGRESS' ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200/50 dark:border-blue-800/40' :
                           order.status === 'RELEASED' ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/50 dark:border-emerald-800/40' :
@@ -746,35 +755,58 @@ export default function AdminDashboardPage() {
                           order.status === 'DELIVERED' ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/50 dark:border-purple-800/40' :
                           'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 border-gray-200 dark:border-slate-700'
                         }`}>{order.status}</span>
+                        {(order.status === 'REFUNDED' || (order.refundStatus && order.refundStatus !== 'NONE')) && (() => {
+                          const refundMeta = getRefundStatusMeta(order.refundStatus);
+                          return (
+                            <span
+                              title={refundMeta.description}
+                              className={`block w-fit ${refundMeta.badgeClass}`}
+                            >
+                              {refundMeta.label}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td className="px-4 py-3 text-gray-400 dark:text-slate-500">{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : '—'}</td>
                       <td className="px-4 py-3 flex gap-1.5">
                         {order.status !== 'CANCELLED' && order.status !== 'RELEASED' && order.status !== 'REFUNDED' && (
                           <button
-                            onClick={async () => {
-                              if (!confirm(`Cancel order #${order.orderNumber}?`)) return;
-                              await adminApi.orderAction(order.id, 'cancel', 'Admin cancelled');
-                              ordersQuery.refetch();
+                            type="button"
+                            onClick={() => {
+                              setOrderActionReason('');
+                              setPendingOrderAction({
+                                orderId: order.id,
+                                orderNumber: order.orderNumber,
+                                action: 'cancel',
+                              });
                             }}
                             className="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/40 text-xs font-medium transition-colors"
                           >Cancel</button>
                         )}
                         {(order.status === 'DELIVERED' || order.status === 'IN_PROGRESS') && (
                           <button
-                            onClick={async () => {
-                              if (!confirm(`Force complete order #${order.orderNumber}?`)) return;
-                              await adminApi.orderAction(order.id, 'complete');
-                              ordersQuery.refetch();
+                            type="button"
+                            onClick={() => {
+                              setOrderActionReason('');
+                              setPendingOrderAction({
+                                orderId: order.id,
+                                orderNumber: order.orderNumber,
+                                action: 'complete',
+                              });
                             }}
                             className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-xs font-medium transition-colors"
                           >Complete</button>
                         )}
                         {order.status === 'CANCELLED' && (
                           <button
-                            onClick={async () => {
-                              if (!confirm(`Issue refund for order #${order.orderNumber}?`)) return;
-                              await adminApi.orderAction(order.id, 'force_refund');
-                              ordersQuery.refetch();
+                            type="button"
+                            onClick={() => {
+                              setOrderActionReason('');
+                              setPendingOrderAction({
+                                orderId: order.id,
+                                orderNumber: order.orderNumber,
+                                action: 'force_refund',
+                              });
                             }}
                             className="px-2 py-1 rounded-lg bg-yellow-50 dark:bg-amber-950/40 text-yellow-700 dark:text-amber-400 hover:bg-yellow-100 dark:hover:bg-amber-900/40 text-xs font-medium transition-colors"
                           >Refund</button>
@@ -1219,6 +1251,102 @@ export default function AdminDashboardPage() {
                 className="btn-primary btn-sm"
               >
                 {resolveDisputeMutation.isPending ? 'Executing Ledger Settle...' : 'Execute Binding Verdict'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ──── MODAL: Admin Order Action (required reason) ──── */}
+      {pendingOrderAction && (
+        <div className="modal-overlay">
+          <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="admin-order-action-title">
+            <div className="modal-header">
+              <div>
+                <h2 id="admin-order-action-title" className="text-lg font-bold text-gray-900 dark:text-white">
+                  {pendingOrderAction.action === 'cancel'
+                    ? `Cancel Order #${pendingOrderAction.orderNumber}`
+                    : pendingOrderAction.action === 'complete'
+                    ? `Force Complete Order #${pendingOrderAction.orderNumber}`
+                    : `Force Refund Order #${pendingOrderAction.orderNumber}`}
+                </h2>
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                  A written reason is required and recorded in the order audit trail.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setPendingOrderAction(null)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body space-y-3">
+              {pendingOrderAction.action === 'force_refund' && (
+                <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 rounded-lg p-3">
+                  This marks the order for refund settlement with Stripe. It is not complete until Stripe confirms REFUNDED.
+                </p>
+              )}
+              <div>
+                <label htmlFor="admin-order-action-reason" className="label">
+                  Reason (required)
+                </label>
+                <textarea
+                  id="admin-order-action-reason"
+                  rows={3}
+                  className="input"
+                  placeholder="Explain why this administrative action is being taken..."
+                  value={orderActionReason}
+                  onChange={(e) => setOrderActionReason(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn-secondary btn-sm"
+                onClick={() => setPendingOrderAction(null)}
+                disabled={orderActionSubmitting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={pendingOrderAction.action === 'cancel' ? 'btn-danger btn-sm' : 'btn-primary btn-sm'}
+                disabled={orderActionSubmitting || !orderActionReason.trim()}
+                onClick={async () => {
+                  const reason = orderActionReason.trim();
+                  if (!reason) return;
+                  setOrderActionSubmitting(true);
+                  try {
+                    await adminApi.orderAction(
+                      pendingOrderAction.orderId,
+                      pendingOrderAction.action,
+                      reason,
+                    );
+                    toast.success(`Order #${pendingOrderAction.orderNumber} updated`);
+                    setPendingOrderAction(null);
+                    setOrderActionReason('');
+                    ordersQuery.refetch();
+                  } catch (err: unknown) {
+                    const msg =
+                      (err as { response?: { data?: { message?: string } } })?.response?.data
+                        ?.message || 'Admin order action failed';
+                    toast.error(msg);
+                  } finally {
+                    setOrderActionSubmitting(false);
+                  }
+                }}
+              >
+                {orderActionSubmitting
+                  ? 'Applying...'
+                  : pendingOrderAction.action === 'cancel'
+                  ? 'Confirm Cancel'
+                  : pendingOrderAction.action === 'complete'
+                  ? 'Confirm Complete'
+                  : 'Confirm Refund Request'}
               </button>
             </div>
           </div>
