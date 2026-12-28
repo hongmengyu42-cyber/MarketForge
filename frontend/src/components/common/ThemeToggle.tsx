@@ -37,7 +37,7 @@ export default function ThemeToggle({ className = '', showDropdown = true }: The
         onClick={toggleTheme}
         aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
         title={`Theme: ${theme} (Click to toggle)`}
-        className={`p-2 rounded-xl text-fg-muted hover:text-fg hover:bg-surface-muted transition-all duration-150 cursor-pointer ${className}`}
+        className={`min-h-[44px] min-w-[44px] p-2 rounded-xl text-fg-muted hover:text-fg hover:bg-surface-muted transition-all duration-150 cursor-pointer flex items-center justify-center ${className}`}
       >
         {resolvedTheme === 'dark' ? (
           <Sun size={19} className="text-amber-400 animate-in spin-in-180 duration-300" />
@@ -56,7 +56,7 @@ export default function ThemeToggle({ className = '', showDropdown = true }: The
         aria-label="Color theme menu"
         aria-expanded={isOpen}
         title={`Current theme: ${theme} (${resolvedTheme})`}
-        className="p-2 rounded-xl text-fg-muted hover:text-fg hover:bg-surface-muted transition-all duration-150 cursor-pointer flex items-center justify-center relative"
+        className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-fg-muted hover:text-fg hover:bg-surface-muted transition-all duration-150 cursor-pointer flex items-center justify-center relative"
       >
         {resolvedTheme === 'dark' ? (
           <Sun size={19} className="text-amber-400 transition-transform hover:rotate-45" />

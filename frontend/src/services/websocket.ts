@@ -1,16 +1,36 @@
 import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
 
 type MessageCallback = (data: any) => void;
+type ConnectionCallback = (connected: boolean) => void;
 
 class WebSocketService {
   private client: Client | null = null;
-  private isConnected: boolean = false;
+  private connected: boolean = false;
   private token: string | null = null;
   private subscribers: Map<string, Set<MessageCallback>> = new Map();
   private activeSubscriptions: Map<string, StompSubscription> = new Map();
+  private connectionListeners: Set<ConnectionCallback> = new Set();
+
+  public isConnected(): boolean {
+    return this.connected;
+  }
+
+  public onConnectionChange(callback: ConnectionCallback): () => void {
+    this.connectionListeners.add(callback);
+    callback(this.connected);
+    return () => {
+      this.connectionListeners.delete(callback);
+    };
+  }
+
+  private setConnected(value: boolean) {
+    if (this.connected === value) return;
+    this.connected = value;
+    this.connectionListeners.forEach((cb) => cb(value));
+  }
 
   public connect(token: string) {
-    if (this.isConnected && this.token === token) {
+    if (this.connected && this.token === token) {
       return;
     }
 
@@ -37,7 +57,7 @@ class WebSocketService {
       });
 
       this.client.onConnect = () => {
-        this.isConnected = true;
+        this.setConnected(true);
         console.log('⚡ [WebSocket] Connected to MarketForge STOMP Broker via Native WebSocket');
 
         // Re-subscribe all registered listeners
@@ -49,15 +69,22 @@ class WebSocketService {
       };
 
       this.client.onDisconnect = () => {
-        this.isConnected = false;
+        this.setConnected(false);
         this.activeSubscriptions.clear();
       };
 
       this.client.onStompError = (frame) => {
+        this.setConnected(false);
         console.warn('⚠️ [WebSocket] STOMP Error:', frame.headers['message']);
       };
 
+      this.client.onWebSocketClose = () => {
+        this.setConnected(false);
+        this.activeSubscriptions.clear();
+      };
+
       this.client.onWebSocketError = (event) => {
+        this.setConnected(false);
         console.warn('⚠️ [WebSocket] WebSocket network notice:', event);
       };
 
@@ -77,7 +104,7 @@ class WebSocketService {
         console.warn('Error during WebSocket disconnect:', err);
       }
       this.client = null;
-      this.isConnected = false;
+      this.setConnected(false);
       this.token = null;
     }
   }
@@ -89,7 +116,7 @@ class WebSocketService {
 
     this.subscribers.get(destination)!.add(callback);
 
-    if (this.isConnected && !this.activeSubscriptions.has(destination)) {
+    if (this.connected && !this.activeSubscriptions.has(destination)) {
       this.subscribeStomp(destination);
     }
 
@@ -115,7 +142,7 @@ class WebSocketService {
   }
 
   public send(destination: string, body: any) {
-    if (this.client && this.isConnected) {
+    if (this.client && this.connected) {
       try {
         this.client.publish({
           destination,
@@ -128,7 +155,7 @@ class WebSocketService {
   }
 
   private subscribeStomp(destination: string) {
-    if (!this.client || !this.isConnected) return;
+    if (!this.client || !this.connected) return;
 
     try {
       const sub = this.client.subscribe(destination, (message: IMessage) => {

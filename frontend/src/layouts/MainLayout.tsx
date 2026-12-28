@@ -43,8 +43,32 @@ export default function MainLayout() {
   const [notificationTab, setNotificationTab] = useState<'all' | 'unread'>('all');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [wsConnected, setWsConnected] = useState(() => wsService.isConnected());
   const notifRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const unsubStatus = wsService.onConnectionChange((connected) => {
+      setWsConnected(connected);
+      if (connected && isAuthenticated) {
+        queryClient.invalidateQueries({ queryKey: ['unread-count'] });
+        queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
+      }
+    });
+    const handleFocus = () => {
+      if (document.visibilityState === 'visible' && isAuthenticated) {
+        queryClient.invalidateQueries({ queryKey: ['unread-count'] });
+        queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleFocus);
+    return () => {
+      unsubStatus();
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleFocus);
+    };
+  }, [isAuthenticated, queryClient]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -171,7 +195,7 @@ export default function MainLayout() {
     queryKey: ['unread-count'],
     queryFn: () => notificationsApi.getUnreadCount(),
     enabled: isAuthenticated,
-    refetchInterval: 30000,
+    refetchInterval: wsConnected ? false : 30000,
   });
   const unreadCount = unreadData?.data?.data?.count || 0;
 
@@ -241,7 +265,7 @@ export default function MainLayout() {
     queryKey: ['unread-messages-count'],
     queryFn: () => messagingApi.getUnreadCount(),
     enabled: isAuthenticated,
-    refetchInterval: 8000,
+    refetchInterval: wsConnected ? false : 15000,
   });
   const unreadMessagesCount = unreadMessagesData?.data?.data?.totalUnread || 0;
   const userAvatar = user?.avatarUrl || user?.sellerProfile?.avatarUrl;
@@ -268,24 +292,24 @@ export default function MainLayout() {
     <div className="min-h-screen flex flex-col bg-surface-muted dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-150">
       {/* Navbar */}
       <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-border-subtle shadow-sm transition-colors duration-150">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 gap-1 sm:gap-4">
             {/* Left: Brand Logo */}
-            <div className="flex items-center shrink-0">
+            <div className="flex items-center shrink-0 min-w-0">
               <Link to="/" className="flex items-center gap-2.5 group">
                 <img
                   src="/logo.webp"
                   alt="MarketForge"
                   width={907}
                   height={180}
-                  className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] dark:hidden"
+                  className="h-6 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] dark:hidden"
                 />
                 <img
                   src="/logo-dark.webp"
                   alt="MarketForge"
                   width={907}
                   height={180}
-                  className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] hidden dark:block"
+                  className="h-6 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] hidden dark:block"
                 />
               </Link>
             </div>
@@ -359,9 +383,9 @@ export default function MainLayout() {
             </nav>
 
             {/* Right: Actions, Utilities & Profile */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Universal Theme Toggle */}
-              <ThemeToggle />
+            <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
+              {/* Universal Theme Toggle (hidden below sm; available inside mobile drawer) */}
+              <ThemeToggle className="hidden sm:block" />
 
               {isAuthenticated ? (
                 <>
@@ -374,11 +398,11 @@ export default function MainLayout() {
                     <span>Seller Studio</span>
                   </Link>
 
-                  {/* Wishlist Link */}
+                  {/* Wishlist Link (hidden below sm; available inside mobile drawer) */}
                   <Link
                     to="/saved"
                     aria-label="Saved Services & Wishlist"
-                    className="p-2 text-fg-muted hover:text-red-500 transition-colors rounded-xl hover:bg-surface-muted shrink-0"
+                    className="hidden sm:inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-fg-muted hover:text-red-500 transition-colors rounded-xl hover:bg-surface-muted shrink-0"
                     title="Saved Services & Wishlist"
                   >
                     <Heart size={19} aria-hidden="true" />
@@ -388,7 +412,7 @@ export default function MainLayout() {
                   <Link
                     to="/messages"
                     aria-label={unreadMessagesCount > 0 ? `Messages (${unreadMessagesCount} unread)` : 'Messages & Chat'}
-                    className="relative p-2 text-fg-muted hover:text-primary-600 transition-colors rounded-xl hover:bg-surface-muted shrink-0"
+                    className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-fg-muted hover:text-primary-600 transition-colors rounded-xl hover:bg-surface-muted shrink-0"
                     title="Messages & Chat"
                   >
                     <MessageSquare size={19} aria-hidden="true" />
@@ -407,7 +431,7 @@ export default function MainLayout() {
                       aria-expanded={isNotificationsOpen}
                       aria-haspopup="dialog"
                       onClick={() => setIsNotificationsOpen((prev) => !prev)}
-                      className={`relative p-2 transition-colors rounded-xl ${
+                      className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-2 transition-colors rounded-xl ${
                         isNotificationsOpen
                           ? 'bg-primary-50 dark:bg-primary-950/35 text-primary-600 dark:text-primary-300'
                           : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
@@ -541,7 +565,7 @@ export default function MainLayout() {
                       aria-expanded={isProfileMenuOpen}
                       aria-controls="profile-dropdown-menu"
                       onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-                      className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-surface-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      className="flex items-center gap-2 min-h-[44px] min-w-[44px] justify-center p-1 sm:p-1.5 rounded-xl hover:bg-surface-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500"
                     >
                       {userAvatarToRender ? (
                         <img
@@ -696,7 +720,7 @@ export default function MainLayout() {
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-                className="lg:hidden p-2 text-fg-muted hover:text-fg rounded-xl hover:bg-surface-muted transition-colors"
+                className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-fg-muted hover:text-fg rounded-xl hover:bg-surface-muted transition-colors"
                 aria-label="Toggle navigation menu"
               >
                 {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -845,12 +869,12 @@ export default function MainLayout() {
               <span className="text-xs text-slate-300 dark:text-slate-600">|</span>
               <p className="text-xs text-fg-muted">© 2026 MarketForge. All rights reserved.</p>
             </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <Link to="/about" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">About Us</Link>
-              <Link to="/services" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Services</Link>
-              <Link to="/contact" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Contact</Link>
-              <Link to="/about" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Terms</Link>
-              <Link to="/about" className="text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Privacy</Link>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+              <Link to="/about" className="inline-flex min-h-[44px] items-center text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">About Us</Link>
+              <Link to="/services" className="inline-flex min-h-[44px] items-center text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Services</Link>
+              <Link to="/contact" className="inline-flex min-h-[44px] items-center text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Contact</Link>
+              <Link to="/about" className="inline-flex min-h-[44px] items-center text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Terms</Link>
+              <Link to="/about" className="inline-flex min-h-[44px] items-center text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Privacy</Link>
             </div>
           </div>
         </div>
