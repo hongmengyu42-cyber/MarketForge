@@ -218,6 +218,25 @@ public class LedgerService {
         if (chargebackAmount <= 0) {
             throw new BusinessException("INVALID_AMOUNT", "Chargeback amount must be positive");
         }
+        Long remainingLiabilityObj = jdbcTemplate.queryForObject("""
+                SELECT COALESCE(SUM(CASE WHEN e.entry_type = 'CREDIT' THEN e.amount ELSE -e.amount END), 0)
+                FROM financial_ledger_entries e
+                JOIN financial_ledger_accounts a ON a.id = e.account_id
+                WHERE e.order_id = ? AND a.code = ?
+                """, Long.class, order.getId(), ESCROW_LIABILITY);
+        long remainingLiability = Math.max(0L, remainingLiabilityObj != null ? remainingLiabilityObj : 0L);
+        long liabilityCleared = Math.min(remainingLiability, chargebackAmount);
+        long lossAmount = Math.subtractExact(chargebackAmount, liabilityCleared);
+
+        List<LedgerLine> lines = new ArrayList<>();
+        if (liabilityCleared > 0L) {
+            lines.add(new LedgerLine(ESCROW_LIABILITY, FinancialLedgerEntry.EntryType.DEBIT, liabilityCleared));
+        }
+        if (lossAmount > 0L) {
+            lines.add(new LedgerLine(CHARGEBACK_LOSS, FinancialLedgerEntry.EntryType.DEBIT, lossAmount));
+        }
+        lines.add(new LedgerLine(ESCROW_HOLDING, FinancialLedgerEntry.EntryType.CREDIT, chargebackAmount));
+
         return postBalancedTransaction(
                 "order:" + order.getId() + ":chargeback:" + externalDisputeId,
                 "CHARGEBACK",
@@ -225,11 +244,15 @@ public class LedgerService {
                 order.getCurrency(),
                 "Stripe chargeback " + externalDisputeId + " - " + order.getOrderNumber(),
                 null,
-                List.of(
-                        new LedgerLine(CHARGEBACK_LOSS, FinancialLedgerEntry.EntryType.DEBIT, chargebackAmount),
-                        new LedgerLine(ESCROW_HOLDING, FinancialLedgerEntry.EntryType.CREDIT, chargebackAmount)
-                )
+                lines
         );
+    }
+
+    @Transactional
+    public FinancialLedgerTransaction reverseChargeback(Order order, String externalDisputeId, String reason) {
+        String originalKey = "order:" + order.getId() + ":chargeback:" + externalDisputeId;
+        String reversalKey = originalKey + ":won";
+        return reverseTransaction(originalKey, reversalKey, reason);
     }
 
     @Transactional

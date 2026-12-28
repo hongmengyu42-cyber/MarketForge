@@ -161,8 +161,34 @@ public class OrderPaymentTxService {
                     "Stripe PaymentIntent currency does not match order currency");
         }
 
-        // Idempotent retry if this exact PaymentIntent already funded this order
+        // Idempotent retry OR late out-of-order webhook after order cancellation
         if (order.getStatus() != Order.OrderStatus.PENDING_PAYMENT) {
+            if (isWebhook
+                    && order.getStatus() == Order.OrderStatus.CANCELLED
+                    && (order.getStripePaymentIntentId() == null || paymentIntentId.equals(order.getStripePaymentIntentId()))) {
+                log.warn("Out-of-order payment_intent.succeeded {} received for CANCELLED order #{}; flagging PENDING_STRIPE_REFUND",
+                        paymentIntentId, order.getOrderNumber());
+                order.setStripePaymentIntentId(paymentIntentId);
+                if (chargeId != null && !chargeId.isBlank()) {
+                    order.setStripeChargeId(chargeId);
+                }
+                order.setRefundStatus(Order.RefundStatus.PENDING_STRIPE_REFUND);
+                order.setCumulativeRefundedAmount(order.getAmountTotal());
+                orderRepository.save(order);
+
+                ledgerService.recordEscrowCapture(order);
+                ledgerService.recordRefund(order, order.getAmountTotal(),
+                        "order:" + order.getId() + ":refund:late-webhook:" + paymentIntentId);
+                transitionRepository.save(OrderStatusTransition.builder()
+                        .order(order)
+                        .fromStatus(Order.OrderStatus.CANCELLED.name().toLowerCase())
+                        .toStatus(Order.OrderStatus.CANCELLED.name().toLowerCase())
+                        .triggeredBy(null)
+                        .actor("WEBHOOK:STRIPE")
+                        .reason("Late payment_intent.succeeded on cancelled order (" + paymentIntentId + "); refund queued")
+                        .build());
+                return orderService.getOrder(order.getBuyer(), order.getId());
+            }
             if (paymentIntentId.equals(order.getStripePaymentIntentId())
                     && order.getStatus() != Order.OrderStatus.CANCELLED
                     && order.getStatus() != Order.OrderStatus.FAILED
@@ -248,5 +274,132 @@ public class OrderPaymentTxService {
                 .reason(reason)
                 .build());
         lockReleaseService.releaseLinkedLocks(order);
+    }
+
+    @Transactional
+    public void handleChargebackCreated(
+            String stripeDisputeId,
+            String chargeId,
+            String paymentIntentId,
+            long amountMinor) {
+
+        Order order = locateOrderByStripeRefs(stripeDisputeId, chargeId, paymentIntentId);
+        if (order == null) {
+            log.warn("Stripe chargeback {} references unknown charge={} pi={}", stripeDisputeId, chargeId, paymentIntentId);
+            return;
+        }
+        lockTimeoutService.applyLockTimeout();
+        order = orderRepository.findByIdForUpdate(order.getId()).orElseThrow();
+
+        if (amountMinor <= 0L) {
+            amountMinor = order.getAmountTotal();
+        }
+        Order.OrderStatus currentStatus = order.getStatus();
+        if (currentStatus == Order.OrderStatus.IN_PROGRESS
+                || currentStatus == Order.OrderStatus.DELIVERED
+                || currentStatus == Order.OrderStatus.REVISION_REQUESTED) {
+            Order.OrderStatus prev = orderStateMachine.requireTransition(
+                    order, Order.OrderStatus.DISPUTED, OrderStateMachine.ActorType.BUYER);
+            order.setStatus(Order.OrderStatus.DISPUTED);
+            order.setAutoReleaseAt(null);
+            transitionRepository.save(OrderStatusTransition.builder()
+                    .order(order)
+                    .fromStatus(prev.name().toLowerCase())
+                    .toStatus(Order.OrderStatus.DISPUTED.name().toLowerCase())
+                    .triggeredBy(null)
+                    .actor("WEBHOOK:STRIPE")
+                    .reason("Stripe chargeback opened (" + stripeDisputeId + ")")
+                    .build());
+        } else {
+            transitionRepository.save(OrderStatusTransition.builder()
+                    .order(order)
+                    .fromStatus(currentStatus.name().toLowerCase())
+                    .toStatus(currentStatus.name().toLowerCase())
+                    .triggeredBy(null)
+                    .actor("WEBHOOK:STRIPE")
+                    .reason("Stripe chargeback recorded (" + stripeDisputeId + ")")
+                    .build());
+        }
+
+        order.setStripeDisputeId(stripeDisputeId);
+        order.setChargebackStatus("OPEN");
+        orderRepository.save(order);
+
+        ledgerService.recordChargeback(order, stripeDisputeId, amountMinor);
+        notificationService.send(order.getSeller(), "dispute", "Chargeback Alert",
+                "A payment dispute/chargeback (" + stripeDisputeId + ") was opened on order #" + order.getOrderNumber() + ".",
+                "/orders/" + order.getId());
+    }
+
+    @Transactional
+    public void handleChargebackClosed(
+            String stripeDisputeId,
+            String chargeId,
+            String paymentIntentId,
+            String stripeDisputeStatus) {
+
+        Order order = locateOrderByStripeRefs(stripeDisputeId, chargeId, paymentIntentId);
+        if (order == null) {
+            return;
+        }
+        lockTimeoutService.applyLockTimeout();
+        order = orderRepository.findByIdForUpdate(order.getId()).orElseThrow();
+
+        if ("won".equalsIgnoreCase(stripeDisputeStatus)) {
+            order.setChargebackStatus("WON");
+            ledgerService.reverseChargeback(order, stripeDisputeId,
+                    "Stripe chargeback won (" + stripeDisputeId + ")");
+        } else {
+            order.setChargebackStatus("LOST");
+            if (order.getStatus() == Order.OrderStatus.DISPUTED) {
+                Order.OrderStatus prev = orderStateMachine.requireTransition(
+                        order, Order.OrderStatus.REFUNDED, OrderStateMachine.ActorType.ADMIN);
+                order.setStatus(Order.OrderStatus.REFUNDED);
+                order.setRefundStatus(Order.RefundStatus.REFUNDED);
+                order.setCumulativeRefundedAmount(order.getAmountTotal());
+                transitionRepository.save(OrderStatusTransition.builder()
+                        .order(order)
+                        .fromStatus(prev.name().toLowerCase())
+                        .toStatus(Order.OrderStatus.REFUNDED.name().toLowerCase())
+                        .triggeredBy(null)
+                        .actor("WEBHOOK:STRIPE")
+                        .reason("Stripe chargeback lost (" + stripeDisputeId + ")")
+                        .build());
+            }
+        }
+        orderRepository.save(order);
+    }
+
+    @Transactional
+    public void reconcileExternalRefundFromWebhook(String chargeId, String paymentIntentId, String stripeRefundId) {
+        Order order = locateOrderByStripeRefs(null, chargeId, paymentIntentId);
+        if (order == null) {
+            return;
+        }
+        lockTimeoutService.applyLockTimeout();
+        order = orderRepository.findByIdForUpdate(order.getId()).orElseThrow();
+        if (stripeRefundId != null && !stripeRefundId.isBlank() && order.getStripeRefundId() == null) {
+            order.setStripeRefundId(stripeRefundId);
+        }
+        if (order.getRefundStatus() == Order.RefundStatus.PENDING_STRIPE_REFUND) {
+            order.setRefundStatus(Order.RefundStatus.REFUNDED);
+            order.setRefundLastError(null);
+        }
+        orderRepository.save(order);
+    }
+
+    private Order locateOrderByStripeRefs(String disputeId, String chargeId, String paymentIntentId) {
+        if (disputeId != null && !disputeId.isBlank()) {
+            Optional<Order> byDispute = orderRepository.findByStripeDisputeId(disputeId);
+            if (byDispute.isPresent()) return byDispute.get();
+        }
+        if (chargeId != null && !chargeId.isBlank()) {
+            Optional<Order> byCharge = orderRepository.findByStripeChargeId(chargeId);
+            if (byCharge.isPresent()) return byCharge.get();
+        }
+        if (paymentIntentId != null && !paymentIntentId.isBlank()) {
+            return orderRepository.findByStripePaymentIntentId(paymentIntentId).orElse(null);
+        }
+        return null;
     }
 }
