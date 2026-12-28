@@ -1,38 +1,47 @@
 package com.marketforge.security;
 
-import io.github.bucket4j.Bandwidth;
-import io.github.bucket4j.Bucket;
-import io.github.bucket4j.ConsumptionProbe;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.sql.Timestamp;
 import java.time.Duration;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
+import java.time.Instant;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * In-memory token bucket rate limiter powered by Bucket4j.
- * Protects auth, payments, and general API endpoints from brute force and denial of service.
+ * Multi-instance safe rate limiter backed by atomic PostgreSQL upserts.
+ * Keys strictly on {@link HttpServletRequest#getRemoteAddr()} (relying on
+ * Spring/Tomcat native RemoteIpValve with trusted internal-proxies rather
+ * than spoofable X-Forwarded-For / X-Real-IP headers).
  */
 @Component
+@RequiredArgsConstructor
 @Slf4j
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    private final Map<String, Bucket> authBuckets = new ConcurrentHashMap<>();
-    private final Map<String, Bucket> paymentBuckets = new ConcurrentHashMap<>();
-    private final Map<String, Bucket> generalBuckets = new ConcurrentHashMap<>();
+    private static final int AUTH_LIMIT_PER_MIN = 10;
+    private static final int PAYMENT_LIMIT_PER_MIN = 20;
+    private static final int GENERAL_LIMIT_PER_MIN = 120;
+    private static final Duration WINDOW = Duration.ofMinutes(1);
+    private static final int CLEANUP_EVERY_N_REQUESTS = 500;
 
-    private static final int MAX_CACHE_ENTRIES = 20_000;
+    private final JdbcTemplate jdbcTemplate;
+    private final AtomicInteger requestCounter = new AtomicInteger(0);
+
+    private record Rule(String scope, int limit) {}
+
+    private record HitResult(int count, Instant expiresAt) {}
 
     @Override
     protected void doFilterInternal(
@@ -41,40 +50,37 @@ public class RateLimitFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
-        // 1. Bypass CORS preflight requests
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String uri = request.getRequestURI();
-
-        // 2. Bypass static assets, Swagger, Actuator, and Webhooks
         if (shouldBypass(uri)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // 3. Determine client IP
-        String clientIp = getClientIp(request);
-
-        // 4. Resolve the appropriate bucket
-        Bucket bucket = resolveBucket(uri, clientIp);
-
-        if (bucket == null) {
+        Rule rule = resolveRule(uri);
+        if (rule == null) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // 5. Try consuming 1 token
-        ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
+        // Only trust Tomcat's RemoteIpValve (configured via internal-proxies), never raw client headers.
+        String clientIp = request.getRemoteAddr();
+        if (clientIp == null || clientIp.isBlank()) {
+            clientIp = "unknown";
+        }
 
-        if (probe.isConsumed()) {
-            response.setHeader("X-RateLimit-Remaining", String.valueOf(probe.getRemainingTokens()));
+        HitResult hit = incrementAndCheck(rule.scope() + ":" + clientIp);
+        if (hit.count() <= rule.limit()) {
+            response.setHeader("X-RateLimit-Remaining", String.valueOf(Math.max(0, rule.limit() - hit.count())));
             filterChain.doFilter(request, response);
         } else {
-            long waitSeconds = Math.max(1, TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill()));
-            log.warn("Rate limit exceeded for IP: {} on URI: {}. Wait: {}s", clientIp, uri, waitSeconds);
+            long waitSeconds = Math.max(1L, Duration.between(Instant.now(), hit.expiresAt()).getSeconds());
+            log.warn("Rate limit exceeded for IP: {} on URI: {} ({}/{}). Wait: {}s",
+                    clientIp, uri, hit.count(), rule.limit(), waitSeconds);
 
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -82,11 +88,38 @@ public class RateLimitFilter extends OncePerRequestFilter {
             response.setHeader("X-RateLimit-Remaining", "0");
 
             String body = String.format(
-                "{\"success\":false,\"error\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many requests. Please try again in %d seconds.\"}",
-                waitSeconds
+                    "{\"success\":false,\"error\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many requests. Please try again in %d seconds.\"}",
+                    waitSeconds
             );
             response.getWriter().write(body);
         }
+    }
+
+    private HitResult incrementAndCheck(String bucketKey) {
+        Instant now = Instant.now();
+        Instant expires = now.plus(WINDOW);
+        Timestamp nowTs = Timestamp.from(now);
+        Timestamp expiresTs = Timestamp.from(expires);
+
+        if (requestCounter.incrementAndGet() % CLEANUP_EVERY_N_REQUESTS == 0) {
+            try {
+                jdbcTemplate.update("DELETE FROM rate_limit_buckets WHERE expires_at < ?", nowTs);
+            } catch (Exception e) {
+                log.debug("Expired rate_limit_buckets cleanup skipped: {}", e.getMessage());
+            }
+        }
+
+        return jdbcTemplate.queryForObject("""
+                INSERT INTO rate_limit_buckets (bucket_key, window_start, count, expires_at)
+                VALUES (?, ?, 1, ?)
+                ON CONFLICT (bucket_key) DO UPDATE SET
+                    window_start = CASE WHEN rate_limit_buckets.expires_at <= ? THEN EXCLUDED.window_start ELSE rate_limit_buckets.window_start END,
+                    count        = CASE WHEN rate_limit_buckets.expires_at <= ? THEN 1 ELSE rate_limit_buckets.count + 1 END,
+                    expires_at   = CASE WHEN rate_limit_buckets.expires_at <= ? THEN EXCLUDED.expires_at ELSE rate_limit_buckets.expires_at END
+                RETURNING count, expires_at
+                """,
+                (rs, rowNum) -> new HitResult(rs.getInt("count"), rs.getTimestamp("expires_at").toInstant()),
+                bucketKey, nowTs, expiresTs, nowTs, nowTs, nowTs);
     }
 
     private boolean shouldBypass(String uri) {
@@ -99,52 +132,16 @@ public class RateLimitFilter extends OncePerRequestFilter {
                uri.startsWith("/api/v1/webhooks/stripe");
     }
 
-    private String getClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
-            return xForwardedFor.split(",")[0].trim();
-        }
-        String realIp = request.getHeader("X-Real-IP");
-        if (realIp != null && !realIp.isBlank()) {
-            return realIp.trim();
-        }
-        return request.getRemoteAddr();
-    }
-
-    private Bucket resolveBucket(String uri, String clientIp) {
-        evictIfOversized();
-
-        // Auth endpoints (strictly limited: 10 requests / min per IP)
+    private Rule resolveRule(String uri) {
         if (uri.startsWith("/api/v1/auth/")) {
-            return authBuckets.computeIfAbsent(clientIp, k -> createBucket(10, Duration.ofMinutes(1)));
+            return new Rule("auth", AUTH_LIMIT_PER_MIN);
         }
-
-        // Payment endpoints (20 requests / min per IP)
         if (uri.startsWith("/api/v1/payments/")) {
-            return paymentBuckets.computeIfAbsent(clientIp, k -> createBucket(20, Duration.ofMinutes(1)));
+            return new Rule("payment", PAYMENT_LIMIT_PER_MIN);
         }
-
-        // General API (120 requests / min per IP)
         if (uri.startsWith("/api/v1/")) {
-            return generalBuckets.computeIfAbsent(clientIp, k -> createBucket(120, Duration.ofMinutes(1)));
+            return new Rule("general", GENERAL_LIMIT_PER_MIN);
         }
-
         return null;
-    }
-
-    private Bucket createBucket(long capacity, Duration refillDuration) {
-        Bandwidth limit = Bandwidth.builder()
-                .capacity(capacity)
-                .refillGreedy(capacity, refillDuration)
-                .build();
-        return Bucket.builder()
-                .addLimit(limit)
-                .build();
-    }
-
-    private void evictIfOversized() {
-        if (authBuckets.size() > MAX_CACHE_ENTRIES) authBuckets.clear();
-        if (paymentBuckets.size() > MAX_CACHE_ENTRIES) paymentBuckets.clear();
-        if (generalBuckets.size() > MAX_CACHE_ENTRIES) generalBuckets.clear();
     }
 }
