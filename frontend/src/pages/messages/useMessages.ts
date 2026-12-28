@@ -42,6 +42,7 @@ export function useMessages() {
   const {
     data: conversationsData,
     isLoading: isConversationsLoading,
+    isError: isConversationsError,
     refetch: refetchConversations,
   } = useQuery({
     queryKey: ['conversations'],
@@ -338,6 +339,7 @@ export function useMessages() {
     messagesEndRef,
     conversations,
     isConversationsLoading,
+    isConversationsError,
     refetchConversations,
     activeConversation,
     messages,

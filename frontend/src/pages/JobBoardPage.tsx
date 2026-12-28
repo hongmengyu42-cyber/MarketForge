@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
@@ -35,7 +36,7 @@ export default function JobBoardPage() {
   const categories: Category[] = categoriesData?.data?.data || [];
 
   // Jobs
-  const { data: jobsData, isLoading } = useQuery({
+  const { data: jobsData, isLoading, isError: isJobsError, refetch: refetchJobs } = useQuery({
     queryKey: ['jobs', keyword, selectedCategory, budgetType, experienceLevel],
     queryFn: () =>
       jobsApi.getAll({
@@ -166,6 +167,12 @@ export default function JobBoardPage() {
             <div key={i} className="h-44 bg-surface-muted rounded-3xl" />
           ))}
         </div>
+      ) : isJobsError ? (
+        <QueryErrorState
+          title="Unable to load open jobs"
+          description="We could not load the job board right now. Please retry."
+          onRetry={() => refetchJobs()}
+        />
       ) : jobs.length === 0 ? (
         <div className="card p-16 text-center space-y-4">
           <div className="w-16 h-16 bg-primary-100 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 rounded-2xl mx-auto flex items-center justify-center">

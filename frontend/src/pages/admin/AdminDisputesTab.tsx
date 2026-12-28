@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { Link } from 'react-router-dom';
 import { formatPrice } from '@/utils';
 import { CheckCircle, Scale } from 'lucide-react';
@@ -10,6 +11,8 @@ export default function AdminDisputesTab({ ctx }: { ctx: AdminDashboardContext }
     setCustomBuyerRefund,
     setCustomSellerPayout,
     disputesLoading,
+    disputesError,
+    refetchDisputes,
     disputes,
   } = ctx;
 
@@ -32,6 +35,12 @@ export default function AdminDisputesTab({ ctx }: { ctx: AdminDashboardContext }
                 <div key={i} className="h-20 bg-surface-muted rounded-lg animate-pulse" />
               ))}
             </div>
+          ) : disputesError ? (
+            <QueryErrorState
+              title="Unable to load disputes"
+              description="The dispute panel could not be retrieved right now."
+              onRetry={() => refetchDisputes()}
+            />
           ) : disputes.length === 0 ? (
             <div className="text-center py-12 space-y-2">
               <CheckCircle className="mx-auto text-green-500 dark:text-emerald-400" size={36} />

@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { formatPrice, formatDate } from '@/utils';
 import { Wallet } from 'lucide-react';
 import type { AdminDashboardContext } from './useAdminDashboard';
@@ -44,7 +45,22 @@ export default function AdminPayoutsTab({ ctx }: { ctx: AdminDashboardContext })
           </div>
 
           {payoutsQuery.isLoading ? (
-            <div className="p-8 text-center text-fg-muted text-sm">Loading payout ledger...</div>
+            <div className="space-y-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-14 bg-surface-muted rounded-lg animate-pulse" />
+              ))}
+            </div>
+          ) : payoutsQuery.isError ? (
+            <QueryErrorState
+              title="Unable to load payouts"
+              description="The payout ledger could not be retrieved right now."
+              onRetry={() => payoutsQuery.refetch()}
+            />
+          ) : payouts.filter((p) => payoutFilter === 'ALL' || p.status.toUpperCase() === payoutFilter).length === 0 ? (
+            <div className="py-12 text-center space-y-1">
+              <p className="text-sm font-semibold text-fg">No payout requests found</p>
+              <p className="text-xs text-fg-muted">No withdrawals match the selected status filter.</p>
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">

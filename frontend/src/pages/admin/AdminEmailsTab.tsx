@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { formatPrice, formatDate } from '@/utils';
 import { Scale, X, Mail, Eye } from 'lucide-react';
 import type { AdminDashboardContext } from './useAdminDashboard';
@@ -19,6 +20,8 @@ export default function AdminEmailsTab({ ctx }: { ctx: AdminDashboardContext }) 
     customSellerPayout,
     setCustomSellerPayout,
     emailsLoading,
+    emailsError,
+    refetchEmails,
     emailLogs,
     resolveDisputeMutation,
   } = ctx;
@@ -39,7 +42,17 @@ export default function AdminEmailsTab({ ctx }: { ctx: AdminDashboardContext }) 
           </div>
 
           {emailsLoading ? (
-            <div className="py-12 text-center text-xs text-fg-muted">Loading email delivery queue...</div>
+            <div className="space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="h-12 bg-surface-muted rounded-lg animate-pulse" />
+              ))}
+            </div>
+          ) : emailsError ? (
+            <QueryErrorState
+              title="Unable to load email logs"
+              description="The transactional email audit log could not be loaded right now."
+              onRetry={() => refetchEmails()}
+            />
           ) : emailLogs.length === 0 ? (
             <div className="py-14 text-center space-y-2">
               <Mail className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />

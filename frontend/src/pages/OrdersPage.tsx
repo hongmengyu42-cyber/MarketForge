@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ export default function OrdersPage() {
   const [disputeDescription, setDisputeDescription] = useState('');
 
   // Fetch orders
-  const { data: ordersData, isLoading } = useQuery({
+  const { data: ordersData, isLoading, isError, refetch } = useQuery({
     queryKey: ['orders', role],
     queryFn: () => ordersApi.getAll({ role }),
   });
@@ -157,6 +158,13 @@ export default function OrdersPage() {
             </div>
           ))}
         </div>
+      ) : isError ? (
+        <QueryErrorState
+          title="Unable to load orders"
+          description="We could not retrieve your orders right now. Please try again."
+          onRetry={() => refetch()}
+          className="max-w-lg mx-auto my-12"
+        />
       ) : orders.length === 0 ? (
         <div className="card p-12 text-center max-w-lg mx-auto my-12 space-y-4">
           <ShoppingBag className="mx-auto text-slate-300 dark:text-slate-600" size={48} />

@@ -14,7 +14,7 @@ const OrderReviewsSection = lazy(() => import('./order-workspace/OrderReviewsSec
 export default function OrderWorkspacePage() {
   const ws = useOrderWorkspace();
   const {
-    isLoading, isError, navigate,
+    isLoading, isError, refetchOrder, navigate,
     order,
     featureFlags,
     activeTab,
@@ -60,9 +60,14 @@ export default function OrderWorkspacePage() {
         <p className="text-sm text-fg-muted">
           This order does not exist or you do not have permission to access this project room.
         </p>
-        <Link to="/orders" className="btn-primary inline-flex items-center gap-2">
-          <ArrowLeft size={16} /> Back to Orders
-        </Link>
+        <div className="flex items-center justify-center gap-3">
+          <button type="button" onClick={() => refetchOrder()} className="btn-secondary inline-flex items-center gap-2">
+            Retry
+          </button>
+          <Link to="/orders" className="btn-primary inline-flex items-center gap-2">
+            <ArrowLeft size={16} /> Back to Orders
+          </Link>
+        </div>
       </div>
     );
   }

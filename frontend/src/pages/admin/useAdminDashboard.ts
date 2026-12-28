@@ -51,7 +51,7 @@ export function useAdminDashboard() {
   };
 
   // 2. Users Query
-  const { data: usersData, isLoading: usersLoading } = useQuery({
+  const { data: usersData, isLoading: usersLoading, isError: usersError, refetch: refetchUsers } = useQuery({
     queryKey: ['admin-users', userSearch, userRoleFilter],
     queryFn: () =>
       adminApi.getUsers({
@@ -63,7 +63,7 @@ export function useAdminDashboard() {
   const users: User[] = usersData?.data?.data?.content || [];
 
   // 3. Listings Query
-  const { data: listingsData, isLoading: listingsLoading } = useQuery({
+  const { data: listingsData, isLoading: listingsLoading, isError: listingsError, refetch: refetchListings } = useQuery({
     queryKey: ['admin-listings'],
     queryFn: () => adminApi.getListings(),
     enabled: activeTab === 'listings',
@@ -71,7 +71,7 @@ export function useAdminDashboard() {
   const listings: Listing[] = listingsData?.data?.data?.content || [];
 
   // 4. Disputes Query
-  const { data: disputesData, isLoading: disputesLoading } = useQuery({
+  const { data: disputesData, isLoading: disputesLoading, isError: disputesError, refetch: refetchDisputes } = useQuery({
     queryKey: ['admin-disputes'],
     queryFn: () => adminApi.getDisputes(),
     enabled: activeTab === 'disputes',
@@ -79,7 +79,7 @@ export function useAdminDashboard() {
   const disputes: Dispute[] = disputesData?.data?.data?.content || [];
 
   // 5. Emails Query (Sprint 5)
-  const { data: emailsData, isLoading: emailsLoading } = useQuery({
+  const { data: emailsData, isLoading: emailsLoading, isError: emailsError, refetch: refetchEmails } = useQuery({
     queryKey: ['admin-emails'],
     queryFn: () => adminApi.getEmailLogs(),
     enabled: activeTab === 'emails',
@@ -216,12 +216,20 @@ export function useAdminDashboard() {
     statsLoading,
     stats,
     usersLoading,
+    usersError,
+    refetchUsers,
     users,
     listingsLoading,
+    listingsError,
+    refetchListings,
     listings,
     disputesLoading,
+    disputesError,
+    refetchDisputes,
     disputes,
     emailsLoading,
+    emailsError,
+    refetchEmails,
     ordersQuery,
     payoutsQuery,
     payouts,

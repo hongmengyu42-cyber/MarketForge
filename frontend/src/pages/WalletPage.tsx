@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { Link } from 'react-router-dom';
 import type { PayoutRequest } from '@/types';
 import { Wallet, ArrowUpRight, Clock, ShieldCheck, TrendingUp, CreditCard, CheckCircle2, FileText, Search, ExternalLink, RefreshCw, Landmark } from 'lucide-react';
@@ -16,10 +17,40 @@ export default function WalletPage() {
     setIsStripeModalOpen,
     setActiveInvoiceOrder,
     isLoading,
+    isError,
     refetch,
     wallet,
     filteredTransactions,
   } = ctx;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-surface-muted dark:bg-slate-950 py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-6 animate-pulse">
+          <div className="h-36 rounded-2xl bg-surface border border-border-subtle" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-32 rounded-2xl bg-surface border border-border-subtle" />
+            ))}
+          </div>
+          <div className="h-72 rounded-2xl bg-surface border border-border-subtle" />
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-surface-muted dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8">
+        <QueryErrorState
+          title="Unable to load wallet"
+          description="Your escrow balances and transactions could not be loaded right now."
+          onRetry={() => refetch()}
+          className="max-w-xl mx-auto"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-surface-muted dark:bg-slate-950 py-8 px-4 sm:px-6 lg:px-8 transition-colors">

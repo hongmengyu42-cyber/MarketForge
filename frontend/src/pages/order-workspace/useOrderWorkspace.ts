@@ -75,6 +75,7 @@ export function useOrderWorkspace() {
     data: orderData,
     isLoading,
     isError,
+    refetch: refetchOrder,
   } = useQuery({
     queryKey: ['order-workspace', orderId],
     queryFn: () => ordersApi.getById(orderId),
@@ -359,7 +360,7 @@ export function useOrderWorkspace() {
   const transitions = order?.statusTransitions || [];
 
   return {
-    orderId, order, isLoading, isError, reviewStatus, user, featureFlags, navigate,
+    orderId, order, isLoading, isError, refetchOrder, reviewStatus, user, featureFlags, navigate,
     activeTab, setActiveTab,
     isDeliverModalOpen, setIsDeliverModalOpen,
     deliveryNotes, setDeliveryNotes,

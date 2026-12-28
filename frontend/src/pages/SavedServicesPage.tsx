@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { favoritesApi } from '@/api';
@@ -9,7 +10,7 @@ import type { Listing } from '@/types';
 export default function SavedServicesPage() {
   const queryClient = useQueryClient();
 
-  const { data: favoritesResp, isLoading } = useQuery({
+  const { data: favoritesResp, isLoading, isError, refetch } = useQuery({
     queryKey: ['saved-services'],
     queryFn: () => favoritesApi.getAll(),
   });
@@ -65,6 +66,13 @@ export default function SavedServicesPage() {
               <div key={i} className="h-72 rounded-3xl bg-surface-muted animate-pulse" />
             ))}
           </div>
+        ) : isError ? (
+          <QueryErrorState
+            title="Unable to load saved services"
+            description="Your wishlist could not be loaded right now. Please try again."
+            onRetry={() => refetch()}
+            className="max-w-lg mx-auto"
+          />
         ) : favorites.length === 0 ? (
           <div className="bg-surface border border-dashed border-border-subtle rounded-3xl p-16 text-center space-y-4 max-w-lg mx-auto">
             <div className="w-16 h-16 rounded-3xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto shadow-sm">

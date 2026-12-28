@@ -5,3 +5,4 @@ export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Skeleton } from './Skeleton';
 export { Avatar, type AvatarProps } from './Avatar';
 export { Modal, type ModalProps } from './Modal';
+export { QueryErrorState, type QueryErrorStateProps } from './QueryErrorState';

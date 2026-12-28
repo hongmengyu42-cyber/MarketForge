@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { formatDate, getInitials } from '@/utils';
 import { Users } from 'lucide-react';
 import type { AdminDashboardContext } from './useAdminDashboard';
@@ -10,6 +11,8 @@ export default function AdminUsersTab({ ctx }: { ctx: AdminDashboardContext }) {
     userRoleFilter,
     setUserRoleFilter,
     usersLoading,
+    usersError,
+    refetchUsers,
     users,
     toggleRoleMutation,
   } = ctx;
@@ -46,6 +49,17 @@ export default function AdminUsersTab({ ctx }: { ctx: AdminDashboardContext }) {
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="h-12 bg-surface-muted rounded-lg animate-pulse" />
               ))}
+            </div>
+          ) : usersError ? (
+            <QueryErrorState
+              title="Unable to load users"
+              description="The user directory could not be loaded right now."
+              onRetry={() => refetchUsers()}
+            />
+          ) : users.length === 0 ? (
+            <div className="py-12 text-center space-y-1">
+              <p className="text-sm font-semibold text-fg">No users found</p>
+              <p className="text-xs text-fg-muted">Try adjusting your search or role filter.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">

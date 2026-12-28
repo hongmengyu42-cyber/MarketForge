@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { getInitials, formatDate } from '@/utils';
 import { MessageSquare, Search, FileText, RefreshCw } from 'lucide-react';
 import type { MessagesContext } from './useMessages';
@@ -12,6 +13,8 @@ export default function ConversationList({ ctx }: { ctx: MessagesContext }) {
     setActiveFilterTab,
     conversations,
     isConversationsLoading,
+    isConversationsError,
+    refetchConversations,
     filteredConversations,
   } = ctx;
 
@@ -75,6 +78,14 @@ export default function ConversationList({ ctx }: { ctx: MessagesContext }) {
               <div className="p-8 text-center text-xs text-fg-muted flex flex-col items-center gap-2">
                 <RefreshCw size={20} className="animate-spin text-primary-500" />
                 <span>Loading conversations...</span>
+              </div>
+            ) : isConversationsError ? (
+              <div className="p-4">
+                <QueryErrorState
+                  title="Could not load messages"
+                  description="Please retry to load your conversations."
+                  onRetry={() => refetchConversations()}
+                />
               </div>
             ) : filteredConversations.length === 0 ? (
               <div className="p-8 text-center text-xs text-fg-muted space-y-2">

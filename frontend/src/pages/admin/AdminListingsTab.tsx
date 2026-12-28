@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { formatPrice } from '@/utils';
 import { Layers, Check, X } from 'lucide-react';
 import type { AdminDashboardContext } from './useAdminDashboard';
@@ -6,6 +7,8 @@ export default function AdminListingsTab({ ctx }: { ctx: AdminDashboardContext }
   const {
     activeTab,
     listingsLoading,
+    listingsError,
+    refetchListings,
     listings,
     moderateListingMutation,
   } = ctx;
@@ -28,6 +31,17 @@ export default function AdminListingsTab({ ctx }: { ctx: AdminDashboardContext }
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="h-16 bg-surface-muted rounded-lg animate-pulse" />
               ))}
+            </div>
+          ) : listingsError ? (
+            <QueryErrorState
+              title="Unable to load listings"
+              description="The moderation queue could not be loaded right now."
+              onRetry={() => refetchListings()}
+            />
+          ) : listings.length === 0 ? (
+            <div className="py-12 text-center space-y-1">
+              <p className="text-sm font-semibold text-fg">No listings to review</p>
+              <p className="text-xs text-fg-muted">New marketplace listings will appear here.</p>
             </div>
           ) : (
             <div className="divide-y divide-border-subtle">

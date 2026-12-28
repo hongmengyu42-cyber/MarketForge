@@ -17,6 +17,7 @@ const MIGRATED_TOKEN_FILES: string[] = [
   'components/AvatarCropper.tsx',
   'components/ErrorBoundary.tsx',
   'components/common/ThemeToggle.tsx',
+  'components/ui/QueryErrorState.tsx',
   'components/modals/AuthModal.tsx',
   'components/modals/EscrowDemoModal.tsx',
   'components/modals/ProfilePictureViewerModal.tsx',

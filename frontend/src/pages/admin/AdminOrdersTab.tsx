@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { getRefundStatusMeta } from '@/utils';
 import type { AdminDashboardContext } from './useAdminDashboard';
 
@@ -18,7 +19,24 @@ export default function AdminOrdersTab({ ctx }: { ctx: AdminDashboardContext }) 
             <span className="text-xs text-fg-muted">{ordersQuery.data?.length ?? 0} orders loaded</span>
           </div>
           {ordersQuery.isLoading ? (
-            <div className="p-8 text-center text-fg-muted text-sm">Loading orders…</div>
+            <div className="p-6 space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="h-12 bg-surface-muted rounded-lg animate-pulse" />
+              ))}
+            </div>
+          ) : ordersQuery.isError ? (
+            <div className="p-6">
+              <QueryErrorState
+                title="Unable to load orders"
+                description="Platform orders could not be retrieved right now."
+                onRetry={() => ordersQuery.refetch()}
+              />
+            </div>
+          ) : (ordersQuery.data ?? []).length === 0 ? (
+            <div className="py-12 text-center space-y-1">
+              <p className="text-sm font-semibold text-fg">No orders found</p>
+              <p className="text-xs text-fg-muted">Orders placed on the marketplace will appear here.</p>
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">

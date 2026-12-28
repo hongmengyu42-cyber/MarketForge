@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { Listing } from '@/types';
 import EscrowDemoModal from '@/components/modals/EscrowDemoModal';
+import { QueryErrorState } from '@/components/ui';
 
 export default function HomePage() {
   const { openModal } = useUIStore();
@@ -20,7 +21,12 @@ export default function HomePage() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   // Fetch featured listings for the home page preview
-  const { data: listingsData, isLoading: isLoadingListings } = useQuery({
+  const {
+    data: listingsData,
+    isLoading: isLoadingListings,
+    isError: isListingsError,
+    refetch: refetchListings,
+  } = useQuery({
     queryKey: ['home-featured-listings'],
     queryFn: () => listingsApi.getAll({ sort: 'rating', size: 4 }),
   });
@@ -343,6 +349,17 @@ export default function HomePage() {
                   </div>
                 </div>
               ))}
+            </div>
+          ) : isListingsError ? (
+            <QueryErrorState
+              title="Could not load featured services"
+              description="Please check your connection and try again."
+              onRetry={() => refetchListings()}
+            />
+          ) : listings.length === 0 ? (
+            <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-2">
+              <p className="text-sm font-bold text-fg">No featured services yet</p>
+              <p className="text-xs text-fg-muted">Browse the marketplace or check back shortly.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

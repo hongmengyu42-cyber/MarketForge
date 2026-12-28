@@ -25,7 +25,7 @@ export function useWallet() {
   const [activeInvoiceOrder, setActiveInvoiceOrder] = useState<number | null>(null);
 
   // Fetch wallet data
-  const { data: walletResp, isLoading, refetch } = useQuery({
+  const { data: walletResp, isLoading, isError, refetch } = useQuery({
     queryKey: ['wallet'],
     queryFn: () => walletApi.getWallet(),
   });
@@ -152,6 +152,7 @@ export function useWallet() {
     activeInvoiceOrder,
     setActiveInvoiceOrder,
     isLoading,
+    isError,
     refetch,
     wallet,
     invoice,

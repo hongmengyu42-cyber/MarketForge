@@ -1,3 +1,4 @@
+import { QueryErrorState } from '@/components/ui';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -46,7 +47,7 @@ export default function ServicesPage() {
   const categories: Category[] = categoriesData?.data?.data || [];
 
   // Listings Query
-  const { data: listingsData, isLoading } = useQuery({
+  const { data: listingsData, isLoading, isError: isListingsError, refetch: refetchListings } = useQuery({
     queryKey: ['listings', search, selectedCategory, sortBy, minPrice, maxPrice, deliveryDays, minRating],
     queryFn: () =>
       listingsApi.getAll({
@@ -389,6 +390,13 @@ export default function ServicesPage() {
               </div>
             ))}
           </div>
+        ) : isListingsError ? (
+          <QueryErrorState
+            title="Unable to load services"
+            description="We could not reach the marketplace catalog. Please retry."
+            onRetry={() => refetchListings()}
+            className="max-w-xl mx-auto"
+          />
         ) : listings.length === 0 ? (
           <div className="text-center py-16 bg-surface rounded-2xl border border-border-subtle shadow-sm max-w-xl mx-auto p-8">
             <div className="w-14 h-14 rounded-full bg-surface-muted text-fg-muted flex items-center justify-center mx-auto mb-4">
