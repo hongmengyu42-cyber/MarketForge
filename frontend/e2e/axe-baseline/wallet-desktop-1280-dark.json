@@ -9,19 +9,13 @@
       "id": "color-contrast",
       "impact": "serious",
       "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 8,
+      "nodes": 3,
       "targets": [
         [
           ".px-5"
         ],
         [
           "a[href=\"/orders/1002\"]"
-        ],
-        [
-          ".text-blue-700.gap-1.font-medium"
-        ],
-        [
-          ".text-right:nth-child(5) > .text-blue-600"
         ],
         [
           "a[href=\"/orders/998\"]"

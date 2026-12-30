@@ -3,7 +3,7 @@
   "project": "desktop-1280",
   "theme": "light",
   "url": "http://127.0.0.1:4173/orders/1001",
-  "violationCount": 2,
+  "violationCount": 1,
   "violations": [
     {
       "id": "color-contrast",
@@ -19,17 +19,6 @@
         ],
         [
           ".border-primary-600 > span:nth-child(2)"
-        ]
-      ]
-    },
-    {
-      "id": "heading-order",
-      "impact": "moderate",
-      "help": "Heading levels should only increase by one",
-      "nodes": 1,
-      "targets": [
-        [
-          "h3"
         ]
       ]
     }
