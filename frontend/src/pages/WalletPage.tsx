@@ -61,7 +61,7 @@ export default function WalletPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold">
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold">
                   <Wallet className="w-6 h-6" />
                 </div>
                 <div>
@@ -132,7 +132,7 @@ export default function WalletPage() {
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-extrabold text-fg tracking-tight">
+            <div className="text-3xl font-extrabold text-fg tracking-tight tabular-nums">
               {formatCurrency(wallet.availableBalance)}
             </div>
             <p className="text-xs text-fg-muted mt-2">
@@ -151,7 +151,7 @@ export default function WalletPage() {
                 <Clock className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-extrabold text-fg tracking-tight">
+            <div className="text-3xl font-extrabold text-fg tracking-tight tabular-nums">
               {formatCurrency(wallet.pendingClearance)}
             </div>
             <p className="text-xs text-fg-muted mt-2">
@@ -170,7 +170,7 @@ export default function WalletPage() {
                 <ShieldCheck className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-extrabold text-fg tracking-tight">
+            <div className="text-3xl font-extrabold text-fg tracking-tight tabular-nums">
               {formatCurrency(wallet.inEscrow)}
             </div>
             <p className="text-xs text-fg-muted mt-2">
@@ -189,7 +189,7 @@ export default function WalletPage() {
                 <TrendingUp className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-extrabold text-fg tracking-tight">
+            <div className="text-3xl font-extrabold text-fg tracking-tight tabular-nums">
               {formatCurrency(wallet.lifetimeEarnings)}
             </div>
             <p className="text-xs text-fg-muted mt-2">
@@ -252,12 +252,12 @@ export default function WalletPage() {
                 />
               </div>
 
-              <div className="inline-flex rounded-lg border border-border-subtle p-1 bg-surface-muted text-xs font-medium">
+              <div className="inline-flex max-w-full overflow-x-auto scrollbar-hide rounded-lg border border-border-subtle p-1 bg-surface-muted text-xs font-medium">
                 {(['ALL', 'EARNINGS', 'ESCROW', 'WITHDRAWAL'] as const).map((tab) => (
                   <button type="button"
                     key={tab}
                     onClick={() => setFilterType(tab)}
-                    className={`px-3 py-1 rounded-md transition-all ${
+                    className={`px-3 py-1 rounded-md whitespace-nowrap transition-all ${
                       filterType === tab
                         ? 'bg-surface dark:bg-slate-700 text-fg shadow-sm font-semibold'
                         : 'text-fg-muted hover:text-fg'
@@ -357,11 +357,11 @@ export default function WalletPage() {
                           <span
                             className={`inline-flex items-center gap-1 text-xs font-medium ${
                               tx.status === 'COMPLETED'
-                                ? 'text-emerald-700'
+                                ? 'text-emerald-700 dark:text-emerald-400'
                                 : tx.status === 'HELD_IN_ESCROW'
-                                ? 'text-blue-700'
+                                ? 'text-blue-700 dark:text-sky-400'
                                 : tx.status === 'PROCESSING'
-                                ? 'text-amber-700'
+                                ? 'text-amber-700 dark:text-amber-400'
                                 : 'text-fg-muted'
                             }`}
                           >
@@ -379,21 +379,20 @@ export default function WalletPage() {
                             {tx.status?.replace(/_/g, ' ')}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right font-semibold">
+                        <td className="px-6 py-4 whitespace-nowrap text-right font-semibold tabular-nums">
                           <span
                             className={
                               isPositive
-                                ? 'text-emerald-600'
+                                ? 'text-emerald-600 dark:text-emerald-400'
                                 : isWithdrawal
-                                ? 'text-rose-600'
+                                ? 'text-rose-600 dark:text-rose-400'
                                 : isEscrow
-                                ? 'text-blue-600'
+                                ? 'text-blue-600 dark:text-sky-400'
                                 : 'text-fg'
                             }
                           >
-                            {isPositive && '+'}
-                            {isWithdrawal && '-'}
-                            {formatCurrency(tx.amount)}
+                            {isPositive ? '+' : (isWithdrawal || tx.amount < 0) ? '-' : ''}
+                            {formatCurrency(Math.abs(tx.amount))}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right">

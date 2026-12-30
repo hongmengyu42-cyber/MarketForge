@@ -701,14 +701,14 @@ export default function MainLayout() {
                 <>
                   <button
                     type="button"
-                    onClick={() => openModal('auth')}
+                    onClick={() => openModal('auth', { mode: 'login' })}
                     className="text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-3.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     Sign In
                   </button>
                   <button
                     type="button"
-                    onClick={() => openModal('auth')}
+                    onClick={() => openModal('auth', { mode: 'register' })}
                     className="text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-primary-700 dark:hover:bg-primary-600 px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
                   >
                     Get Started
@@ -863,13 +863,13 @@ export default function MainLayout() {
       <footer className="bg-surface border-t border-border-subtle py-8 mt-auto transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left">
               <img src="/logo.webp" alt="MarketForge" width={907} height={180} className="h-7 w-auto object-contain opacity-90 dark:hidden" />
               <img src="/logo-dark.webp" alt="MarketForge" width={907} height={180} className="h-7 w-auto object-contain opacity-90 hidden dark:block" />
-              <span className="text-xs text-slate-300 dark:text-slate-600">|</span>
+              <span className="hidden sm:inline text-xs text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
               <p className="text-xs text-fg-muted">© 2026 MarketForge. All rights reserved.</p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-0">
               <Link to="/about" className="inline-flex min-h-[44px] items-center text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">About Us</Link>
               <Link to="/services" className="inline-flex min-h-[44px] items-center text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Services</Link>
               <Link to="/contact" className="inline-flex min-h-[44px] items-center text-sm font-medium text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Contact</Link>

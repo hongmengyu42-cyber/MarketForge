@@ -258,9 +258,9 @@ export default function JobDetailPage() {
         <span
           className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
             isHired
-              ? 'bg-purple-100 text-purple-800'
+              ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
               : job.status === 'OPEN'
-              ? 'bg-emerald-100 text-emerald-800'
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
               : 'bg-surface-muted text-fg'
           }`}
         >
@@ -291,7 +291,7 @@ export default function JobDetailPage() {
           >
             <User size={16} />
             <span>Incoming Proposals</span>
-            <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full font-bold">
+            <span className="bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 text-xs px-2 py-0.5 rounded-full font-bold">
               {proposals.length}
             </span>
           </button>
@@ -351,15 +351,15 @@ export default function JobDetailPage() {
 
             {/* FREELANCER: MY PROPOSAL CARD (IF ALREADY APPLIED) */}
             {myProposal && (
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-3xl p-6 shadow-sm space-y-3 dark:border-blue-800/40">
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50 border border-blue-200 dark:border-blue-800/50 rounded-3xl p-6 shadow-sm space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 size={18} className="text-primary-600" />
+                    <CheckCircle2 size={18} className="text-primary-600 dark:text-primary-400" />
                     <span className="text-sm font-bold text-fg">
                       You Have Submitted a Proposal for this Project
                     </span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary-100 text-primary-700">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300">
                     {myProposal.status}
                   </span>
                 </div>
@@ -437,7 +437,7 @@ export default function JobDetailPage() {
               <h3 className="text-base font-bold text-fg border-b pb-3">About the Client</h3>
 
               <div className="flex items-center gap-3">
-                <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
+                <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 rounded-2xl ring-2 ring-surface shadow-sm relative overflow-hidden flex items-center justify-center">
                   <span>{getInitials(job.client?.name || 'C')}</span>
                   {job.client?.avatarUrl && (
                     <img
@@ -505,7 +505,7 @@ export default function JobDetailPage() {
                   {/* Freelancer Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
                     <div className="flex items-center gap-3.5">
-                      <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
+                      <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 rounded-2xl ring-2 ring-surface shadow-sm relative overflow-hidden flex items-center justify-center">
                         <span>{getInitials(proposal.freelancer?.displayName || proposal.freelancer?.name || 'F')}</span>
                         {proposal.freelancer?.avatarUrl && (
                           <img
@@ -525,12 +525,12 @@ export default function JobDetailPage() {
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                               proposal.status === 'ACCEPTED'
-                                ? 'bg-purple-100 text-purple-800'
+                                ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
                                 : proposal.status === 'SHORTLISTED'
-                                ? 'bg-amber-100 text-amber-800'
+                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                                 : proposal.status === 'DECLINED'
-                                ? 'bg-red-100 text-red-800'
-                                : 'bg-blue-100 text-blue-800'
+                                ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
+                                : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                             }`}
                           >
                             {proposal.status}
@@ -594,7 +594,7 @@ export default function JobDetailPage() {
                               status: 'SHORTLISTED',
                             })
                           }
-                          className="btn-secondary btn-sm text-amber-700 hover:bg-amber-50 dark:text-amber-300"
+                          className="btn-secondary btn-sm text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
                         >
                           Shortlist
                         </button>
@@ -608,7 +608,7 @@ export default function JobDetailPage() {
                               status: 'DECLINED',
                             })
                           }
-                          className="btn-secondary btn-sm text-red-600 hover:bg-red-50"
+                          className="btn-secondary btn-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
                         >
                           Decline
                         </button>

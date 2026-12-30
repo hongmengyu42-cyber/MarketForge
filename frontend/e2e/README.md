@@ -10,7 +10,7 @@ All visual snapshots and `axe-core` JSON baselines are captured deterministicall
 ## Run Baselines Locally (Docker)
 
 ```bash
-npm --prefix frontend run build
+VITE_GOOGLE_CLIENT_ID="" npm --prefix frontend run build
 docker run --rm -v "$(pwd)/frontend:/work" -w /work \
   mcr.microsoft.com/playwright:v1.66.1-noble \
   npx playwright test
@@ -21,7 +21,7 @@ docker run --rm -v "$(pwd)/frontend:/work" -w /work \
 Only update baselines with an explicit reason stated in the commit message:
 
 ```bash
-npm --prefix frontend run build
+VITE_GOOGLE_CLIENT_ID="" npm --prefix frontend run build
 docker run --rm --ipc=host -v "$(pwd)/frontend:/work" -w /work \
   mcr.microsoft.com/playwright:v1.66.1-noble \
   npx playwright test --update-snapshots

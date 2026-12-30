@@ -53,7 +53,9 @@ function AssessmentsGate() {
 }
 
 export default function App() {
-  const { activeModal, closeModal } = useUIStore();
+  const { activeModal, modalData, closeModal } = useUIStore();
+  const authModalMode: 'login' | 'register' =
+    (modalData as { mode?: string } | null)?.mode === 'register' ? 'register' : 'login';
   const { token, user, setAuth, logout } = useAuthStore();
   const [bootstrapping, setBootstrapping] = useState(() => !token && !!user);
 
@@ -148,7 +150,7 @@ export default function App() {
         </Routes>
       </Suspense>
 
-      {activeModal === 'auth' && <AuthModal onClose={closeModal} />}
+      {activeModal === 'auth' && <AuthModal onClose={closeModal} initialMode={authModalMode} />}
     </>
   );
 }
