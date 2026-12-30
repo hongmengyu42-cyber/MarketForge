@@ -79,7 +79,7 @@ export default function JobBoardPage() {
           <div className="pt-2 flex flex-wrap gap-3">
             <button type="button"
               onClick={handlePostJobClick}
-              className="px-6 py-3 rounded-xl bg-surface text-slate-900 font-bold text-sm hover:bg-slate-100 transition-all shadow-md cursor-pointer"
+              className="px-6 py-3 rounded-xl bg-slate-50 text-slate-950 font-bold text-sm hover:bg-slate-200 transition-all shadow-md cursor-pointer"
             >
               Post a Job as a Client
             </button>

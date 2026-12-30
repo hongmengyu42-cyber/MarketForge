@@ -160,7 +160,7 @@ export default function DisputeResolutionPage() {
       <div className="space-y-4">
         <Link
           to={`/orders/${dispute.orderId}`}
-          className="inline-flex items-center gap-2 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl border border-primary-100 transition-all hover:-translate-x-0.5"
+          className="inline-flex items-center gap-2 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl border border-primary-100 dark:bg-primary-950/60 dark:text-primary-300 dark:hover:text-primary-200 dark:border-primary-800/50 transition-all hover:-translate-x-0.5"
         >
           <ArrowLeft size={14} /> Back to Order Workspace #{dispute.orderNumber}
         </Link>
@@ -181,8 +181,8 @@ export default function DisputeResolutionPage() {
                 <span
                   className={`text-xs font-bold uppercase px-3 py-0.5 rounded-full ${
                     isResolved
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                      : 'bg-amber-100 text-amber-900 border border-amber-200'
+                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/50'
+                      : 'bg-amber-100 text-amber-900 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/50'
                   }`}
                 >
                   {dispute.status.replace('_', ' ')}
@@ -200,14 +200,14 @@ export default function DisputeResolutionPage() {
           </div>
 
           {/* Frozen Escrow Vault Callout */}
-          <div className="bg-gradient-to-br from-amber-50 to-orange-50/70 border border-amber-200/90 rounded-2xl p-4 text-center sm:text-right shrink-0 dark:border-amber-800/40">
-            <div className="flex items-center sm:justify-end gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300">
+          <div className="bg-gradient-to-br from-amber-50 to-orange-50/70 dark:from-amber-950/60 dark:to-orange-950/50 border border-amber-200/90 dark:border-amber-800/50 rounded-2xl p-4 text-center sm:text-right shrink-0">
+            <div className="flex items-center sm:justify-end gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-200">
               <Lock size={14} /> Escrow Funds Frozen
             </div>
-            <div className="text-2xl font-black text-amber-950 mt-0.5 dark:text-amber-300">
+            <div className="text-2xl font-black text-amber-950 mt-0.5 dark:text-amber-200">
               {formatPrice(orderTotalCents, dispute.currency)}
             </div>
-            <span className="text-[11px] text-amber-700 block mt-0.5 dark:text-amber-300">
+            <span className="text-[11px] text-amber-700 block mt-0.5 dark:text-amber-300/90">
               Protected in third-party neutral escrow
             </span>
           </div>
@@ -229,7 +229,7 @@ export default function DisputeResolutionPage() {
         <div
           className={`p-4 rounded-2xl border flex items-center gap-3 shadow-sm ${
             !isResolved
-              ? 'bg-primary-50/70 border-primary-200 text-primary-900'
+              ? 'bg-primary-50/70 border-primary-200 text-primary-900 dark:bg-primary-950/50 dark:border-primary-800/50 dark:text-primary-200'
               : 'bg-surface border-border-subtle text-fg'
           }`}
         >
@@ -251,7 +251,7 @@ export default function DisputeResolutionPage() {
         <div
           className={`p-4 rounded-2xl border flex items-center gap-3 shadow-sm ${
             isResolved
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/45 dark:border-emerald-800/50 dark:text-emerald-200'
               : 'bg-surface border-border-subtle text-fg-muted'
           }`}
         >
@@ -300,12 +300,12 @@ export default function DisputeResolutionPage() {
 
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 font-bold flex items-center justify-center text-xs">
+              <div className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300 font-bold flex items-center justify-center text-xs">
                 {getInitials(dispute.buyerName || 'B')}
               </div>
               <div className="overflow-hidden">
                 <p className="text-xs font-bold text-fg truncate">{dispute.buyerName}</p>
-                <span className="text-[10px] font-semibold text-primary-700 bg-primary-50 px-2 py-0.2 rounded-full">
+                <span className="text-[10px] font-semibold text-primary-700 bg-primary-50 dark:bg-primary-950/60 dark:text-primary-300 px-2 py-0.2 rounded-full">
                   Client (Buyer)
                 </span>
               </div>
@@ -415,7 +415,7 @@ export default function DisputeResolutionPage() {
         <div className="space-y-4">
           {/* Active Pending Offer Banner */}
           {activeOffer && (
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-3xl p-6 shadow-sm space-y-4 dark:border-amber-800/40">
+            <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/50 border-2 border-amber-300 dark:border-amber-700/60 rounded-3xl p-6 shadow-sm space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0">
@@ -466,7 +466,7 @@ export default function DisputeResolutionPage() {
                       respondOfferMutation.mutate({ offerId: activeOffer.id, action: 'REJECT' })
                     }
                     disabled={respondOfferMutation.isPending}
-                    className="btn-secondary btn-sm text-red-600 hover:bg-red-50"
+                    className="btn-secondary btn-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
                   >
                     <X size={14} /> Decline Offer
                   </button>
@@ -494,7 +494,7 @@ export default function DisputeResolutionPage() {
           {!activeOffer && (isBuyer || isSeller) && (
             <div className="bg-surface border border-border-subtle rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-2xl bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-primary-100 text-primary-600 dark:bg-primary-950/60 dark:text-primary-300 flex items-center justify-center shrink-0">
                   <DollarSign size={20} />
                 </div>
                 <div>
@@ -507,7 +507,7 @@ export default function DisputeResolutionPage() {
 
               <button type="button"
                 onClick={openOfferModal}
-                className="btn-secondary py-2.5 px-5 rounded-2xl text-xs font-bold text-primary-700 border-primary-200 hover:bg-primary-50 shrink-0"
+                className="btn-secondary py-2.5 px-5 rounded-2xl text-xs font-bold text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-800/60 hover:bg-primary-50 dark:hover:bg-primary-950/50 shrink-0"
               >
                 Propose Settlement Split
               </button>
@@ -575,10 +575,10 @@ export default function DisputeResolutionPage() {
                       <span
                         className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full uppercase ${
                           isMediator
-                            ? 'bg-amber-100 text-amber-800'
+                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                             : m.senderRole === 'BUYER'
-                            ? 'bg-primary-100 text-primary-800'
-                            : 'bg-purple-100 text-purple-800'
+                            ? 'bg-primary-100 text-primary-800 dark:bg-primary-950/60 dark:text-primary-300'
+                            : 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
                         }`}
                       >
                         {m.senderRole}
@@ -591,7 +591,7 @@ export default function DisputeResolutionPage() {
                         isMe
                           ? 'bg-primary-600 text-white shadow-sm rounded-tr-none'
                           : isMediator
-                          ? 'bg-amber-50 border border-amber-200 text-fg rounded-tl-none font-medium'
+                          ? 'bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/50 text-fg rounded-tl-none font-medium'
                           : 'bg-surface border border-border-subtle text-fg rounded-tl-none shadow-sm'
                       }`}
                     >

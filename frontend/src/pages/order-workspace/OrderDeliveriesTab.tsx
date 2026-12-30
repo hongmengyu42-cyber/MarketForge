@@ -114,7 +114,7 @@ export default function OrderDeliveriesTab({ ws }: { ws: OrderWorkspaceContext }
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
                         <div className="flex items-center gap-2.5">
-                          <span className="px-2.5 py-1 rounded-lg bg-primary-100 text-primary-700 font-bold text-xs">
+                          <span className="px-2.5 py-1 rounded-lg bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 dark:border dark:border-primary-800/50 font-bold text-xs">
                             Version {deliveries.length - idx}.0
                           </span>
                           <span className="text-xs font-semibold text-fg">
@@ -138,7 +138,7 @@ export default function OrderDeliveriesTab({ ws }: { ws: OrderWorkspaceContext }
                             href={del.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl transition-colors border border-primary-100"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl transition-colors border border-primary-100 dark:bg-primary-950/60 dark:text-primary-300 dark:hover:text-primary-200 dark:border-primary-800/50"
                           >
                             <ExternalLink size={13} />
                             <span>Open Source Deliverable: {del.sourceUrl}</span>

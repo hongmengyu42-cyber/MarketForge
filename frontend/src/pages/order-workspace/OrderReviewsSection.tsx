@@ -21,14 +21,14 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
         <div className="space-y-6">
           {/* 1. Prompt to Review (If current user hasn't reviewed yet) */}
           {reviewStatus?.canReview && (
-            <div className="bg-gradient-to-r from-primary-50 via-indigo-50 to-purple-50 border border-primary-200/80 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="bg-gradient-to-r from-primary-50 via-indigo-50 to-purple-50 dark:from-primary-950/60 dark:via-indigo-950/50 dark:to-purple-950/50 border border-primary-200/80 dark:border-primary-800/50 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-primary-600 text-white flex items-center justify-center shrink-0 shadow-md">
                   <Star size={24} className="fill-white" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-bold uppercase tracking-wider bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 px-2 py-0.5 rounded-full">
                       Double-Blind System
                     </span>
                     <span className="text-xs text-fg-muted flex items-center gap-1">
@@ -176,7 +176,7 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
                   <div className="p-5 rounded-2xl bg-surface-muted border border-border-subtle space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-primary-100 text-primary-700 font-bold flex items-center justify-center text-xs">
+                        <div className="w-8 h-8 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 font-bold flex items-center justify-center text-xs">
                           {getInitials(order.buyer.name)}
                         </div>
                         <div>
@@ -248,9 +248,9 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
 
                           {/* Seller Response */}
                           {r.sellerResponse ? (
-                            <div className="bg-primary-50/70 p-3 rounded-xl border border-primary-100 text-xs">
-                              <span className="font-bold text-primary-900 block mb-0.5">Response from {order.seller.name}:</span>
-                              <p className="text-primary-800 italic">"{r.sellerResponse}"</p>
+                            <div className="bg-primary-50/70 dark:bg-primary-950/40 p-3 rounded-xl border border-primary-100 dark:border-primary-800/50 text-xs">
+                              <span className="font-bold text-primary-900 dark:text-primary-200 block mb-0.5">Response from {order.seller.name}:</span>
+                              <p className="text-primary-800 dark:text-primary-300 italic">"{r.sellerResponse}"</p>
                             </div>
                           ) : isSeller && (
                             <div className="pt-2">

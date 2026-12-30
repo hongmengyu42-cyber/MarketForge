@@ -217,68 +217,40 @@ export default function HomePage() {
                 {/* ── Floating metric cards ── */}
 
                 {/* Top-right card: Escrow Protected */}
-                <div
-                  className="absolute top-6 right-0 animate-float-reverse z-20 rounded-2xl px-3.5 py-2.5"
-                  style={{
-                    background: 'rgba(255,255,255,0.94)',
-                    backdropFilter: 'blur(16px)',
-                    border: '1px solid rgba(255,255,255,0.92)',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(99,102,241,0.08)',
-                  }}
-                >
+                <div className="absolute top-6 right-0 animate-float-reverse z-20 rounded-2xl px-3.5 py-2.5 bg-surface/95 backdrop-blur-md border border-border-subtle shadow-lg">
                   <div className="flex items-center gap-2.5">
-                    <div
-                      className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ background: 'linear-gradient(135deg,#d1fae5,#a7f3d0)' }}
-                    >
-                      <ShieldCheck size={16} className="text-emerald-600" />
+                    <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-emerald-100 dark:bg-emerald-950/70">
+                      <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-bold text-slate-800">100% Escrow Protected</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">Neutral milestone lock</div>
+                      <div className="text-[11px] font-bold text-fg">100% Escrow Protected</div>
+                      <div className="text-[10px] text-fg-muted mt-0.5">Neutral milestone lock</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom-left card: Payout */}
-                <div
-                  className="absolute bottom-8 left-0 animate-float-slow z-20 rounded-2xl px-3.5 py-2.5"
-                  style={{
-                    background: 'rgba(255,255,255,0.94)',
-                    backdropFilter: 'blur(16px)',
-                    border: '1px solid rgba(255,255,255,0.92)',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(99,102,241,0.08)',
-                  }}
-                >
+                <div className="absolute bottom-8 left-0 animate-float-slow z-20 rounded-2xl px-3.5 py-2.5 bg-surface/95 backdrop-blur-md border border-border-subtle shadow-lg">
                   <div className="flex items-center gap-2.5">
-                    <div
-                      className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ background: 'linear-gradient(135deg,#ede9fe,#ddd6fe)' }}
-                    >
-                      <Zap size={16} className="text-indigo-600" />
+                    <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-violet-100 dark:bg-violet-950/70">
+                      <Zap size={16} className="text-indigo-600 dark:text-indigo-400" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-bold text-slate-800">Milestone #1 Approved</div>
-                      <div className="text-[10px] text-emerald-600 font-bold mt-0.5">+$450.00 disbursed instantly</div>
+                      <div className="text-[11px] font-bold text-fg">Milestone #1 Approved</div>
+                      <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">+$450.00 disbursed instantly</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Top-left card: Rating */}
                 <div
-                  className="absolute top-14 left-2 animate-float-slow z-20 rounded-2xl px-3 py-2"
-                  style={{
-                    background: 'rgba(255,255,255,0.94)',
-                    backdropFilter: 'blur(16px)',
-                    border: '1px solid rgba(255,255,255,0.92)',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
-                    animationDelay: '2s',
-                  }}
+                  className="absolute top-14 left-2 animate-float-slow z-20 rounded-2xl px-3 py-2 bg-surface/95 backdrop-blur-md border border-border-subtle shadow-lg"
+                  style={{ animationDelay: '2s' }}
                 >
                   <div className="flex items-center gap-1.5">
                     <Star size={13} className="text-amber-400 fill-amber-400" />
-                    <span className="text-[11px] font-bold text-slate-800">4.9/5</span>
-                    <span className="text-[10px] text-slate-400">· Double-blind verified</span>
+                    <span className="text-[11px] font-bold text-fg">4.9/5</span>
+                    <span className="text-[10px] text-fg-muted">· Double-blind verified</span>
                   </div>
                 </div>
               </div>
@@ -287,7 +259,7 @@ export default function HomePage() {
         </div>
 
         {/* ── Pinned Bottom Bar: Trust badges & Smooth Scroll Down cue ── */}
-        <div className="border-t border-slate-100/90 bg-surface/90 backdrop-blur-sm py-4 shrink-0 z-20">
+        <div className="border-t border-border-subtle bg-surface/90 backdrop-blur-sm py-4 shrink-0 z-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-xs text-slate-400 font-medium">
               <span className="text-slate-300 font-semibold uppercase tracking-widest text-[10px]">
@@ -493,7 +465,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => openModal('auth')}
-                className="font-bold text-sm text-slate-900 bg-surface hover:bg-slate-100 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
+                className="font-bold text-sm text-slate-950 bg-slate-50 hover:bg-slate-200 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
               >
                 Get Started Now
               </button>

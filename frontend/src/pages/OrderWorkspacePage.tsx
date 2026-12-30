@@ -254,7 +254,7 @@ export default function OrderWorkspacePage() {
           {/* Right: Counterparty Card */}
           <div className="border border-border-subtle rounded-2xl p-4 bg-surface-muted flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 rounded-2xl ring-2 ring-white shadow-sm relative overflow-hidden flex items-center justify-center">
+              <div className="avatar w-12 h-12 text-sm font-bold bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 rounded-2xl ring-2 ring-surface shadow-sm relative overflow-hidden flex items-center justify-center">
                 <span>{isBuyer ? getInitials(order.seller?.displayName || order.seller?.name || 'S') : getInitials(order.buyer?.name || 'B')}</span>
                 {(isBuyer ? order.seller?.avatarUrl : order.buyer?.avatarUrl) && (
                   <img
@@ -311,7 +311,7 @@ export default function OrderWorkspacePage() {
                 className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 ${
                   order.requirementsSubmittedAt
                     ? 'bg-emerald-500 text-white'
-                    : 'bg-primary-100 text-primary-700 ring-2 ring-primary-500/30'
+                    : 'bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 ring-2 ring-primary-500/30'
                 }`}
               >
                 {order.requirementsSubmittedAt ? <Check size={16} /> : '2'}
@@ -373,16 +373,16 @@ export default function OrderWorkspacePage() {
 
       {/* ──── CALL-TO-ACTION NOTIFICATION BANNER ──── */}
       {isDelivered && isBuyer && (
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5 dark:border-amber-800/40">
+        <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/50 border border-amber-200 dark:border-amber-800/50 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
               <Package size={24} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-amber-900 dark:text-amber-300">
+              <h3 className="text-base font-bold text-amber-900 dark:text-amber-200">
                 Work Delivered! Please review the files & release escrow
               </h3>
-              <p className="text-xs text-amber-700 mt-1 max-w-2xl leading-relaxed dark:text-amber-300">
+              <p className="text-xs text-amber-700 dark:text-amber-300/90 mt-1 max-w-2xl leading-relaxed">
                 The freelancer has uploaded the project deliverables. Test the work thoroughly. You have 3 days to confirm before funds auto-release. If changes are needed, click Request Revision.
               </p>
             </div>
@@ -390,7 +390,7 @@ export default function OrderWorkspacePage() {
           <div className="flex items-center gap-3 self-end sm:self-center">
             <button type="button"
               onClick={() => setIsRevisionModalOpen(true)}
-              className="btn-secondary btn-sm bg-surface hover:bg-amber-100/50 text-amber-800 border-amber-300 flex items-center gap-1.5 dark:text-amber-300 dark:border-amber-800/40"
+              className="btn-secondary btn-sm bg-surface hover:bg-amber-100/50 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700/60 flex items-center gap-1.5"
             >
               <RotateCcw size={14} /> Request Revision
             </button>
@@ -548,7 +548,7 @@ export default function OrderWorkspacePage() {
           ) : (
             <button type="button"
               onClick={() => setIsDisputeModalOpen(true)}
-              className="btn-secondary btn-sm text-red-600 hover:bg-red-50 hover:border-red-200 text-xs self-start sm:self-auto"
+              className="btn-secondary btn-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:border-red-200 dark:hover:border-red-800/60 text-xs self-start sm:self-auto"
             >
               Open Project Dispute
             </button>

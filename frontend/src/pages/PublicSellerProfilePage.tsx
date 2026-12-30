@@ -303,7 +303,7 @@ export default function PublicSellerProfilePage() {
             {badges.map((b) => (
               <div
                 key={b.id}
-                className="p-4 rounded-2xl bg-gradient-to-br from-amber-50/60 to-emerald-50/40 border border-amber-200/80 flex items-center gap-3.5 shadow-sm dark:border-amber-800/40"
+                className="p-4 rounded-2xl bg-gradient-to-br from-amber-50/60 to-emerald-50/40 dark:from-amber-950/50 dark:to-emerald-950/40 border border-amber-200/80 dark:border-amber-800/50 flex items-center gap-3.5 shadow-sm"
               >
                 <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shadow-sm flex-shrink-0">
                   <Award className="w-6 h-6" />
@@ -357,7 +357,7 @@ export default function PublicSellerProfilePage() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <div className="w-full h-full bg-primary-50 flex items-center justify-center text-primary-300 font-bold text-3xl">
+                      <div className="w-full h-full bg-primary-50 dark:bg-primary-950/50 flex items-center justify-center text-primary-300 dark:text-primary-400 font-bold text-3xl">
                         {p.title[0]}
                       </div>
                     )}
@@ -433,7 +433,7 @@ export default function PublicSellerProfilePage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-primary-300 bg-primary-50">
+                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-primary-300 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/50">
                       {item.title[0]}
                     </div>
                   )}
@@ -597,7 +597,7 @@ export default function PublicSellerProfilePage() {
               <div key={rev.id} className="pt-4 first:pt-0 space-y-2.5">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 font-bold flex items-center justify-center text-xs">
+                    <div className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 font-bold flex items-center justify-center text-xs">
                       {getInitials(rev.reviewerName || rev.reviewer?.name || 'Client')}
                     </div>
                     <div>
@@ -655,11 +655,11 @@ export default function PublicSellerProfilePage() {
                 )}
 
                 {rev.sellerResponse && (
-                  <div className="bg-primary-50/60 p-3 rounded-xl border border-primary-100 text-xs ml-4">
-                    <span className="font-bold text-primary-900 block mb-0.5">
+                  <div className="bg-primary-50/60 dark:bg-primary-950/40 p-3 rounded-xl border border-primary-100 dark:border-primary-800/50 text-xs ml-4">
+                    <span className="font-bold text-primary-900 dark:text-primary-200 block mb-0.5">
                       Response from {seller.displayName}:
                     </span>
-                    <p className="text-primary-800 italic">"{rev.sellerResponse}"</p>
+                    <p className="text-primary-800 dark:text-primary-300 italic">"{rev.sellerResponse}"</p>
                   </div>
                 )}
               </div>
@@ -792,7 +792,7 @@ export default function PublicSellerProfilePage() {
                       href={selectedPortfolio.projectUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl border border-primary-100"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl border border-primary-100 dark:bg-primary-950/60 dark:text-primary-300 dark:hover:text-primary-200 dark:border-primary-800/50"
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> Visit Live Demonstration
                     </a>

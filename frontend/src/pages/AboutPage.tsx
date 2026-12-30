@@ -236,7 +236,7 @@ export default function AboutPage() {
             <button
               type="button"
               onClick={() => openModal('auth')}
-              className="font-bold text-sm text-slate-900 bg-surface hover:bg-slate-100 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
+              className="font-bold text-sm text-slate-950 bg-slate-50 hover:bg-slate-200 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               Create Free Account
             </button>

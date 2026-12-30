@@ -383,17 +383,16 @@ export default function WalletPage() {
                           <span
                             className={
                               isPositive
-                                ? 'text-emerald-600'
+                                ? 'text-emerald-600 dark:text-emerald-400'
                                 : isWithdrawal
-                                ? 'text-rose-600'
+                                ? 'text-rose-600 dark:text-rose-400'
                                 : isEscrow
-                                ? 'text-blue-600'
+                                ? 'text-blue-600 dark:text-sky-400'
                                 : 'text-fg'
                             }
                           >
-                            {isPositive && '+'}
-                            {isWithdrawal && '-'}
-                            {formatCurrency(tx.amount)}
+                            {isPositive ? '+' : (isWithdrawal || tx.amount < 0) ? '-' : ''}
+                            {formatCurrency(Math.abs(tx.amount))}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right">

@@ -142,4 +142,24 @@ describe('Design tokens & Tailwind v3 guard', () => {
 
     expect(violations).toEqual([]);
   });
+
+  it('contains no light-only pastel gradients or bg-surface dark-on-dark traps in migrated token files', () => {
+    const violations: string[] = [];
+    const lightGradientRe = /\bfrom-(?:amber|orange|emerald|green|blue|indigo|purple|red|rose|primary|yellow|slate)-(?:50|100)(?:\/\d+)?\b/;
+
+    for (const rel of MIGRATED_TOKEN_FILES) {
+      const full = path.join(SRC_DIR, rel);
+      const lines = fs.readFileSync(full, 'utf8').split('\n');
+      lines.forEach((line, idx) => {
+        if (lightGradientRe.test(line) && !/\bdark:from-/.test(line)) {
+          violations.push(`${rel}:${idx + 1}: light gradient stop missing dark:from-* counterpart`);
+        }
+        if (/\bbg-surface\b/.test(line) && /\btext-slate-(?:800|900|950)\b/.test(line) && !/\bdark:text-/.test(line)) {
+          violations.push(`${rel}:${idx + 1}: bg-surface paired with dark text-slate-* without dark:text-* (invisible in dark mode)`);
+        }
+      });
+    }
+
+    expect(violations).toEqual([]);
+  });
 });
