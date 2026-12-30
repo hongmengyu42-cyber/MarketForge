@@ -29,7 +29,12 @@ declare global {
 
 // Developer-only affordance: paste a Client ID at runtime. Never shown in production builds.
 const IS_DEV = import.meta.env.DEV;
-const ENV_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+// Public OAuth 2.0 Web Client ID fallback (matches backend application.yml default).
+// Passing VITE_GOOGLE_CLIENT_ID="" explicitly (e.g. offline Playwright CI) disables the GSI widget.
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '811314370925-8a6ft9l13fde6q6vooddsvfihadi6csg.apps.googleusercontent.com';
+const ENV_CLIENT_ID: string =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID ?? DEFAULT_GOOGLE_CLIENT_ID;
 
 // Google Identity Services loads with async/defer, so it may not exist yet when the modal opens.
 const GSI_POLL_INTERVAL_MS = 250;

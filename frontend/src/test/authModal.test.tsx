@@ -65,4 +65,14 @@ describe('AuthModal (Batch B UX & accessibility)', () => {
     await userEvent.click(screen.getByRole('link', { name: /Forgot password\?/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('renders the Google Sign-In section by default via configured/fallback Client ID', () => {
+    render(
+      <MemoryRouter>
+        <AuthModal onClose={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/^or$/i)).toBeInTheDocument();
+  });
 });

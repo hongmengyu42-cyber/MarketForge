@@ -76,6 +76,8 @@ jobs:
         run: npm --prefix frontend ci
 
       - name: Build Frontend Bundle
+        env:
+          VITE_GOOGLE_CLIENT_ID: ""
         run: npm --prefix frontend run build
 
       - name: Run Playwright Visual & Axe Baselines
