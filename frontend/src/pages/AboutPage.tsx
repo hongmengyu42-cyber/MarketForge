@@ -235,7 +235,7 @@ export default function AboutPage() {
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-3">
             <button
               type="button"
-              onClick={() => openModal('auth')}
+              onClick={() => openModal('auth', { mode: 'register' })}
               className="font-bold text-sm text-slate-950 bg-slate-50 hover:bg-slate-200 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               Create Free Account

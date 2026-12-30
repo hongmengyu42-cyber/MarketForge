@@ -97,7 +97,7 @@ export default function HomePage() {
                   {!isAuthenticated && (
                     <button
                       type="button"
-                      onClick={() => openModal('auth')}
+                      onClick={() => openModal('auth', { mode: 'register' })}
                       className="font-bold text-sm text-white px-7 py-3.5 rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/35 cursor-pointer"
                       style={{
                         background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
@@ -464,7 +464,7 @@ export default function HomePage() {
             {!isAuthenticated && (
               <button
                 type="button"
-                onClick={() => openModal('auth')}
+                onClick={() => openModal('auth', { mode: 'register' })}
                 className="font-bold text-sm text-slate-950 bg-slate-50 hover:bg-slate-200 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
               >
                 Get Started Now
