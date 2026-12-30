@@ -294,9 +294,9 @@ export default function DisputeResolutionPage() {
         </div>
 
         <div className="bg-surface rounded-3xl border border-border-subtle p-6 space-y-4">
-          <h3 className="text-xs font-bold text-fg-muted uppercase tracking-wider border-b pb-3">
+          <h2 className="text-xs font-bold text-fg-muted uppercase tracking-wider border-b pb-3">
             Involved Parties
-          </h3>
+          </h2>
 
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -352,9 +352,9 @@ export default function DisputeResolutionPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                   Official Arbitration Ruling & Escrow Settlement
                 </span>
-                <h3 className="text-lg font-black text-emerald-950 dark:text-emerald-300">
+                <h2 className="text-lg font-black text-emerald-950 dark:text-emerald-300">
                   Verdict: {dispute.status.replace('resolved_', '').toUpperCase()}
-                </h3>
+                </h2>
               </div>
             </div>
 
@@ -422,9 +422,9 @@ export default function DisputeResolutionPage() {
                     <DollarSign size={20} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-black text-amber-950 flex items-center gap-2 dark:text-amber-300">
+                    <h3 className="text-sm font-black text-amber-950 flex items-center gap-2 dark:text-amber-300">
                       Active Settlement Offer Proposed by {activeOffer.proposedByName} ({activeOffer.proposedByRole})
-                    </h4>
+                    </h3>
                     <p className="text-xs text-amber-800 dark:text-amber-300">
                       Both parties can resolve this dispute immediately by accepting this mutual split.
                     </p>
@@ -498,7 +498,7 @@ export default function DisputeResolutionPage() {
                   <DollarSign size={20} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-fg">Want to propose a fast compromise?</h4>
+                  <h3 className="text-sm font-bold text-fg">Want to propose a fast compromise?</h3>
                   <p className="text-xs text-fg-muted">
                     Submit a mutual split offer. If {isBuyer ? dispute.sellerName : dispute.buyerName} accepts, funds disburse immediately.
                   </p>

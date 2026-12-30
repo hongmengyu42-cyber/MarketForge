@@ -111,10 +111,11 @@ export default function OrderWorkspacePage() {
         <div className="flex items-center gap-2">
           <Link
             to="/wallet"
+            aria-label="Escrow Wallet"
             className="btn-secondary btn-sm flex items-center gap-1.5 shadow-sm"
             title="View Escrow Ledger & Balance"
           >
-            <Wallet size={15} className="text-emerald-600" />
+            <Wallet size={15} className="text-emerald-600 dark:text-emerald-400" />
             <span className="hidden sm:inline">Escrow Wallet</span>
           </Link>
 
@@ -187,9 +188,9 @@ export default function OrderWorkspacePage() {
                   <Lock size={12} /> Formal Dispute Active
                 </span>
               </div>
-              <h3 className="text-lg font-black text-fg mt-1">
+              <h2 className="text-lg font-black text-fg mt-1">
                 Order Under Formal Dispute Mediation
-              </h3>
+              </h2>
               <p className="text-xs text-fg-muted mt-0.5 max-w-xl">
                 Escrow funds ({formatPrice(order.amountTotal, order.currency)}) are protected in third-party neutral escrow. Completion approvals and payout releases are temporarily locked until mediation or mutual settlement concludes.
               </p>
@@ -218,7 +219,7 @@ export default function OrderWorkspacePage() {
 
             <div>
               <div className="text-xs text-fg-muted font-medium">Secured Project Escrow</div>
-              <div className="text-3xl sm:text-4xl font-black text-fg tracking-tight">
+              <div className="text-3xl sm:text-4xl font-black text-fg tracking-tight tabular-nums">
                 {formatPrice(order.amountTotal, order.currency)}
               </div>
               {isSeller && (
@@ -236,11 +237,11 @@ export default function OrderWorkspacePage() {
               <span>{isCompleted ? 'Project Finished' : isOverdue ? 'Delivery Overdue' : 'Delivery Countdown'}</span>
             </div>
             <div
-              className={`text-2xl font-black tracking-tight ${
+              className={`text-2xl font-black tracking-tight tabular-nums ${
                 isCompleted
-                  ? 'text-emerald-600'
+                  ? 'text-emerald-600 dark:text-emerald-400'
                   : isOverdue
-                  ? 'text-red-600'
+                  ? 'text-red-600 dark:text-red-400'
                   : 'text-fg'
               }`}
             >
@@ -379,9 +380,9 @@ export default function OrderWorkspacePage() {
               <Package size={24} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-amber-900 dark:text-amber-200">
+              <h2 className="text-base font-bold text-amber-900 dark:text-amber-200">
                 Work Delivered! Please review the files & release escrow
-              </h3>
+              </h2>
               <p className="text-xs text-amber-700 dark:text-amber-300/90 mt-1 max-w-2xl leading-relaxed">
                 The freelancer has uploaded the project deliverables. Test the work thoroughly. You have 3 days to confirm before funds auto-release. If changes are needed, click Request Revision.
               </p>
@@ -413,9 +414,9 @@ export default function OrderWorkspacePage() {
               <RotateCcw size={22} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-purple-900 dark:text-purple-300">
+              <h2 className="text-base font-bold text-purple-900 dark:text-purple-300">
                 Revision Requested by Client
-              </h3>
+              </h2>
               <p className="text-xs text-purple-700 mt-1 max-w-2xl leading-relaxed dark:text-purple-300">
                 The client has requested adjustments on the deliverable. Review the feedback in the Deliveries tab, apply the requested changes, and submit an updated delivery version.
               </p>
@@ -435,12 +436,13 @@ export default function OrderWorkspacePage() {
       {/* ──── WORKSPACE TABS & MAIN CONTENT ──── */}
       <div className="bg-surface border border-border-subtle rounded-3xl shadow-sm overflow-hidden">
         {/* Navigation Tabs Header */}
-        <div className="flex items-center gap-2 border-b border-border-subtle px-6 pt-4 bg-surface-muted overflow-x-auto">
+        <div className="relative border-b border-border-subtle bg-surface-muted">
+        <div className="flex items-center gap-2 px-4 sm:px-6 pt-4 overflow-x-auto scrollbar-hide pr-12 sm:pr-6">
           <button type="button"
             onClick={() => setActiveTab('deliveries')}
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'deliveries'
-                ? 'border-primary-600 text-primary-600'
+                ? 'border-primary-600 dark:border-primary-400 text-primary-600 dark:text-primary-400'
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
@@ -456,7 +458,7 @@ export default function OrderWorkspacePage() {
               onClick={() => setActiveTab('milestones')}
               className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'milestones'
-                  ? 'border-primary-600 text-primary-600'
+                  ? 'border-primary-600 dark:border-primary-400 text-primary-600 dark:text-primary-400'
                   : 'border-transparent text-fg-muted hover:text-fg'
               }`}
             >
@@ -474,7 +476,7 @@ export default function OrderWorkspacePage() {
             onClick={() => setActiveTab('requirements')}
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'requirements'
-                ? 'border-primary-600 text-primary-600'
+                ? 'border-primary-600 dark:border-primary-400 text-primary-600 dark:text-primary-400'
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
@@ -489,13 +491,18 @@ export default function OrderWorkspacePage() {
             onClick={() => setActiveTab('activity')}
             className={`pb-4 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'activity'
-                ? 'border-primary-600 text-primary-600'
+                ? 'border-primary-600 dark:border-primary-400 text-primary-600 dark:text-primary-400'
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
             <History size={16} />
             <span>Activity Trail</span>
           </button>
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 inset-y-0 w-10 bg-gradient-to-l from-surface-muted to-transparent sm:hidden"
+        />
         </div>
 
         {/* Tab Body */}

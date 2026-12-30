@@ -69,13 +69,13 @@ export default function HomePage() {
                   Next-Gen Smart Escrow Freelance Marketplace
                 </div>
 
-                {/* Headline — STRICTLY 2 LINES */}
-                <div className="space-y-1 sm:space-y-2">
-                  <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[46px] xl:text-[52px] font-black tracking-tight leading-[1.12] text-slate-900 dark:text-white sm:whitespace-nowrap">
+                {/* Headline — SINGLE H1, STRICTLY 2 LINES */}
+                <h1 className="space-y-1 sm:space-y-2 text-3xl sm:text-4xl md:text-5xl lg:text-[46px] xl:text-[52px] font-black tracking-tight leading-[1.12]">
+                  <span className="block text-slate-900 dark:text-white sm:whitespace-nowrap">
                     Hire with Confidence.
-                  </h1>
-                  <h1
-                    className="text-3xl sm:text-4xl md:text-5xl lg:text-[46px] xl:text-[52px] font-black tracking-tight leading-[1.12] sm:whitespace-nowrap"
+                  </span>
+                  <span
+                    className="block sm:whitespace-nowrap"
                     style={{
                       background: 'linear-gradient(90deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%)',
                       WebkitBackgroundClip: 'text',
@@ -84,8 +84,8 @@ export default function HomePage() {
                     }}
                   >
                     Pay Only on Delivery.
-                  </h1>
-                </div>
+                  </span>
+                </h1>
 
                 {/* Subheadline */}
                 <p className="text-slate-500 dark:text-slate-400 text-base sm:text-lg leading-[1.7] max-w-[520px]">
@@ -131,8 +131,8 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* ── RIGHT: Pure CSS 3D Glass Orb ── */}
-              <div className="relative flex items-center justify-center h-[380px] lg:h-[460px] select-none pointer-events-none">
+              {/* ── RIGHT: Pure CSS 3D Glass Orb (hidden on mobile so listings stay above fold) ── */}
+              <div className="hidden lg:flex relative items-center justify-center h-[460px] select-none pointer-events-none">
                 {/* Ambient circular glow behind the orb */}
                 <div
                   className="absolute w-80 h-80 rounded-full animate-pulse-glow"
@@ -223,8 +223,8 @@ export default function HomePage() {
                       <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-bold text-fg">100% Escrow Protected</div>
-                      <div className="text-[10px] text-fg-muted mt-0.5">Neutral milestone lock</div>
+                      <div className="text-[11px] font-bold text-fg">Escrow Funded &amp; Protected</div>
+                      <div className="text-[10px] text-fg-muted mt-0.5">3-day client review window</div>
                     </div>
                   </div>
                 </div>
@@ -236,8 +236,8 @@ export default function HomePage() {
                       <Zap size={16} className="text-indigo-600 dark:text-indigo-400" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-bold text-fg">Milestone #1 Approved</div>
-                      <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">+$450.00 disbursed instantly</div>
+                      <div className="text-[11px] font-bold text-fg">Delivery Approved</div>
+                      <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold mt-0.5">Verified Stripe Connect payout</div>
                     </div>
                   </div>
                 </div>
@@ -250,7 +250,7 @@ export default function HomePage() {
                   <div className="flex items-center gap-1.5">
                     <Star size={13} className="text-amber-400 fill-amber-400" />
                     <span className="text-[11px] font-bold text-fg">4.9/5</span>
-                    <span className="text-[10px] text-fg-muted">· Double-blind verified</span>
+                    <span className="text-[10px] text-fg-muted">· Verified seller reviews</span>
                   </div>
                 </div>
               </div>
@@ -261,8 +261,8 @@ export default function HomePage() {
         {/* ── Pinned Bottom Bar: Trust badges & Smooth Scroll Down cue ── */}
         <div className="border-t border-border-subtle bg-surface/90 backdrop-blur-sm py-4 shrink-0 z-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-xs text-slate-400 font-medium">
-              <span className="text-slate-300 font-semibold uppercase tracking-widest text-[10px]">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-xs text-fg-muted font-medium">
+              <span className="text-fg-muted font-semibold uppercase tracking-widest text-xs">
                 Trusted by teams using
               </span>
               {['React', 'Next.js', 'Laravel', 'Figma', 'Shopify', 'WordPress'].map((tech) => (
@@ -379,19 +379,19 @@ export default function HomePage() {
                           </span>
                         </div>
 
-                        <h4 className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
+                        <h3 className="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
                           {listing.title}
-                        </h4>
+                        </h3>
                       </div>
 
                       <div className="border-t border-slate-100 dark:border-slate-800 mt-4 pt-2.5 flex items-center justify-between">
-                        <div className="flex items-center gap-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                        <div className="flex items-center gap-1 text-xs font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                           <Star size={12} className="text-amber-400 fill-amber-400" />
                           <span>{listing.averageRating?.toFixed(1) || '5.0'}</span>
                         </div>
                         <div className="text-right">
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider block">From</span>
-                          <span className="text-sm font-bold text-slate-900 dark:text-white">{formatPrice(listing.priceAmount)}</span>
+                          <span className="text-xs text-fg-muted uppercase tracking-wider block">From</span>
+                          <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">{formatPrice(listing.priceAmount)}</span>
                         </div>
                       </div>
                     </div>
@@ -412,7 +412,7 @@ export default function HomePage() {
               How MarketForge Protects Both Sides
             </h2>
             <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-base mt-2">
-              Our automated milestone escrow ensures clients never pay for incomplete work, and freelancers always get paid upon completion.
+              Our automated escrow ensures clients never pay for incomplete work, and freelancers always get paid upon approved delivery.
             </p>
           </div>
 
@@ -423,7 +423,7 @@ export default function HomePage() {
               </div>
               <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-2">Funds Locked in Neutral Escrow</h3>
               <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
-                When an order starts, client payment is safely locked into the MarketForge financial ledger. Neither party can touch it until agreed milestones are delivered.
+                When an order starts, client payment is safely locked into the MarketForge financial ledger. Neither party can touch it until agreed deliverables are approved.
               </p>
             </div>
 
@@ -441,9 +441,9 @@ export default function HomePage() {
               <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-lg mb-6 shadow-md shadow-emerald-500/25">
                 3
               </div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-2">Instant Payout & IP Transfer</h3>
+              <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-2">Verified Stripe Connect Payouts</h3>
               <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
-                Upon milestone approval (or 3-day review timer), payment is released instantly to the seller's wallet, along with a cryptographically verifiable IP transfer certificate.
+                Upon delivery approval (or after the 3-day client review window), payment is released to the seller&apos;s wallet for payout via Stripe Connect Express, with deliverable rights governed by our Terms of Service.
               </p>
             </div>
           </div>

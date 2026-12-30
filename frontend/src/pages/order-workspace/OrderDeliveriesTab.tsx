@@ -20,7 +20,7 @@ export default function OrderDeliveriesTab({ ws }: { ws: OrderWorkspaceContext }
               {/* Toolbar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-subtle">
                 <div>
-                  <h3 className="text-base font-bold text-fg">Project Deliverables & Versions</h3>
+                  <h2 className="text-base font-bold text-fg">Project Deliverables & Versions</h2>
                   <p className="text-xs text-fg-muted">
                     All finished code, design assets, and download links delivered for this project.
                   </p>
@@ -90,7 +90,7 @@ export default function OrderDeliveriesTab({ ws }: { ws: OrderWorkspaceContext }
                   <div className="w-14 h-14 bg-surface-muted text-fg-muted rounded-2xl mx-auto flex items-center justify-center">
                     <Package size={28} />
                   </div>
-                  <h4 className="text-sm font-bold text-fg">No deliverables uploaded yet</h4>
+                  <h3 className="text-sm font-bold text-fg">No deliverables uploaded yet</h3>
                   <p className="text-xs text-fg-muted max-w-sm mx-auto">
                     {isSeller
                       ? 'When you finish the service, click "Deliver New Version" above to submit source links and files to your client.'

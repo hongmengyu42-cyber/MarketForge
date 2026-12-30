@@ -134,7 +134,7 @@ export default function ServicesPage() {
               Explore Professional Services
             </h1>
             <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Find and hire verified engineers, designers, and specialists with 100% smart milestone escrow protection.
+              Find and hire verified engineers, designers, and specialists with 100% smart escrow protection.
             </p>
           </div>
 
