@@ -92,3 +92,4 @@ frontend/test-results/
 *.sublime-project
 *.sublime-workspace
 backend/uploads/
+.vite/
