@@ -50,7 +50,10 @@ export default function DisputeResolutionPage() {
         ? disputesApi.getByOrderId(disputeOrOrderId)
         : disputesApi.getById(disputeOrOrderId),
     enabled: !isNaN(disputeOrOrderId),
-    refetchInterval: 8000,
+    refetchInterval: (query) => {
+      const st = query.state.data?.data?.data?.status;
+      return typeof st === 'string' && st.startsWith('resolved_') ? false : 8000;
+    },
   });
 
   const dispute: Dispute | undefined = disputeData?.data?.data;
@@ -63,7 +66,7 @@ export default function DisputeResolutionPage() {
     mutationFn: (data: { body: string; attachmentUrl?: string; attachmentName?: string }) =>
       disputesApi.postMessage(dispute!.id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dispute-case', disputeOrOrderId] });
+      queryClient.invalidateQueries({ queryKey: ['dispute-case'] });
       toast.success('Statement & evidence submitted');
       setMessageText('');
       setAttachmentUrl('');
@@ -78,7 +81,7 @@ export default function DisputeResolutionPage() {
     mutationFn: (data: { refundAmount: number; releaseAmount: number; message?: string }) =>
       disputesApi.createSettlementOffer(dispute!.id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dispute-case', disputeOrOrderId] });
+      queryClient.invalidateQueries({ queryKey: ['dispute-case'] });
       toast.success('Mutual settlement offer submitted to counterparty!');
       setShowOfferModal(false);
       setOfferMessage('');
@@ -93,7 +96,7 @@ export default function DisputeResolutionPage() {
     mutationFn: ({ offerId, action }: { offerId: number; action: 'ACCEPT' | 'REJECT' }) =>
       disputesApi.respondToSettlementOffer(dispute!.id, offerId, { action }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dispute-case', disputeOrOrderId] });
+      queryClient.invalidateQueries({ queryKey: ['dispute-case'] });
       queryClient.invalidateQueries({ queryKey: ['order-workspace'] });
       toast.success('Response recorded!');
     },
@@ -182,7 +185,7 @@ export default function DisputeResolutionPage() {
                       : 'bg-amber-100 text-amber-900 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/50'
                   }`}
                 >
-                  {dispute.status.replace('_', ' ')}
+                  {dispute.status.replace(/_/g, ' ')}
                 </span>
               </div>
 
@@ -472,7 +475,7 @@ export default function DisputeResolutionPage() {
                       respondOfferMutation.mutate({ offerId: activeOffer.id, action: 'ACCEPT' })
                     }
                     disabled={respondOfferMutation.isPending}
-                    className="btn-primary btn-sm bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-md shadow-emerald-600/20"
+                    className="btn-primary btn-sm bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-1.5 shadow-md shadow-emerald-700/20"
                   >
                     <Check size={14} /> Accept Settlement & Disburse Funds
                   </button>
@@ -634,6 +637,7 @@ export default function DisputeResolutionPage() {
             className="p-4 sm:p-5 border-t border-border-subtle bg-surface space-y-3"
           >
             <textarea
+              aria-label="Dispute statement"
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
               rows={3}
@@ -651,6 +655,7 @@ export default function DisputeResolutionPage() {
                 <Paperclip size={14} className="text-fg-muted shrink-0" />
                 <input
                   type="url"
+                  aria-label="Optional evidence link"
                   value={attachmentUrl}
                   onChange={(e) => setAttachmentUrl(e.target.value)}
                   placeholder="Optional evidence link (Dropbox / Google Drive / URL)..."
@@ -684,7 +689,7 @@ export default function DisputeResolutionPage() {
                 <Scale size={18} className="text-primary-600" />
                 Propose Mutual Settlement
               </h3>
-              <button type="button" onClick={() => setShowOfferModal(false)} className="text-fg-muted hover:text-fg">
+              <button type="button" aria-label="Close settlement offer modal" onClick={() => setShowOfferModal(false)} className="text-fg-muted hover:text-fg">
                 <X size={18} />
               </button>
             </div>
@@ -705,6 +710,7 @@ export default function DisputeResolutionPage() {
 
                 <input
                   type="range"
+                  aria-label="Buyer refund split"
                   min={0}
                   max={orderTotalCents}
                   step={orderTotalCents % 100 === 0 ? 100 : 1}

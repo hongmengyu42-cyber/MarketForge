@@ -71,6 +71,7 @@ export default function ProfileModals({ ctx }: { ctx: ProfileContext }) {
               </h3>
               <button
                 type="button"
+                aria-label="Close cover theme modal"
                 onClick={() => setIsCoverModalOpen(false)}
                 className="p-1 rounded-lg hover:bg-surface-muted text-fg-muted hover:text-fg"
               >
@@ -90,7 +91,11 @@ export default function ProfileModals({ ctx }: { ctx: ProfileContext }) {
                     type="button"
                     onClick={() => {
                       setCoverPreset(preset.id);
-                      localStorage.setItem('mf_cover_preset', preset.id);
+                      try {
+                        localStorage.setItem('mf_cover_preset', preset.id);
+                      } catch {
+                        // ignore storage quota errors
+                      }
                       setIsCoverModalOpen(false);
                       toast.success(`Cover theme updated to ${preset.label}!`);
                     }}
@@ -132,6 +137,7 @@ export default function ProfileModals({ ctx }: { ctx: ProfileContext }) {
               </div>
               <button
                 type="button"
+                aria-label="Close portfolio case study modal"
                 onClick={() => setIsPortfolioModalOpen(false)}
                 className="p-1 rounded-lg text-fg-muted hover:text-fg dark:hover:text-white hover:bg-surface-muted"
               >
@@ -269,6 +275,7 @@ export default function ProfileModals({ ctx }: { ctx: ProfileContext }) {
               </div>
               <button
                 type="button"
+                aria-label="Close profile picture modal"
                 onClick={() => {
                   if (!isUploading) {
                     setIsAvatarModalOpen(false);
@@ -351,13 +358,14 @@ export default function ProfileModals({ ctx }: { ctx: ProfileContext }) {
                         className="hidden"
                       />
 
-                      <div
+                      <button
+                        type="button"
                         onDragEnter={handleDrag}
                         onDragOver={handleDrag}
                         onDragLeave={handleDrag}
                         onDrop={handleDrop}
                         onClick={() => fileInputRef.current?.click()}
-                        className={`border-2 border-dashed rounded-3xl p-10 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3.5 ${
+                        className={`w-full border-2 border-dashed rounded-3xl p-10 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3.5 focus:outline-none focus:ring-2 focus:ring-primary-500 ${
                           dragActive
                             ? 'border-primary-500 bg-primary-50/50 dark:bg-primary-950/40 scale-[0.99]'
                             : 'border-border-subtle hover:border-primary-400 dark:hover:border-primary-500 bg-surface-muted hover:bg-surface-muted'
@@ -374,25 +382,25 @@ export default function ProfileModals({ ctx }: { ctx: ProfileContext }) {
                             JPG, PNG, WEBP, or GIF up to 5MB
                           </p>
                         </div>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className="btn-secondary btn-sm text-xs">
-                            Select Photo
-                          </span>
-                          {currentAvatar && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setCropImageSrc(currentAvatar);
-                                setIsCropping(true);
-                              }}
-                              className="btn-secondary btn-sm text-xs flex items-center gap-1"
-                            >
-                              <Crop size={13} /> Crop Current Photo
-                            </button>
-                          )}
+                        <span className="btn-secondary btn-sm text-xs mt-1">
+                          Select Photo
+                        </span>
+                      </button>
+
+                      {currentAvatar && (
+                        <div className="flex justify-center">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCropImageSrc(currentAvatar);
+                              setIsCropping(true);
+                            }}
+                            className="btn-secondary btn-sm text-xs flex items-center gap-1.5"
+                          >
+                            <Crop size={13} /> Crop Current Photo
+                          </button>
                         </div>
-                      </div>
+                      )}
                     </div>
                   )}
 
@@ -406,13 +414,15 @@ export default function ProfileModals({ ctx }: { ctx: ProfileContext }) {
                         {AVATAR_PRESETS.map((preset) => {
                           const isSelected = selectedPreset === preset.url;
                           return (
-                            <div
+                            <button
+                              type="button"
                               key={preset.id}
+                              aria-pressed={isSelected}
                               onClick={() => setSelectedPreset(preset.url)}
-                              className={`relative group rounded-2xl overflow-hidden cursor-pointer ring-2 transition-all p-1 ${
+                              className={`relative group rounded-2xl overflow-hidden cursor-pointer ring-2 transition-all p-1 text-center focus:outline-none focus:ring-primary-500 ${
                                 isSelected
                                   ? 'ring-primary-600 bg-primary-50/50 dark:bg-primary-950/40 shadow-md scale-95'
-                                  : 'ring-gray-200 dark:ring-slate-700 hover:ring-primary-300 dark:hover:ring-primary-500 hover:shadow-sm'
+                                  : 'ring-slate-200 dark:ring-slate-700 hover:ring-primary-300 dark:hover:ring-primary-500 hover:shadow-sm'
                               }`}
                             >
                               <div className="aspect-square rounded-xl overflow-hidden bg-surface-muted">
@@ -430,7 +440,7 @@ export default function ProfileModals({ ctx }: { ctx: ProfileContext }) {
                               <p className="text-[10px] text-fg-muted font-medium text-center mt-1 truncate">
                                 {preset.label}
                               </p>
-                            </div>
+                            </button>
                           );
                         })}
                       </div>

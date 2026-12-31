@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '@/api';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
+import { useDebounce } from '@/hooks/useDebounce';
 import toast from 'react-hot-toast';
 import type { DashboardStats, Dispute, Listing, User, EmailLog, PayoutRequest } from '@/types';
 
@@ -14,6 +15,7 @@ export function useAdminDashboard() {
 
   // Users filter state
   const [userSearch, setUserSearch] = useState('');
+  const debouncedUserSearch = useDebounce(userSearch, 300);
   const [userRoleFilter, setUserRoleFilter] = useState<string>('all');
 
   // Dispute resolution state
@@ -52,10 +54,10 @@ export function useAdminDashboard() {
 
   // 2. Users Query
   const { data: usersData, isLoading: usersLoading, isError: usersError, refetch: refetchUsers } = useQuery({
-    queryKey: ['admin-users', userSearch, userRoleFilter],
+    queryKey: ['admin-users', debouncedUserSearch, userRoleFilter],
     queryFn: () =>
       adminApi.getUsers({
-        search: userSearch || undefined,
+        search: debouncedUserSearch.trim() || undefined,
         isAdmin: userRoleFilter === 'admin' ? true : undefined,
       }),
     enabled: activeTab === 'users',

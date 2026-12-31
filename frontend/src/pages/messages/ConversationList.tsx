@@ -41,6 +41,7 @@ export default function ConversationList({ ctx }: { ctx: MessagesContext }) {
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
               <input
                 type="text"
+                aria-label="Search conversations"
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Search conversations..."

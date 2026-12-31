@@ -533,10 +533,11 @@ export default function MainLayout() {
                             filteredNotifications.map((notif) => {
                               const isUnread = !notif.readAt;
                               return (
-                                <div
+                                <button
+                                  type="button"
                                   key={notif.id}
                                   onClick={() => handleNotificationClick(notif)}
-                                  className={`p-3.5 flex items-start gap-3 cursor-pointer transition-colors relative hover:bg-surface-muted ${
+                                  className={`w-full text-left p-3.5 flex items-start gap-3 cursor-pointer transition-colors relative hover:bg-surface-muted focus:outline-none focus:bg-surface-muted ${
                                     isUnread ? 'bg-primary-50/30 dark:bg-primary-950/20' : 'bg-surface'
                                   }`}
                                 >
@@ -559,7 +560,7 @@ export default function MainLayout() {
                                   {isUnread && (
                                     <div className="w-2 h-2 rounded-full bg-primary-600 shrink-0 mt-1.5" title="Unread" />
                                   )}
-                                </div>
+                                </button>
                               );
                             })
                           )}
@@ -729,6 +730,7 @@ export default function MainLayout() {
               {/* Mobile Hamburger Menu Button */}
               <button
                 type="button"
+                aria-expanded={isMobileMenuOpen}
                 onClick={() => setIsMobileMenuOpen((prev) => !prev)}
                 className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-fg-muted hover:text-fg rounded-xl hover:bg-surface-muted transition-colors"
                 aria-label="Toggle navigation menu"
@@ -828,6 +830,8 @@ export default function MainLayout() {
               <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-xl">
                 <button
                   type="button"
+                  aria-label="Light mode"
+                  aria-pressed={theme === 'light'}
                   onClick={() => setTheme('light')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                     theme === 'light' ? 'bg-surface dark:bg-slate-700 text-amber-500 shadow-sm' : 'text-fg-muted'
@@ -838,6 +842,8 @@ export default function MainLayout() {
                 </button>
                 <button
                   type="button"
+                  aria-label="Dark mode"
+                  aria-pressed={theme === 'dark'}
                   onClick={() => setTheme('dark')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                     theme === 'dark' ? 'bg-surface dark:bg-slate-700 text-primary-400 shadow-sm' : 'text-fg-muted'
@@ -848,6 +854,8 @@ export default function MainLayout() {
                 </button>
                 <button
                   type="button"
+                  aria-label="System mode"
+                  aria-pressed={theme === 'system'}
                   onClick={() => setTheme('system')}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                     theme === 'system' ? 'bg-surface dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-sm' : 'text-fg-muted'

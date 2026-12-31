@@ -3,7 +3,7 @@ import { ZoomIn, ZoomOut, RotateCw, RotateCcw, RefreshCcw, Move, Crop } from 'lu
 
 interface AvatarCropperProps {
   imageSrc: string;
-  onCropComplete: (croppedBlob: Blob, croppedUrl: string) => void;
+  onCropComplete: (croppedBlob: Blob) => void;
   onCancel: () => void;
   isSaving?: boolean;
 }
@@ -26,6 +26,7 @@ export default function AvatarCropper({
   const [initialPan, setInitialPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [previewDataUrl, setPreviewDataUrl] = useState<string>('');
@@ -33,16 +34,23 @@ export default function AvatarCropper({
   // Pre-load the image object
   useEffect(() => {
     setImageLoaded(false);
+    setImageError(false);
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = imageSrc;
     img.onload = () => {
       imageRef.current = img;
       setImageLoaded(true);
+      setImageError(false);
       setZoom(1.0);
       setRotation(0);
       setPan({ x: 0, y: 0 });
     };
+    img.onerror = () => {
+      imageRef.current = null;
+      setImageLoaded(false);
+      setImageError(true);
+    };
+    img.src = imageSrc;
   }, [imageSrc]);
 
   // Generate cropped preview onto canvas
@@ -181,8 +189,7 @@ export default function AvatarCropper({
     canvas.toBlob(
       (blob) => {
         if (blob) {
-          const url = URL.createObjectURL(blob);
-          onCropComplete(blob, url);
+          onCropComplete(blob);
         }
       },
       'image/png',
@@ -216,9 +223,9 @@ export default function AvatarCropper({
   };
 
   return (
-    <div className="flex flex-col items-center space-y-5 animate-in fade-in duration-200">
+    <div className="flex flex-col items-center space-y-5 animate-in fade-in duration-200 w-full">
       {/* Interactive Crop Viewport */}
-      <div className="relative flex flex-col items-center">
+      <div className="relative flex flex-col items-center max-w-full">
         <div
           ref={containerRef}
           onMouseDown={handleMouseDown}
@@ -230,8 +237,13 @@ export default function AvatarCropper({
           onTouchEnd={handleTouchEnd}
           onWheel={handleWheel}
           style={{ width: `${VIEWPORT_SIZE}px`, height: `${VIEWPORT_SIZE}px` }}
-          className="relative bg-slate-900 rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing select-none shadow-inner flex items-center justify-center border border-gray-700"
+          className="relative max-w-[calc(100vw-4rem)] max-h-[calc(100vw-4rem)] bg-slate-900 rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing select-none shadow-inner flex items-center justify-center border border-slate-700"
         >
+          {imageError && (
+            <p role="alert" className="px-6 text-center text-xs font-semibold text-rose-300 z-10">
+              Unable to load image for cropping. Please upload a local file or choose another URL.
+            </p>
+          )}
           {/* Active Image Layer */}
           {imageLoaded && (
             <img
@@ -276,7 +288,7 @@ export default function AvatarCropper({
 
         {/* Small live result preview */}
         {previewDataUrl && (
-          <div className="absolute -right-3 sm:-right-8 top-2 flex flex-col items-center">
+          <div className="mt-3 sm:mt-0 sm:absolute sm:-right-8 sm:top-2 flex flex-col items-center">
             <div className="w-14 h-14 rounded-full ring-2 ring-primary-500 shadow-lg overflow-hidden bg-surface">
               <img src={previewDataUrl} alt="Preview" className="w-full h-full object-cover" />
             </div>
@@ -298,25 +310,28 @@ export default function AvatarCropper({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              aria-label="Zoom out"
               onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(2))))}
-              className="p-1 text-fg-muted hover:text-fg hover:bg-surface-muted rounded transition-colors"
+              className="p-1 text-fg-muted hover:text-fg hover:bg-surface rounded transition-colors"
               title="Zoom out"
             >
               <ZoomOut size={16} />
             </button>
             <input
               type="range"
+              aria-label="Avatar zoom level"
               min={0.6}
               max={3.0}
               step={0.05}
               value={zoom}
               onChange={(e) => setZoom(parseFloat(e.target.value))}
-              className="w-full accent-primary-600 h-1.5 bg-surface-muted rounded-lg cursor-pointer"
+              className="w-full accent-primary-600 h-1.5 bg-border-subtle rounded-lg cursor-pointer"
             />
             <button
               type="button"
+              aria-label="Zoom in"
               onClick={() => setZoom((z) => Math.min(3.0, Number((z + 0.1).toFixed(2))))}
-              className="p-1 text-fg-muted hover:text-fg hover:bg-surface-muted rounded transition-colors"
+              className="p-1 text-fg-muted hover:text-fg hover:bg-surface rounded transition-colors"
               title="Zoom in"
             >
               <ZoomIn size={16} />

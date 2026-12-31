@@ -173,7 +173,7 @@ export default function PublicSellerProfilePage() {
         <p className="text-sm text-fg-muted">
           The seller profile you are looking for does not exist or may have been deactivated.
         </p>
-        <Link to="/explore" className="btn-primary inline-flex items-center gap-2">
+        <Link to="/services" className="btn-primary inline-flex items-center gap-2">
           <ArrowLeft size={16} /> Back to Marketplace
         </Link>
       </div>
@@ -193,9 +193,11 @@ export default function PublicSellerProfilePage() {
         <div className="px-6 sm:px-10 pb-8 relative">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-16 sm:-mt-20 mb-4">
             <div className="relative group">
-              <div
+              <button
+                type="button"
+                aria-label="View profile picture"
                 onClick={() => setIsAvatarViewerOpen(true)}
-                className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl ring-4 ring-white shadow-xl overflow-hidden bg-surface flex items-center justify-center cursor-pointer relative"
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl ring-4 ring-white shadow-xl overflow-hidden bg-surface flex items-center justify-center cursor-pointer relative focus:outline-none focus:ring-4 focus:ring-primary-500"
                 title="Click to view profile picture"
               >
                 {seller.avatarUrl && !avatarLoadError ? (
@@ -215,7 +217,7 @@ export default function PublicSellerProfilePage() {
                   <Eye size={24} className="drop-shadow" />
                   <span className="text-xs font-semibold drop-shadow">View Photo</span>
                 </div>
-              </div>
+              </button>
               <div className="absolute bottom-1 right-1 w-5 h-5 bg-green-500 rounded-full ring-2 ring-white" />
             </div>
 
@@ -231,8 +233,8 @@ export default function PublicSellerProfilePage() {
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-fg">{seller.displayName}</h1>
               {featureFlags.topRatedAutoPromotionEnabled && (reputation?.isTopRated || seller.isTopRated) && (
-                <span className="font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-amber-950 shadow-sm border border-amber-300/80 dark:text-amber-300 dark:border-amber-800/40">
-                  <Trophy size={13} className="text-amber-950 fill-amber-950 dark:text-amber-300" />
+                <span className="font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-amber-950 shadow-sm border border-amber-300/80 dark:border-amber-500/60">
+                  <Trophy size={13} className="text-amber-950 fill-amber-950" />
                   <span>Top Rated Freelancer</span>
                 </span>
               )}
@@ -351,10 +353,11 @@ export default function PublicSellerProfilePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {portfolioItems.map((p) => (
-              <div
+              <button
+                type="button"
                 key={p.id}
                 onClick={() => setSelectedPortfolio(p)}
-                className="bg-surface rounded-3xl border border-border-subtle overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+                className="w-full text-left bg-surface rounded-3xl border border-border-subtle overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <div>
                   <div className="h-48 bg-surface-muted overflow-hidden relative">
@@ -405,11 +408,11 @@ export default function PublicSellerProfilePage() {
                   </div>
                 </div>
 
-                <div className="px-5 py-3 bg-surface-muted border-t border-border-subtle flex items-center justify-between text-xs font-semibold text-primary-600">
+                <div className="w-full px-5 py-3 bg-surface-muted border-t border-border-subtle flex items-center justify-between text-xs font-semibold text-primary-600 dark:text-primary-400">
                   <span>View Project Case Study</span>
                   <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -495,7 +498,7 @@ export default function PublicSellerProfilePage() {
         </div>
 
         {/* Reputation Scorecard Breakdown */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 rounded-2xl bg-gradient-to-br from-gray-50 to-primary-50/20 border border-border-subtle">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 rounded-2xl bg-gradient-to-br from-slate-50 to-primary-50/20 dark:from-slate-800/80 dark:to-indigo-950/30 border border-border-subtle">
           {/* Overall Score */}
           <div className="text-center md:border-r border-border-subtle pr-4 flex flex-col items-center justify-center space-y-2">
             <span className="text-4xl font-extrabold text-fg">
@@ -703,7 +706,7 @@ export default function PublicSellerProfilePage() {
                 <MessageSquare size={18} className="text-primary-600" />
                 Message {seller.displayName}
               </h3>
-              <button type="button" onClick={() => setMessageOpen(false)}><X size={18} /></button>
+              <button type="button" aria-label="Close message modal" onClick={() => setMessageOpen(false)}><X size={18} /></button>
             </div>
 
             <form onSubmit={handleSendMessage} className="modal-body space-y-4">
@@ -751,6 +754,7 @@ export default function PublicSellerProfilePage() {
                 <h3 className="font-bold text-fg text-base">{selectedPortfolio.title}</h3>
               </div>
               <button type="button"
+                aria-label="Close case study"
                 onClick={() => setSelectedPortfolio(null)}
                 className="p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted"
               >

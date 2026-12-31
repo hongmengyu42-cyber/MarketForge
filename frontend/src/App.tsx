@@ -4,9 +4,9 @@ import { useAuthStore, useUIStore } from '@/store';
 import { authApi } from '@/api';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import MainLayout from '@/layouts/MainLayout';
-import AuthModal from '@/components/modals/AuthModal';
 
-// ──── Code-Splitting: Lazy-loaded pages for fast initial bundle load ────
+// ──── Code-Splitting: Lazy-loaded pages & modals for fast initial bundle load ────
+const AuthModal = lazy(() => import('@/components/modals/AuthModal'));
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const ServicesPage = lazy(() => import('@/pages/ServicesPage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
@@ -29,12 +29,13 @@ const DisputeResolutionPage = lazy(() => import('@/pages/DisputeResolutionPage')
 const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmailPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 function PageLoader() {
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 space-y-3">
       <div className="w-9 h-9 border-[3px] border-primary-100 border-t-primary-600 rounded-full animate-spin" />
-      <span className="text-xs font-medium text-gray-400 tracking-wide">Loading MarketForge...</span>
+      <span className="text-xs font-medium text-fg-muted tracking-wide">Loading MarketForge...</span>
     </div>
   );
 }
@@ -142,6 +143,7 @@ export default function App() {
             <Route path="/admin" element={
               <ProtectedRoute adminOnly><AdminDashboardPage /></ProtectedRoute>
             } />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
           {/* Auth pages — no main layout wrapper */}
           <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -150,7 +152,11 @@ export default function App() {
         </Routes>
       </Suspense>
 
-      {activeModal === 'auth' && <AuthModal onClose={closeModal} initialMode={authModalMode} />}
+      {activeModal === 'auth' && (
+        <Suspense fallback={null}>
+          <AuthModal onClose={closeModal} initialMode={authModalMode} />
+        </Suspense>
+      )}
     </>
   );
 }

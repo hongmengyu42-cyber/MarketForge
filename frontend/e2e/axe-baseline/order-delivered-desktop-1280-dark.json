@@ -3,18 +3,6 @@
   "project": "desktop-1280",
   "theme": "dark",
   "url": "http://127.0.0.1:4173/orders/1003",
-  "violationCount": 1,
-  "violations": [
-    {
-      "id": "color-contrast",
-      "impact": "serious",
-      "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 1,
-      "targets": [
-        [
-          ".btn-primary"
-        ]
-      ]
-    }
-  ]
+  "violationCount": 0,
+  "violations": []
 }

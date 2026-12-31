@@ -80,6 +80,7 @@ export default function OrderWorkspacePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button type="button"
+            aria-label="Back to orders"
             onClick={() => navigate('/orders')}
             className="p-2 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-xl transition-colors"
             title="Back to Orders"
@@ -88,7 +89,7 @@ export default function OrderWorkspacePage() {
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-primary-600 uppercase tracking-wider">
+              <span className="text-xs font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">
                 Order Workspace
               </span>
               <span className="text-slate-300 dark:text-slate-600">•</span>
@@ -142,7 +143,7 @@ export default function OrderWorkspacePage() {
               order.status
             )}`}
           >
-            {order.status.replace('_', ' ')}
+            {order.status.replace(/_/g, ' ')}
           </span>
         </div>
       </div>
@@ -398,7 +399,7 @@ export default function OrderWorkspacePage() {
             <button type="button"
               onClick={() => confirmMutation.mutate()}
               disabled={confirmMutation.isPending}
-              className="btn-primary btn-sm bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm"
+              className="btn-primary btn-sm bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-1.5 shadow-sm"
             >
               <CheckCircle2 size={15} />
               {confirmMutation.isPending ? 'Releasing...' : 'Approve & Release Funds'}

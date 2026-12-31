@@ -3,24 +3,6 @@
   "project": "mobile-375",
   "theme": "dark",
   "url": "http://127.0.0.1:4173/wallet",
-  "violationCount": 1,
-  "violations": [
-    {
-      "id": "color-contrast",
-      "impact": "serious",
-      "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 3,
-      "targets": [
-        [
-          ".px-5"
-        ],
-        [
-          "a[href=\"/orders/1002\"]"
-        ],
-        [
-          "a[href=\"/orders/998\"]"
-        ]
-      ]
-    }
-  ]
+  "violationCount": 0,
+  "violations": []
 }

@@ -123,6 +123,7 @@ export default function PostJobPage() {
       <div className="flex items-center gap-3">
         <Link
           to="/jobs"
+          aria-label="Back to job board"
           className="p-2 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-xl transition-colors"
         >
           <ArrowLeft size={20} />
@@ -229,13 +230,14 @@ export default function PostJobPage() {
             {skills.map((skill, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-primary-50 text-primary-700 text-xs font-semibold border border-primary-100"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300 text-xs font-semibold border border-primary-100 dark:border-primary-800/50"
               >
                 <span>{skill}</span>
                 <button
                   type="button"
+                  aria-label={`Remove skill ${skill}`}
                   onClick={() => handleRemoveSkill(idx)}
-                  className="text-primary-400 hover:text-primary-700 font-bold"
+                  className="text-primary-500 hover:text-primary-700 dark:text-primary-300 dark:hover:text-white font-bold"
                 >
                   <X size={12} />
                 </button>
@@ -253,33 +255,37 @@ export default function PostJobPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Fixed vs Hourly */}
-            <div
+            <button
+              type="button"
+              aria-pressed={budgetType === 'FIXED_PRICE'}
               onClick={() => setBudgetType('FIXED_PRICE')}
-              className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+              className={`p-4 rounded-2xl border-2 text-left cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 ${
                 budgetType === 'FIXED_PRICE'
-                  ? 'border-primary-600 bg-primary-50/30'
-                  : 'border-border-subtle hover:border-gray-300'
+                  ? 'border-primary-600 bg-primary-50/30 dark:bg-primary-950/40'
+                  : 'border-border-subtle hover:border-slate-300 dark:hover:border-slate-600'
               }`}
             >
               <div className="font-bold text-sm text-fg">Fixed Price Project</div>
               <p className="text-xs text-fg-muted mt-1">
                 Pay a single milestone-based total price for complete delivery.
               </p>
-            </div>
+            </button>
 
-            <div
+            <button
+              type="button"
+              aria-pressed={budgetType === 'HOURLY'}
               onClick={() => setBudgetType('HOURLY')}
-              className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+              className={`p-4 rounded-2xl border-2 text-left cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 ${
                 budgetType === 'HOURLY'
-                  ? 'border-primary-600 bg-primary-50/30'
-                  : 'border-border-subtle hover:border-gray-300'
+                  ? 'border-primary-600 bg-primary-50/30 dark:bg-primary-950/40'
+                  : 'border-border-subtle hover:border-slate-300 dark:hover:border-slate-600'
               }`}
             >
               <div className="font-bold text-sm text-fg">Hourly Rate</div>
               <p className="text-xs text-fg-muted mt-1">
                 Pay per hour of logged work with weekly hour limits.
               </p>
-            </div>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">

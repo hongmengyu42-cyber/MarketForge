@@ -97,7 +97,29 @@ export function useProfile() {
   const [isUploading, setIsUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [isCropping, setIsCropping] = useState(false);
-  const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+  const [cropImageSrc, setCropImageSrcState] = useState<string | null>(null);
+  const cropBlobUrlRef = useRef<string | null>(null);
+
+  const setCropImageSrc = (nextSrc: string | null) => {
+    if (cropBlobUrlRef.current && cropBlobUrlRef.current !== nextSrc) {
+      URL.revokeObjectURL(cropBlobUrlRef.current);
+      cropBlobUrlRef.current = null;
+    }
+    if (nextSrc && nextSrc.startsWith('blob:')) {
+      cropBlobUrlRef.current = nextSrc;
+    }
+    setCropImageSrcState(nextSrc);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (cropBlobUrlRef.current) {
+        URL.revokeObjectURL(cropBlobUrlRef.current);
+        cropBlobUrlRef.current = null;
+      }
+    };
+  }, []);
+
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [coverPreset, setCoverPreset] = useState(() => localStorage.getItem('mf_cover_preset') || 'c1');
   const [isCoverModalOpen, setIsCoverModalOpen] = useState(false);
@@ -105,9 +127,35 @@ export function useProfile() {
 
   const activeCoverClass = COVER_PRESETS.find((p) => p.id === coverPreset)?.class || COVER_PRESETS[0].class;
 
+  const safeCacheAvatar = (userId: number | undefined, value: string) => {
+    if (!userId) return;
+    try {
+      localStorage.setItem(`mf_avatar_${userId}`, value);
+    } catch {
+      // Ignore QuotaExceededError on mobile/private storage
+    }
+  };
+
   const handleShareProfile = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success('Profile link copied to clipboard!');
+    const shareUrl = profileUser?.sellerProfile?.id
+      ? `${window.location.origin}/sellers/${profileUser.sellerProfile.id}`
+      : `${window.location.origin}/services`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(shareUrl)
+        .then(() => {
+          toast.success(
+            profileUser?.sellerProfile?.id
+              ? 'Public freelancer profile link copied to clipboard!'
+              : 'Marketplace link copied to clipboard!'
+          );
+        })
+        .catch(() => {
+          toast.error('Unable to copy link automatically');
+        });
+    } else {
+      toast.error('Clipboard access is unavailable');
+    }
   };
 
   const calculateProfileStrength = () => {
@@ -180,9 +228,7 @@ export function useProfile() {
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64Data = reader.result as string;
-        if (profileUser?.id) {
-          localStorage.setItem(`mf_avatar_${profileUser.id}`, base64Data);
-        }
+        safeCacheAvatar(profileUser?.id, base64Data);
       };
       reader.readAsDataURL(croppedBlob);
 
@@ -214,9 +260,7 @@ export function useProfile() {
   const handleApplyPreset = async (presetUrl: string) => {
     setIsUploading(true);
     try {
-      if (profileUser?.id) {
-        localStorage.setItem(`mf_avatar_${profileUser.id}`, presetUrl);
-      }
+      safeCacheAvatar(profileUser?.id, presetUrl);
       const res = await authApi.updateAvatar(presetUrl);
       const updatedUser = res.data?.data;
       if (updatedUser) {
@@ -246,9 +290,7 @@ export function useProfile() {
     }
     setIsUploading(true);
     try {
-      if (profileUser?.id) {
-        localStorage.setItem(`mf_avatar_${profileUser.id}`, trimmed);
-      }
+      safeCacheAvatar(profileUser?.id, trimmed);
       const res = await authApi.updateAvatar(trimmed);
       const updatedUser = res.data?.data;
       if (updatedUser) {

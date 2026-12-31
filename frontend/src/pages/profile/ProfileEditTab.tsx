@@ -1,9 +1,11 @@
+import { Link } from 'react-router-dom';
 import { getInitials, getMediaUrl } from '@/utils';
 import { Save, UploadCloud, Sparkles, Trash2, Crop, Eye } from 'lucide-react';
 import type { ProfileContext } from './useProfile';
 
 export default function ProfileEditTab({ ctx }: { ctx: ProfileContext }) {
   const {
+    isSeller,
     activeTab,
     setActiveTab,
     name,
@@ -44,6 +46,20 @@ export default function ProfileEditTab({ ctx }: { ctx: ProfileContext }) {
           </div>
 
           <form onSubmit={handleProfileSubmit} className="space-y-6">
+            {!isSeller && (
+              <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-indigo-900 dark:text-indigo-200">
+                <span>
+                  Public Display Name, Hourly Rate, and Freelancer Bio apply to Seller accounts.
+                </span>
+                <Link
+                  to="/seller-studio"
+                  className="font-bold text-primary-600 dark:text-primary-400 hover:underline shrink-0"
+                >
+                  Activate Seller Studio &rarr;
+                </Link>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label className="label">Full Legal Name</label>
@@ -61,8 +77,9 @@ export default function ProfileEditTab({ ctx }: { ctx: ProfileContext }) {
                 <input
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="input text-sm"
-                  placeholder="e.g. Alex Morgan (Fullstack Pro)"
+                  disabled={!isSeller}
+                  className="input text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                  placeholder={isSeller ? 'e.g. Alex Morgan (Fullstack Pro)' : 'Activate Seller Studio to set display name'}
                 />
                 <p className="text-[11px] text-fg-muted mt-1">Shown to clients on your services and reviews.</p>
               </div>
@@ -87,8 +104,9 @@ export default function ProfileEditTab({ ctx }: { ctx: ProfileContext }) {
                   max={500}
                   value={hourlyRate}
                   onChange={(e) => setHourlyRate(e.target.value ? Number(e.target.value) : '')}
-                  className="input text-sm"
-                  placeholder="e.g. 75"
+                  disabled={!isSeller}
+                  className="input text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                  placeholder={isSeller ? 'e.g. 75' : 'Seller accounts only'}
                 />
               </div>
             </div>
@@ -177,6 +195,7 @@ export default function ProfileEditTab({ ctx }: { ctx: ProfileContext }) {
                   {avatarUrl && (
                     <button
                       type="button"
+                      aria-label="Clear profile picture"
                       onClick={() => setAvatarUrl('')}
                       className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors border border-transparent hover:border-red-200 dark:hover:border-red-800/40"
                       title="Clear picture"
@@ -216,9 +235,14 @@ export default function ProfileEditTab({ ctx }: { ctx: ProfileContext }) {
               <textarea
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
+                disabled={!isSeller}
                 rows={5}
-                className="input text-sm"
-                placeholder="Highlight your technical background, industry experience, key tools, and communication style..."
+                className="input text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                placeholder={
+                  isSeller
+                    ? 'Highlight your technical background, industry experience, key tools, and communication style...'
+                    : 'Activate Seller Studio to publish a public freelancer biography.'
+                }
               />
             </div>
 

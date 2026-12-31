@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { jobsApi, metadataApi } from '@/api';
 import { useAuthStore, useUIStore } from '@/store';
+import { useDebounce } from '@/hooks/useDebounce';
 import { formatPrice, formatDate } from '@/utils';
 import type { JobPost, Category } from '@/types';
 import {
@@ -24,6 +25,7 @@ export default function JobBoardPage() {
   const { openModal } = useUIStore();
 
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebounce(keyword, 300);
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(undefined);
   const [budgetType, setBudgetType] = useState<string>('ALL');
   const [experienceLevel, setExperienceLevel] = useState<string>('ALL');
@@ -37,10 +39,10 @@ export default function JobBoardPage() {
 
   // Jobs
   const { data: jobsData, isLoading, isError: isJobsError, refetch: refetchJobs } = useQuery({
-    queryKey: ['jobs', keyword, selectedCategory, budgetType, experienceLevel],
+    queryKey: ['jobs', debouncedKeyword, selectedCategory, budgetType, experienceLevel],
     queryFn: () =>
       jobsApi.getAll({
-        keyword: keyword.trim() || undefined,
+        keyword: debouncedKeyword.trim() || undefined,
         categoryId: selectedCategory,
         budgetType: budgetType !== 'ALL' ? budgetType : undefined,
         experienceLevel: experienceLevel !== 'ALL' ? experienceLevel : undefined,
@@ -100,6 +102,7 @@ export default function JobBoardPage() {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted" size={18} />
           <input
             type="text"
+            aria-label="Search open jobs by role, tech stack, or keyword"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="Search by role, required tech stack, or keyword (e.g. React, Spring Boot, Figma, Flutter)..."
@@ -112,6 +115,7 @@ export default function JobBoardPage() {
           <div className="flex flex-wrap items-center gap-2">
             {/* Category Filter */}
             <select
+              aria-label="Filter jobs by category"
               value={selectedCategory || ''}
               onChange={(e) => setSelectedCategory(e.target.value ? Number(e.target.value) : undefined)}
               className="px-3 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-fg bg-surface-muted hover:bg-surface dark:hover:bg-slate-700 transition-colors focus:ring-2 focus:ring-primary-500"
@@ -129,6 +133,7 @@ export default function JobBoardPage() {
               {['ALL', 'FIXED_PRICE', 'HOURLY'].map((type) => (
                 <button type="button"
                   key={type}
+                  aria-pressed={budgetType === type}
                   onClick={() => setBudgetType(type)}
                   className={`px-3 py-1 rounded-lg transition-all ${
                     budgetType === type
@@ -143,6 +148,7 @@ export default function JobBoardPage() {
 
             {/* Experience Level */}
             <select
+              aria-label="Filter jobs by experience level"
               value={experienceLevel}
               onChange={(e) => setExperienceLevel(e.target.value)}
               className="px-3 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-fg bg-surface-muted hover:bg-surface dark:hover:bg-slate-700 transition-colors focus:ring-2 focus:ring-primary-500"

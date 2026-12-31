@@ -34,6 +34,7 @@ export default function CustomOfferModal({ ctx }: { ctx: MessagesContext }) {
                 </div>
               </div>
               <button type="button"
+                aria-label="Close custom offer modal"
                 onClick={() => setIsOfferModalOpen(false)}
                 className="p-1 rounded-lg hover:bg-surface-muted text-fg-muted hover:text-fg"
               >

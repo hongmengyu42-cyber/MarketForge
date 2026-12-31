@@ -3,24 +3,6 @@
   "project": "mobile-375",
   "theme": "light",
   "url": "http://127.0.0.1:4173/orders/1006",
-  "violationCount": 1,
-  "violations": [
-    {
-      "id": "color-contrast",
-      "impact": "serious",
-      "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 3,
-      "targets": [
-        [
-          ".dark\\:bg-primary-950"
-        ],
-        [
-          ".uppercase.tracking-wider.text-primary-600"
-        ],
-        [
-          ".border-primary-600 > span:nth-child(2)"
-        ]
-      ]
-    }
-  ]
+  "violationCount": 0,
+  "violations": []
 }

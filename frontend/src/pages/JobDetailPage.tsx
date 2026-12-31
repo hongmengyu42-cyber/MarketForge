@@ -53,8 +53,9 @@ export default function JobDetailPage() {
 
   const job: JobPost | undefined = jobData?.data?.data;
 
-  // If user is client who posted, fetch incoming proposals
-  const isClientOwner = user?.id === job?.client?.id || user?.isAdmin;
+  // If user is client who posted, fetch incoming proposals (strictly guard undefined IDs when logged out)
+  const isClientOwner =
+    Boolean(user?.id && job?.client?.id && user.id === job.client.id) || Boolean(user?.isAdmin);
   const isFreelancer = isAuthenticated && !isClientOwner;
 
   const { data: proposalsData } = useQuery({
@@ -232,6 +233,7 @@ export default function JobDetailPage() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button type="button"
+            aria-label="Back to job board"
             onClick={() => navigate('/jobs')}
             className="p-2 text-fg-muted hover:text-fg hover:bg-surface-muted rounded-xl transition-colors"
           >

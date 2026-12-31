@@ -201,7 +201,7 @@ export default function OrdersPage() {
 
                   <div className="flex items-center gap-2">
                     <span className={`badge ${getStatusColor(order.status)} font-semibold text-xs uppercase px-2.5 py-0.5 rounded-full`}>
-                      {order.status.replace('_', ' ')}
+                      {order.status.replace(/_/g, ' ')}
                     </span>
                   </div>
                 </div>
@@ -328,7 +328,7 @@ export default function OrdersPage() {
           <div className="modal-content max-w-lg" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-bold text-lg">Deliver Work for #{deliverModalOrder.orderNumber}</h3>
-              <button type="button" onClick={() => setDeliverModalOrder(null)}><X size={20} /></button>
+              <button type="button" aria-label="Close delivery modal" onClick={() => setDeliverModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>
@@ -375,7 +375,7 @@ export default function OrdersPage() {
           <div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-bold text-lg">Review Your Experience</h3>
-              <button type="button" onClick={() => setReviewModalOrder(null)}><X size={20} /></button>
+              <button type="button" aria-label="Close review modal" onClick={() => setReviewModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>
@@ -385,6 +385,8 @@ export default function OrdersPage() {
                     <button
                       key={star}
                       type="button"
+                      aria-label={`Rate ${star} out of 5 stars`}
+                      aria-pressed={reviewRating === star}
                       onClick={() => setReviewRating(star)}
                       className="p-1 hover:scale-110 transition-transform"
                     >
@@ -436,7 +438,7 @@ export default function OrdersPage() {
               <h3 className="font-bold text-lg text-red-600 flex items-center gap-2">
                 <AlertTriangle size={20} /> Open Dispute for Order #{disputeModalOrder.orderNumber}
               </h3>
-              <button type="button" onClick={() => setDisputeModalOrder(null)}><X size={20} /></button>
+              <button type="button" aria-label="Close dispute modal" onClick={() => setDisputeModalOrder(null)}><X size={20} /></button>
             </div>
             <div className="modal-body space-y-4">
               <div>

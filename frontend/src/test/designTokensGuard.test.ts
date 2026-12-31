@@ -43,6 +43,7 @@ const MIGRATED_TOKEN_FILES: string[] = [
   'pages/JobDetailPage.tsx',
   'pages/ListingDetailPage.tsx',
   'pages/MessagesPage.tsx',
+  'pages/NotFoundPage.tsx',
   'pages/messages/ConversationList.tsx',
   'pages/messages/CustomOfferModal.tsx',
   'pages/messages/useMessages.ts',
@@ -91,6 +92,7 @@ const INVALID_TAILWIND_V3_PATTERNS: Array<{ name: string; regex: RegExp }> = [
 const RAW_COLOR_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   { name: 'bg-white (solid/opaque)', regex: /(?<![a-zA-Z0-9_-])bg-white(?!\/(?:5|10|15|20|25|30)\b)(?![a-zA-Z0-9_-])/g },
   { name: 'bg-gray-*', regex: /(?<![a-zA-Z0-9_-])bg-gray-\d+(?:\/\d+)?(?![a-zA-Z0-9_-])/g },
+  { name: 'from-gray-*', regex: /(?<![a-zA-Z0-9_-])from-gray-\d+(?:\/\d+)?(?![a-zA-Z0-9_-])/g },
   { name: 'text-gray-*', regex: /(?<![a-zA-Z0-9_-])text-gray-\d+(?:\/\d+)?(?![a-zA-Z0-9_-])/g },
 ];
 

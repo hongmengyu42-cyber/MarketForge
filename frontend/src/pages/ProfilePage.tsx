@@ -65,9 +65,11 @@ export default function ProfilePage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 -mt-20 sm:-mt-24 mb-6">
             {/* Avatar Section with Pulse Status */}
             <div className="relative group self-center sm:self-auto">
-              <div
+              <button
+                type="button"
+                aria-label="View profile picture"
                 onClick={() => setIsViewerOpen(true)}
-                className="w-32 h-32 sm:w-40 sm:h-40 rounded-full ring-4 ring-white dark:ring-slate-900 shadow-2xl overflow-hidden bg-surface flex items-center justify-center cursor-pointer relative"
+                className="w-32 h-32 sm:w-40 sm:h-40 rounded-full ring-4 ring-white dark:ring-slate-900 shadow-2xl overflow-hidden bg-surface flex items-center justify-center cursor-pointer relative focus:outline-none focus:ring-4 focus:ring-primary-500"
                 title="Click to view full photo"
               >
                 {heroAvatarToRender ? (
@@ -94,7 +96,7 @@ export default function ProfilePage() {
                   <Eye size={26} className="drop-shadow" />
                   <span className="text-xs font-semibold drop-shadow">View Photo</span>
                 </div>
-              </div>
+              </button>
 
               {/* Live Active Online Status Dot */}
               <div
@@ -105,6 +107,7 @@ export default function ProfilePage() {
               {/* Camera Edit Badge */}
               <button
                 type="button"
+                aria-label="Change or crop profile picture"
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedPreset(null);

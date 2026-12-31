@@ -86,7 +86,9 @@ class WebSocketService {
 
       this.client.onConnect = () => {
         this.setConnected(true);
-        console.log('⚡ [WebSocket] Connected to MarketForge STOMP Broker via Native WebSocket');
+        if (import.meta.env.DEV) {
+          console.log('⚡ [WebSocket] Connected to MarketForge STOMP Broker via Native WebSocket');
+        }
 
         // Re-subscribe all registered listeners
         this.subscribers.forEach((_, destination) => {

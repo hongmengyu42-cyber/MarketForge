@@ -125,7 +125,7 @@ export default function WalletPage() {
           <div className="bg-surface rounded-2xl border border-border-subtle p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
             <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-50 dark:bg-emerald-950/20 rounded-bl-full pointer-events-none -mr-4 -mt-4 opacity-50" />
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold tracking-wider uppercase text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-200/40 dark:border-emerald-800/40">
+              <span className="text-xs font-bold tracking-wider uppercase text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-200/40 dark:border-emerald-800/40">
                 Available to Payout
               </span>
               <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
@@ -144,7 +144,7 @@ export default function WalletPage() {
           <div className="bg-surface rounded-2xl border border-border-subtle p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
             <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 dark:bg-blue-950/20 rounded-bl-full pointer-events-none -mr-4 -mt-4 opacity-50" />
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold tracking-wider uppercase text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-md border border-blue-200/40 dark:border-blue-800/40">
+              <span className="text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-md border border-blue-200/40 dark:border-blue-800/40">
                 Pending Clearance
               </span>
               <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 flex items-center justify-center">
@@ -245,6 +245,7 @@ export default function WalletPage() {
                 <Search className="w-4 h-4 text-fg-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
+                  aria-label="Search wallet transactions"
                   placeholder="Search order or title..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -315,7 +316,7 @@ export default function WalletPage() {
                           {tx.orderId != null && tx.orderNumber ? (
                             <Link
                               to={`/orders/${tx.orderId}`}
-                              className="text-xs text-primary-600 hover:text-primary-700 flex items-center gap-1 mt-0.5"
+                              className="text-xs text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 flex items-center gap-1 mt-0.5"
                             >
                               Order #{tx.orderNumber} <ExternalLink className="w-3 h-3" />
                             </Link>

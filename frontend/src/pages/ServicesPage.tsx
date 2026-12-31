@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { listingsApi, metadataApi, favoritesApi } from '@/api';
 import { formatPrice, getInitials, getMediaUrl, parseUsdInputToCentsStrict } from '@/utils';
 import { useAuthStore, useUIStore } from '@/store';
+import { useDebounce } from '@/hooks/useDebounce';
 import {
   Search,
   Star,
@@ -29,6 +30,7 @@ export default function ServicesPage() {
 
   // Search & Filter States
   const [search, setSearch] = useState(searchParams.get('q') || '');
+  const debouncedSearch = useDebounce(search, 300);
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
   const [sortBy, setSortBy] = useState('created_at');
   const [minPrice, setMinPrice] = useState<number | ''>('');
@@ -48,10 +50,10 @@ export default function ServicesPage() {
 
   // Listings Query
   const { data: listingsData, isLoading, isError: isListingsError, refetch: refetchListings } = useQuery({
-    queryKey: ['listings', search, selectedCategory, sortBy, minPrice, maxPrice, deliveryDays, minRating],
+    queryKey: ['listings', debouncedSearch, selectedCategory, sortBy, minPrice, maxPrice, deliveryDays, minRating],
     queryFn: () =>
       listingsApi.getAll({
-        search: search || undefined,
+        search: debouncedSearch.trim() || undefined,
         category: selectedCategory || undefined,
         sort: sortBy,
         minPrice: minPrice !== '' ? (() => { try { return parseUsdInputToCentsStrict(minPrice); } catch { return undefined; } })() : undefined,
@@ -78,6 +80,7 @@ export default function ServicesPage() {
       const isSaved = res.data?.data?.favorited;
       queryClient.invalidateQueries({ queryKey: ['favorite-ids'] });
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      queryClient.invalidateQueries({ queryKey: ['saved-services'] });
       toast.success(isSaved ? 'Saved to your Wishlist!' : 'Removed from Wishlist');
     },
     onError: () => {
@@ -140,34 +143,40 @@ export default function ServicesPage() {
 
           {/* Search Box */}
           <div className="mt-7 max-w-2xl">
-            <div
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                refetchListings();
+                document.getElementById('services-catalog')?.scrollIntoView?.({ behavior: 'smooth' });
+              }}
               className="relative rounded-2xl bg-surface border border-slate-200 dark:border-slate-800 transition-all duration-200"
               style={{ boxShadow: '0 8px 30px rgba(99,102,241,0.08), 0 1px 3px rgba(0,0,0,0.04)' }}
             >
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
               <input
+                aria-label="Search services, skills, or sellers"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search services, skills, or sellers (e.g. React, UI/UX, Python)..."
-                className="w-full pl-11 pr-28 py-3.5 rounded-2xl text-slate-800 dark:text-slate-100 bg-transparent border-0 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 placeholder-slate-400 dark:placeholder-slate-500 transition-all"
+                className="w-full pl-11 pr-36 py-3.5 rounded-2xl text-slate-800 dark:text-slate-100 bg-transparent border-0 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 placeholder-slate-400 dark:placeholder-slate-500 transition-all"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-24 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-1 cursor-pointer font-medium"
+                  className="absolute right-24 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 px-1.5 py-1 cursor-pointer font-medium"
                 >
                   Clear
                 </button>
               )}
               <button
-                type="button"
+                type="submit"
                 className="absolute right-1.5 top-1/2 -translate-y-1/2 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all duration-200 cursor-pointer shadow-sm hover:shadow hover:opacity-95 active:scale-[0.98]"
                 style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' }}
               >
                 Search
               </button>
-            </div>
+            </form>
 
             {/* Popular tags */}
             <div className="flex flex-wrap items-center gap-2 mt-3.5">
@@ -262,6 +271,7 @@ export default function ServicesPage() {
             <div className="flex items-center gap-2">
               <span className="text-xs text-fg-muted font-medium">Sort:</span>
               <select
+                aria-label="Sort services"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="text-xs bg-surface border border-border-subtle text-slate-800 dark:text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-500"
@@ -276,6 +286,8 @@ export default function ServicesPage() {
             {/* View Mode Switcher */}
             <div className="flex items-center bg-surface-muted p-0.5 rounded-lg border border-border-subtle">
               <button type="button"
+                aria-label="Grid view"
+                aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                   viewMode === 'grid' ? 'bg-surface text-primary-600 dark:text-primary-400 shadow-sm' : 'text-fg-muted hover:text-fg'
@@ -285,6 +297,8 @@ export default function ServicesPage() {
                 <LayoutGrid size={15} />
               </button>
               <button type="button"
+                aria-label="List view"
+                aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                   viewMode === 'list' ? 'bg-surface text-primary-600 dark:text-primary-400 shadow-sm' : 'text-fg-muted hover:text-fg'
@@ -307,6 +321,7 @@ export default function ServicesPage() {
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
+                    aria-label="Minimum budget in USD"
                     placeholder="Min"
                     value={minPrice}
                     onChange={(e) => setMinPrice(e.target.value ? Number(e.target.value) : '')}
@@ -316,6 +331,7 @@ export default function ServicesPage() {
                   <span className="text-fg-muted text-xs">to</span>
                   <input
                     type="number"
+                    aria-label="Maximum budget in USD"
                     placeholder="Max"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value ? Number(e.target.value) : '')}
@@ -420,11 +436,29 @@ export default function ServicesPage() {
               const isSaved = favoriteSet.has(listing.id);
 
               return (
-                <Link
+                <div
                   key={listing.id}
-                  to={`/listings/${listing.slug}`}
-                  className="group bg-surface rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 dark:hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/8 dark:hover:shadow-indigo-500/10"
+                  className="group relative bg-surface rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 dark:hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/8 dark:hover:shadow-indigo-500/10"
                 >
+                  {/* Favorite Button (sibling of Link so no button is nested inside an anchor) */}
+                  <button
+                    type="button"
+                    aria-label={isSaved ? `Remove ${listing.title} from wishlist` : `Save ${listing.title} to wishlist`}
+                    aria-pressed={isSaved}
+                    onClick={(e) => handleToggleFavorite(e, listing.id)}
+                    className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-surface dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer z-10 active:scale-90"
+                    title={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+                  >
+                    <Heart
+                      size={14}
+                      className={isSaved ? 'fill-red-500 text-red-500' : ''}
+                    />
+                  </button>
+
+                  <Link
+                    to={`/listings/${listing.slug}`}
+                    className="flex flex-col flex-1"
+                  >
                   {/* Thumbnail Container */}
                   <div className="relative aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     <img
@@ -436,18 +470,6 @@ export default function ServicesPage() {
                     
                     {/* Dark subtle overlay on image bottom to make badge pop */}
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-black/10 pointer-events-none" />
-
-                    {/* Favorite Button */}
-                    <button type="button"
-                      onClick={(e) => handleToggleFavorite(e, listing.id)}
-                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-surface dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer z-10 active:scale-90"
-                      title={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
-                    >
-                      <Heart
-                        size={14}
-                        className={isSaved ? 'fill-red-500 text-red-500' : ''}
-                      />
-                    </button>
 
                     {/* Category Pill */}
                     {listing.category && (
@@ -520,7 +542,8 @@ export default function ServicesPage() {
                       </div>
                     </div>
                   </div>
-                </Link>
+                  </Link>
+                </div>
               );
             })}
           </div>
@@ -534,26 +557,33 @@ export default function ServicesPage() {
               const isSaved = favoriteSet.has(listing.id);
 
               return (
-                <Link
+                <div
                   key={listing.id}
-                  to={`/listings/${listing.slug}`}
-                  className="group bg-surface rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col sm:flex-row transition-all duration-300 hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-500/50"
+                  className="group relative bg-surface rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-500/50"
                 >
+                  <button
+                    type="button"
+                    aria-label={isSaved ? `Remove ${listing.title} from wishlist` : `Save ${listing.title} to wishlist`}
+                    aria-pressed={isSaved}
+                    onClick={(e) => handleToggleFavorite(e, listing.id)}
+                    className="absolute top-2.5 right-2.5 sm:right-auto sm:left-[13.5rem] w-8 h-8 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-surface dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer z-10 active:scale-90"
+                    title={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+                  >
+                    <Heart
+                      size={14}
+                      className={isSaved ? 'fill-red-500 text-red-500' : ''}
+                    />
+                  </button>
+                  <Link
+                    to={`/listings/${listing.slug}`}
+                    className="flex flex-col sm:flex-row"
+                  >
                   <div className="sm:w-64 h-48 sm:h-auto relative bg-slate-100 dark:bg-slate-800 shrink-0 overflow-hidden">
                     <img
                       src={primaryImage}
                       alt={listing.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <button type="button"
-                      onClick={(e) => handleToggleFavorite(e, listing.id)}
-                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-slate-400 dark:text-slate-400 hover:text-red-500 hover:bg-surface dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer z-10 active:scale-90"
-                    >
-                      <Heart
-                        size={14}
-                        className={isSaved ? 'fill-red-500 text-red-500' : ''}
-                      />
-                    </button>
                     {listing.category && (
                       <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-md text-[11px] font-semibold text-white/95 border border-white/10 shadow-sm">
                         {listing.category.name}
@@ -617,7 +647,8 @@ export default function ServicesPage() {
                       </div>
                     </div>
                   </div>
-                </Link>
+                  </Link>
+                </div>
               );
             })}
           </div>

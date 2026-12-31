@@ -268,7 +268,7 @@ export default function HomePage() {
               {['React', 'Next.js', 'Laravel', 'Figma', 'Shopify', 'WordPress'].map((tech) => (
                 <span
                   key={tech}
-                  className="text-slate-500 font-semibold hover:text-indigo-600 transition-colors cursor-default"
+                  className="text-fg-muted font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-default"
                 >
                   {tech}
                 </span>
@@ -279,7 +279,7 @@ export default function HomePage() {
               onClick={() => {
                 document.getElementById('featured-services')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors py-1 cursor-pointer group"
+              className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors py-1 cursor-pointer group"
             >
               <span>Explore Marketplace</span>
               <ChevronDown size={14} className="group-hover:translate-y-0.5 transition-transform" />
@@ -470,12 +470,22 @@ export default function HomePage() {
                 Get Started Now
               </button>
             )}
-            <Link
-              to="/jobs/new"
-              className="font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 px-7 py-3 rounded-xl transition-all cursor-pointer"
-            >
-              Post a Job
-            </Link>
+            {isAuthenticated ? (
+              <Link
+                to="/jobs/new"
+                className="font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 px-7 py-3 rounded-xl transition-all cursor-pointer"
+              >
+                Post a Job
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openModal('auth', { mode: 'login' })}
+                className="font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 px-7 py-3 rounded-xl transition-all cursor-pointer"
+              >
+                Post a Job
+              </button>
+            )}
           </div>
         </div>
       </section>

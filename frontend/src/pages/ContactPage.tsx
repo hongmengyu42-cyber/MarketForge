@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Mail, MessageSquare, Shield, Clock, Send, CheckCircle2, HelpCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -10,6 +10,15 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const submitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current) {
+        clearTimeout(submitTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,7 +29,7 @@ export default function ContactPage() {
 
     setIsSubmitting(true);
     // Simulate API dispatch
-    setTimeout(() => {
+    submitTimerRef.current = setTimeout(() => {
       setIsSubmitting(false);
       setIsSubmitted(true);
       toast.success('Your message has been sent! Our team will reply shortly.');
@@ -133,7 +142,7 @@ export default function ContactPage() {
                 </div>
                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Message Received!</h3>
                 <p className="text-slate-500 dark:text-slate-400 text-sm max-w-md mx-auto">
-                  Thank you for reaching out, <span className="font-semibold text-slate-800 dark:text-slate-200">{name}</span>. A support agent has been assigned to ticket and will follow up with you at <span className="font-semibold text-slate-800 dark:text-slate-200">{email}</span>.
+                  Thank you for reaching out, <span className="font-semibold text-slate-800 dark:text-slate-200">{name}</span>. A support agent has been assigned to your ticket and will follow up with you at <span className="font-semibold text-slate-800 dark:text-slate-200">{email}</span>.
                 </p>
                 <div className="pt-4">
                   <button

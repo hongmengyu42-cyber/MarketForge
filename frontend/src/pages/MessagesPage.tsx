@@ -161,7 +161,7 @@ export default function MessagesPage() {
                           ? 'bg-emerald-500 text-white'
                           : offer.status === 'declined'
                           ? 'bg-red-500 text-white'
-                          : 'bg-amber-400 text-fg'
+                          : 'bg-amber-400 text-slate-950'
                       }`}
                     >
                       {offer.status}
@@ -202,7 +202,7 @@ export default function MessagesPage() {
                         type="button"
                         onClick={() => acceptOfferMutation.mutate(offer.id)}
                         disabled={acceptOfferMutation.isPending || declineOfferMutation.isPending}
-                        className="btn-primary flex-1 py-2 text-xs font-bold bg-emerald-500 hover:bg-emerald-600 border-none shadow-md flex items-center justify-center gap-1.5"
+                        className="btn-primary flex-1 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 border-none shadow-md flex items-center justify-center gap-1.5"
                       >
                         <CheckCircle2 size={15} />
                         <span>{acceptOfferMutation.isPending ? 'Starting Order...' : 'Accept & Start Project'}</span>
@@ -318,6 +318,7 @@ export default function MessagesPage() {
             {/* Bottom Message Input Bar */}
             <form onSubmit={handleSendMessage} className="p-3 sm:p-4 border-t border-border-subtle bg-surface flex items-end gap-2">
               <textarea
+                aria-label="Type your message"
                 value={messageInput}
                 onChange={handleInputChange}
                 onKeyDown={(e) => {
@@ -333,6 +334,7 @@ export default function MessagesPage() {
 
               <button
                 type="submit"
+                aria-label="Send message"
                 disabled={!messageInput.trim() || sendMessageMutation.isPending}
                 className="btn-primary p-2.5 rounded-2xl flex-shrink-0 shadow-md active:scale-95 disabled:opacity-40 transition-transform"
                 title="Send message"

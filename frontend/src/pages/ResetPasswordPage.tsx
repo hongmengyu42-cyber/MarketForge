@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
               <div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3.5 w-4 h-4 text-slate-400" />
-                  <input type={showPw ? 'text' : 'password'} required value={password}
+                  <input type={showPw ? 'text' : 'password'} required aria-label="New password" value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="New password"
                     className="w-full pl-10 pr-10 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
               {/* Confirm */}
               <div className="relative">
                 <Lock className="absolute left-3 top-3.5 w-4 h-4 text-slate-400" />
-                <input type={showPw ? 'text' : 'password'} required value={confirm}
+                <input type={showPw ? 'text' : 'password'} required aria-label="Confirm new password" value={confirm}
                   onChange={e => setConfirm(e.target.value)}
                   placeholder="Confirm new password"
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />

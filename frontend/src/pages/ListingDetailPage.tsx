@@ -162,7 +162,7 @@ export default function ListingDetailPage() {
                   {listing.seller?.displayName || listing.seller?.name}
                 </span>
                 {featureFlags.topRatedAutoPromotionEnabled && listing.seller?.isTopRated && (
-                  <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-sm border border-amber-300 dark:text-amber-300 dark:border-amber-800/40">
+                  <span className="font-bold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-sm border border-amber-300 dark:border-amber-500/60">
                     <Trophy size={10} className="fill-amber-950" /> Top Rated
                   </span>
                 )}
@@ -313,9 +313,11 @@ export default function ListingDetailPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="avatar w-7 h-7 text-[10px]">
-                          {getInitials(rev.reviewer?.name || 'U')}
+                          {getInitials(rev.reviewerName || rev.reviewer?.name || 'Verified Client')}
                         </div>
-                        <span className="text-sm font-semibold text-fg">{rev.reviewer?.name}</span>
+                        <span className="text-sm font-semibold text-fg">
+                          {rev.reviewerName || rev.reviewer?.name || 'Verified Client'}
+                        </span>
                       </div>
                       <span className="text-xs text-fg-muted">{formatDate(rev.createdAt)}</span>
                     </div>

@@ -1,5 +1,5 @@
 import { formatDate, getInitials } from '@/utils';
-import { Clock, Star, Lock, Unlock, ThumbsUp, MessageCircle } from 'lucide-react';
+import { Clock, Star, Lock, Unlock, ThumbsUp, ThumbsDown, MessageCircle } from 'lucide-react';
 import type { OrderWorkspaceContext } from './useOrderWorkspace';
 
 export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext }) {
@@ -36,7 +36,7 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
                     </span>
                   </div>
                   <h3 className="text-lg font-bold text-fg mt-1">
-                    {isBuyer ? `Rate Freelancer ${order.seller.name}` : `Rate Client ${order.buyer.name}`}
+                    {isBuyer ? `Rate Freelancer ${order.seller?.name || 'Freelancer'}` : `Rate Client ${order.buyer?.name || 'Client'}`}
                   </h3>
                   <p className="text-xs text-fg-muted mt-1 max-w-xl">
                     Leave your honest feedback on {isBuyer ? 'Quality, Communication, and Punctuality' : 'Clarity and Collaboration'}. Feedback remains sealed and hidden until both parties review or 14 days elapse, preventing retaliatory scores.
@@ -64,7 +64,7 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
                   <div>
                     <h3 className="text-base font-bold text-fg flex items-center gap-2">
                       <span>Double-Blind Feedback Sealed</span>
-                      <span className="badge-amber text-[10px] px-2 py-0.5 rounded-full">Encrypted in Escrow</span>
+                      <span className="badge-yellow text-[10px] px-2 py-0.5 rounded-full">Encrypted in Escrow</span>
                     </h3>
                     <p className="text-xs text-fg-muted">
                       Your feedback is securely recorded. Neither party can view each other's rating until both complete their review.
@@ -100,7 +100,7 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
                   </div>
                   <div>
                     <p className="text-xs font-bold text-fg">
-                      {isBuyer ? `${order.seller.name}'s Review` : `${order.buyer.name}'s Review`}
+                      {isBuyer ? `${order.seller?.name || 'Freelancer'}'s Review` : `${order.buyer?.name || 'Client'}'s Review`}
                     </p>
                     <p className="text-[11px] text-fg-muted">Awaiting submission (or auto-reveal timeout)</p>
                   </div>
@@ -135,9 +135,15 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
                   </div>
 
                   {reviewStatus.myReview.wouldRecommend !== undefined && (
-                    <span className="text-xs text-emerald-700 bg-emerald-100 font-medium px-2 py-0.5 rounded-full flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300">
-                      <ThumbsUp size={12} /> {reviewStatus.myReview.wouldRecommend ? 'Recommended' : 'Not Recommended'}
-                    </span>
+                    reviewStatus.myReview.wouldRecommend ? (
+                      <span className="text-xs text-emerald-700 bg-emerald-100 font-medium px-2 py-0.5 rounded-full flex items-center gap-1 dark:bg-emerald-950/35 dark:text-emerald-300">
+                        <ThumbsUp size={12} /> Recommended
+                      </span>
+                    ) : (
+                      <span className="text-xs text-rose-700 bg-rose-100 font-medium px-2 py-0.5 rounded-full flex items-center gap-1 dark:bg-rose-950/35 dark:text-rose-300">
+                        <ThumbsDown size={12} /> Not Recommended
+                      </span>
+                    )
                   )}
                 </div>
 
@@ -177,10 +183,10 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-950/70 dark:text-primary-300 font-bold flex items-center justify-center text-xs">
-                          {getInitials(order.buyer.name)}
+                          {getInitials(order.buyer?.name)}
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-fg">{order.buyer.name} (Client)</p>
+                          <p className="text-xs font-bold text-fg">{order.buyer?.name || 'Client'} (Client)</p>
                           <p className="text-[10px] text-fg-muted">Reviewed Freelancer</p>
                         </div>
                       </div>
@@ -249,7 +255,7 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
                           {/* Seller Response */}
                           {r.sellerResponse ? (
                             <div className="bg-primary-50/70 dark:bg-primary-950/40 p-3 rounded-xl border border-primary-100 dark:border-primary-800/50 text-xs">
-                              <span className="font-bold text-primary-900 dark:text-primary-200 block mb-0.5">Response from {order.seller.name}:</span>
+                              <span className="font-bold text-primary-900 dark:text-primary-200 block mb-0.5">Response from {order.seller?.name || 'Freelancer'}:</span>
                               <p className="text-primary-800 dark:text-primary-300 italic">"{r.sellerResponse}"</p>
                             </div>
                           ) : isSeller && (
@@ -301,10 +307,10 @@ export default function OrderReviewsSection({ ws }: { ws: OrderWorkspaceContext 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs dark:bg-indigo-950/35 dark:text-indigo-300">
-                          {getInitials(order.seller.name)}
+                          {getInitials(order.seller?.name)}
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-fg">{order.seller.name} (Freelancer)</p>
+                          <p className="text-xs font-bold text-fg">{order.seller?.name || 'Freelancer'} (Freelancer)</p>
                           <p className="text-[10px] text-fg-muted">Reviewed Client</p>
                         </div>
                       </div>

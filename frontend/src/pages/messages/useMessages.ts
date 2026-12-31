@@ -42,8 +42,26 @@ export function useMessages() {
   } | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [wsConnected, setWsConnected] = useState<boolean>(() => Boolean(wsService.isConnected?.()));
 
-  // 1. Fetch Conversations list
+  useEffect(() => {
+    if (typeof wsService.onConnectionChange !== 'function') return;
+    let wasConnected = Boolean(wsService.isConnected?.());
+    const unsub = wsService.onConnectionChange((connected) => {
+      setWsConnected(connected);
+      if (connected && !wasConnected) {
+        queryClient.invalidateQueries({ queryKey: ['conversations'] });
+        if (activeConversationId) {
+          queryClient.invalidateQueries({ queryKey: ['messages', activeConversationId] });
+          queryClient.invalidateQueries({ queryKey: ['custom-offers', activeConversationId] });
+        }
+      }
+      wasConnected = connected;
+    });
+    return unsub;
+  }, [queryClient, activeConversationId]);
+
+  // 1. Fetch Conversations list (fallback poll only when WebSocket is disconnected)
   const {
     data: conversationsData,
     isLoading: isConversationsLoading,
@@ -52,7 +70,8 @@ export function useMessages() {
   } = useQuery({
     queryKey: ['conversations'],
     queryFn: () => messagingApi.getConversations(),
-    refetchInterval: 5000,
+    refetchInterval: wsConnected ? false : 8000,
+    refetchOnWindowFocus: true,
   });
 
   const conversations: Conversation[] = conversationsData?.data?.data || [];
@@ -89,7 +108,7 @@ export function useMessages() {
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId);
 
-  // 2. Fetch Messages for active conversation
+  // 2. Fetch Messages for active conversation (streamed via STOMP when connected; fallback poll only when disconnected)
   const {
     data: messagesData,
     isLoading: isMessagesLoading,
@@ -98,7 +117,8 @@ export function useMessages() {
     queryKey: ['messages', activeConversationId],
     queryFn: () => (activeConversationId ? messagingApi.getMessages(activeConversationId) : null),
     enabled: !!activeConversationId,
-    refetchInterval: 3000,
+    refetchInterval: wsConnected ? false : 5000,
+    refetchOnWindowFocus: true,
   });
 
   const messages: Message[] = messagesData?.data?.data || [];
@@ -108,7 +128,8 @@ export function useMessages() {
     queryKey: ['custom-offers', activeConversationId],
     queryFn: () => (activeConversationId ? messagingApi.getCustomOffers(activeConversationId) : null),
     enabled: !!activeConversationId,
-    refetchInterval: 5000,
+    refetchInterval: wsConnected ? false : 8000,
+    refetchOnWindowFocus: true,
   });
 
   const offers: CustomOffer[] = offersData?.data?.data || [];

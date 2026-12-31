@@ -158,6 +158,7 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                         <span className="truncate max-w-[200px]">{url}</span>
                         <button
                           type="button"
+                          aria-label={`Remove attachment ${idx + 1}`}
                           onClick={() => handleRemoveAttachment(idx)}
                           className="text-red-500 hover:text-red-700 font-bold"
                         >
@@ -281,7 +282,7 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                 <Star size={32} className="fill-amber-500" />
               </div>
               <h3 className="text-xl font-bold text-fg">
-                {isBuyer ? `Rate Freelancer ${order.seller.name}` : `Rate Client ${order.buyer.name}`}
+                {isBuyer ? `Rate Freelancer ${order.seller?.name || 'Freelancer'}` : `Rate Client ${order.buyer?.name || 'Client'}`}
               </h3>
               <p className="text-xs text-fg-muted max-w-md mx-auto">
                 Double-blind feedback ensures fair, unbiased reviews that build long-term reputation.
@@ -292,7 +293,7 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
             <div className="p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-2xl flex items-start gap-3 text-xs text-indigo-900 dark:bg-indigo-950/35 dark:text-indigo-300 dark:border-indigo-800/40">
               <Lock size={16} className="text-indigo-600 shrink-0 mt-0.5" />
               <div className="leading-relaxed">
-                <span className="font-bold">Double-Blind Guarantee:</span> Your review is sealed and encrypted in escrow. {isBuyer ? order.seller.name : order.buyer.name} cannot see your ratings or comments until they also submit feedback, preventing retaliatory bias.
+                <span className="font-bold">Double-Blind Guarantee:</span> Your review is sealed and encrypted in escrow. {(isBuyer ? order.seller?.name : order.buyer?.name) || 'Your counterparty'} cannot see your ratings or comments until they also submit feedback, preventing retaliatory bias.
               </div>
             </div>
 
@@ -307,6 +308,8 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                     <button
                       key={star}
                       type="button"
+                      aria-label={`Overall rating ${star} out of 5 stars`}
+                      aria-pressed={reviewRating === star}
                       onClick={() => setReviewRating(star)}
                       className="p-1 hover:scale-115 transition-transform"
                     >
@@ -348,6 +351,8 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                         <button
                           key={star}
                           type="button"
+                          aria-label={`Quality of delivery ${star} out of 5 stars`}
+                          aria-pressed={qualityRating === star}
                           onClick={() => setQualityRating(star)}
                           className="p-0.5 hover:scale-115 transition-transform"
                         >
@@ -371,6 +376,8 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                         <button
                           key={star}
                           type="button"
+                          aria-label={`Communication ${star} out of 5 stars`}
+                          aria-pressed={communicationRating === star}
                           onClick={() => setCommunicationRating(star)}
                           className="p-0.5 hover:scale-115 transition-transform"
                         >
@@ -394,6 +401,8 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                         <button
                           key={star}
                           type="button"
+                          aria-label={`Deadlines and punctuality ${star} out of 5 stars`}
+                          aria-pressed={deadlineRating === star}
                           onClick={() => setDeadlineRating(star)}
                           className="p-0.5 hover:scale-115 transition-transform"
                         >
@@ -424,6 +433,8 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                         <button
                           key={star}
                           type="button"
+                          aria-label={`Clarity of requirements ${star} out of 5 stars`}
+                          aria-pressed={clarityRating === star}
                           onClick={() => setClarityRating(star)}
                           className="p-0.5 hover:scale-115 transition-transform"
                         >
@@ -447,6 +458,8 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                         <button
                           key={star}
                           type="button"
+                          aria-label={`Respect and cooperation ${star} out of 5 stars`}
+                          aria-pressed={cooperationRating === star}
                           onClick={() => setCooperationRating(star)}
                           className="p-0.5 hover:scale-115 transition-transform"
                         >
@@ -469,10 +482,11 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    aria-pressed={wouldRecommend}
                     onClick={() => setWouldRecommend(true)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                       wouldRecommend
-                        ? 'bg-emerald-600 text-white shadow-sm'
+                        ? 'bg-emerald-700 text-white shadow-sm'
                         : 'bg-surface text-fg-muted border border-border-subtle hover:bg-surface-muted'
                     }`}
                   >
@@ -480,6 +494,7 @@ export default function OrderModals({ ws }: { ws: OrderWorkspaceContext }) {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={!wouldRecommend}
                     onClick={() => setWouldRecommend(false)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                       !wouldRecommend

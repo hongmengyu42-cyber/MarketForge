@@ -39,10 +39,11 @@ export default function ProfilePictureViewerModal({
     }
   }, [isOpen, imageUrl]);
 
-  // Keyboard shortcut: Escape to close
+  // Keyboard shortcut: Escape to close (only listen while modal is open)
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
@@ -130,6 +131,8 @@ export default function ProfilePictureViewerModal({
             <>
               <button
                 type="button"
+                aria-label={isCircleMask ? 'Switch to full rectangular photo view' : 'Switch to circle avatar view'}
+                aria-pressed={isCircleMask}
                 onClick={() => setIsCircleMask(!isCircleMask)}
                 className={`p-2 rounded-xl transition-colors text-xs font-semibold flex items-center gap-1.5 ${
                   isCircleMask
@@ -144,6 +147,7 @@ export default function ProfilePictureViewerModal({
 
               <button
                 type="button"
+                aria-label="Download profile picture"
                 onClick={handleDownload}
                 className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors"
                 title="Download picture"
@@ -169,6 +173,7 @@ export default function ProfilePictureViewerModal({
 
           <button
             type="button"
+            aria-label="Close profile picture viewer"
             onClick={onClose}
             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors ml-2"
             title="Close viewer"
@@ -232,6 +237,7 @@ export default function ProfilePictureViewerModal({
           <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl flex items-center gap-4 text-white text-xs border border-white/10 shadow-lg">
             <button
               type="button"
+              aria-label="Zoom out"
               disabled={zoom <= 1}
               onClick={() => {
                 setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))));
@@ -247,6 +253,7 @@ export default function ProfilePictureViewerModal({
             </span>
             <button
               type="button"
+              aria-label="Zoom in"
               disabled={zoom >= 3.5}
               onClick={() => setZoom((z) => Math.min(3.5, Number((z + 0.25).toFixed(2))))}
               className="p-1 hover:text-primary-300 disabled:opacity-30 disabled:hover:text-white transition-colors"

@@ -203,6 +203,7 @@ export default function StripeEscrowCheckoutModal({
           <div>
             <input
               type="text"
+              aria-label="Cardholder Name"
               placeholder="Cardholder Name"
               value={cardholderName}
               onChange={(e) => setCardholderName(e.target.value)}
@@ -214,6 +215,7 @@ export default function StripeEscrowCheckoutModal({
           <div>
             <input
               type="text"
+              aria-label="Card Number"
               placeholder="4242 4242 4242 4242"
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
@@ -226,6 +228,7 @@ export default function StripeEscrowCheckoutModal({
             <div>
               <input
                 type="text"
+                aria-label="Expiration Date (MM/YY)"
                 placeholder="MM/YY"
                 value={expiry}
                 onChange={(e) => setExpiry(e.target.value)}
@@ -237,6 +240,7 @@ export default function StripeEscrowCheckoutModal({
             <div>
               <input
                 type="text"
+                aria-label="Security Code (CVC)"
                 placeholder="CVC"
                 value={cvc}
                 onChange={(e) => setCvc(e.target.value)}
@@ -248,6 +252,7 @@ export default function StripeEscrowCheckoutModal({
             <div>
               <input
                 type="text"
+                aria-label="Billing Postal Code"
                 placeholder="Postal Code"
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}

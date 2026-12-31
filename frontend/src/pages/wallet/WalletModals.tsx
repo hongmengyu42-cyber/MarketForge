@@ -46,6 +46,7 @@ export default function WalletModals({ ctx }: { ctx: WalletContext }) {
                 </div>
               </div>
               <button type="button"
+                aria-label="Close withdraw modal"
                 onClick={() => setIsWithdrawModalOpen(false)}
                 className="p-1 rounded-lg text-fg-muted hover:text-fg dark:hover:text-white hover:bg-surface-muted"
               >
@@ -224,6 +225,7 @@ export default function WalletModals({ ctx }: { ctx: WalletContext }) {
                 </div>
               </div>
               <button type="button"
+                aria-label="Close Stripe Connect modal"
                 onClick={() => setIsStripeModalOpen(false)}
                 className="p-1 rounded-lg text-fg-muted hover:text-fg dark:hover:text-white hover:bg-surface-muted"
               >
@@ -301,6 +303,7 @@ export default function WalletModals({ ctx }: { ctx: WalletContext }) {
                   <Printer className="w-3.5 h-3.5" /> Print / Save PDF
                 </button>
                 <button type="button"
+                  aria-label="Close invoice modal"
                   onClick={() => setActiveInvoiceOrder(null)}
                   className="p-1 rounded-lg text-fg-muted hover:text-white"
                 >

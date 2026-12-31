@@ -7,10 +7,11 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
-import { useUIStore } from '@/store';
+import { useAuthStore, useUIStore } from '@/store';
 
 export default function AboutPage() {
   const { openModal } = useUIStore();
+  const { isAuthenticated } = useAuthStore();
 
   const pillars = [
     {
@@ -155,7 +156,7 @@ export default function AboutPage() {
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1">
               The Four Pillars of MarketForge
             </h2>
-            <p className="text-slate-500 dark:text-slate-400 text-base mt-2">
+            <p className="text-fg-muted text-base mt-2">
               Every feature on MarketForge is architected to guarantee accountability, speed, and safety.
             </p>
           </div>
@@ -192,7 +193,7 @@ export default function AboutPage() {
             >
               <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">{stat.value}</div>
               <div className="text-sm font-bold text-slate-800 dark:text-slate-200 mt-1">{stat.label}</div>
-              <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{stat.helper}</div>
+              <div className="text-xs text-fg-muted mt-0.5">{stat.helper}</div>
             </div>
           ))}
         </div>
@@ -233,13 +234,15 @@ export default function AboutPage() {
             Whether you are building your next product or offering specialized technical services, MarketForge protects every milestone.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-3">
-            <button
-              type="button"
-              onClick={() => openModal('auth', { mode: 'register' })}
-              className="font-bold text-sm text-slate-950 bg-slate-50 hover:bg-slate-200 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
-            >
-              Create Free Account
-            </button>
+            {!isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => openModal('auth', { mode: 'register' })}
+                className="font-bold text-sm text-slate-950 bg-slate-50 hover:bg-slate-200 px-7 py-3 rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
+              >
+                Create Free Account
+              </button>
+            )}
             <Link
               to="/services"
               className="font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 px-7 py-3 rounded-xl transition-all cursor-pointer"

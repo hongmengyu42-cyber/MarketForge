@@ -233,7 +233,7 @@ export default function ProfileOverviewTab({ ctx }: { ctx: ProfileContext }) {
                   <div className="pt-2">
                     <Link
                       to="/seller-studio"
-                      className="px-5 py-2.5 rounded-xl bg-surface text-blue-900 hover:bg-blue-50 font-bold text-xs shadow-lg transition-transform active:scale-95 inline-flex items-center gap-1.5 dark:text-blue-300"
+                      className="px-5 py-2.5 rounded-xl bg-surface text-blue-900 hover:bg-blue-50 dark:hover:bg-slate-800 font-bold text-xs shadow-lg transition-transform active:scale-95 inline-flex items-center gap-1.5 dark:text-blue-300"
                     >
                       <span>Activate Seller Studio</span>
                       <ArrowRight size={14} />
@@ -318,12 +318,18 @@ export default function ProfileOverviewTab({ ctx }: { ctx: ProfileContext }) {
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">Done</span>
                 </div>
 
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-300">
+                <div className={`flex items-center justify-between p-2.5 rounded-xl border ${
+                  profileUser?.authProvider === 'GOOGLE'
+                    ? 'bg-emerald-50/50 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-300'
+                    : 'bg-surface-muted border-border-subtle text-fg'
+                }`}>
                   <span className="flex items-center gap-2 font-medium">
-                    <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 size={15} className={profileUser?.authProvider === 'GOOGLE' ? 'text-emerald-600 dark:text-emerald-400' : 'text-fg-muted'} />
                     Google Account Linked
                   </span>
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400">Done</span>
+                  <span className={`font-bold ${profileUser?.authProvider === 'GOOGLE' ? 'text-emerald-700 dark:text-emerald-400' : 'text-fg-muted'}`}>
+                    {profileUser?.authProvider === 'GOOGLE' ? 'Done' : 'Optional'}
+                  </span>
                 </div>
 
                 <div className={`flex items-center justify-between p-2.5 rounded-xl border ${
@@ -336,9 +342,10 @@ export default function ProfileOverviewTab({ ctx }: { ctx: ProfileContext }) {
                   <span className="font-bold text-fg-muted">{currentAvatar ? 'Done' : '+20%'}</span>
                 </div>
 
-                <div
+                <button
+                  type="button"
                   onClick={() => setActiveTab('edit')}
-                  className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer hover:border-primary-300 transition-colors ${
+                  className={`w-full text-left flex items-center justify-between p-2.5 rounded-xl border cursor-pointer hover:border-primary-300 transition-colors ${
                     profileUser?.sellerProfile?.bio ? 'bg-emerald-50/50 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-800/40 text-emerald-900 dark:text-emerald-300' : 'bg-surface-muted border-border-subtle text-fg'
                   }`}
                 >
@@ -347,7 +354,7 @@ export default function ProfileOverviewTab({ ctx }: { ctx: ProfileContext }) {
                     Add Professional Bio
                   </span>
                   <span className="font-bold text-primary-600 dark:text-primary-400">{profileUser?.sellerProfile?.bio ? 'Done' : 'Add'}</span>
-                </div>
+                </button>
               </div>
             </div>
 

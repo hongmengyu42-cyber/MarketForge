@@ -132,8 +132,12 @@ export function getRefundStatusMeta(status?: string | null): RefundStatusMeta {
   }
 }
 
-export function getInitials(name: string): string {
-  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+export function getInitials(name?: string | null): string {
+  const cleaned = String(name ?? '').trim();
+  if (!cleaned) return '?';
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  return parts.map((w) => w[0]).join('').toUpperCase().slice(0, 2) || '?';
 }
 
 const SAFE_DATA_IMAGE_RE = /^data:image\/(png|jpe?g|webp|gif|avif);base64,[a-z0-9+/=\s]+$/i;

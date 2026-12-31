@@ -3,21 +3,6 @@
   "project": "mobile-375",
   "theme": "dark",
   "url": "http://127.0.0.1:4173/disputes/901",
-  "violationCount": 1,
-  "violations": [
-    {
-      "id": "color-contrast",
-      "impact": "serious",
-      "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 2,
-      "targets": [
-        [
-          ".bg-primary-600.w-8.h-8"
-        ],
-        [
-          ".rounded-tr-none > .whitespace-pre-line"
-        ]
-      ]
-    }
-  ]
+  "violationCount": 0,
+  "violations": []
 }

@@ -9,22 +9,13 @@
       "id": "color-contrast",
       "impact": "serious",
       "help": "Elements must meet minimum color contrast ratio thresholds",
-      "nodes": 7,
+      "nodes": 2,
       "targets": [
         [
-          ".bg-primary-100"
+          ".tabular-nums.text-right > .text-emerald-600.dark\\:text-emerald-400"
         ],
         [
-          ".px-5"
-        ],
-        [
-          ".border-emerald-200\\/40"
-        ],
-        [
-          "a[href=\"/orders/1002\"]"
-        ],
-        [
-          "a[href=\"/orders/998\"]"
+          ".text-emerald-600.dark\\:text-emerald-400.font-semibold"
         ]
       ]
     }

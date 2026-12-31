@@ -28,12 +28,14 @@ export default function AdminUsersTab({ ctx }: { ctx: AdminDashboardContext }) {
 
             <div className="flex items-center gap-3 w-full sm:w-auto">
               <input
+                aria-label="Search user name or email"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder="Search user name or email..."
                 className="input text-xs py-1.5 max-w-xs"
               />
               <select
+                aria-label="Filter users by role"
                 value={userRoleFilter}
                 onChange={(e) => setUserRoleFilter(e.target.value)}
                 className="input text-xs py-1.5 w-auto"

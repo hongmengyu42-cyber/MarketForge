@@ -552,6 +552,7 @@ export default function SellerStudioPage() {
               <h3 className="font-bold text-lg text-fg">Create New Service Listing</h3>
               <button
                 type="button"
+                aria-label="Close create listing modal"
                 onClick={() => setCreateModalOpen(false)}
                 className="text-fg-muted hover:text-fg p-1 rounded-lg transition-colors"
               >

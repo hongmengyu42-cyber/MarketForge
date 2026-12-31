@@ -70,7 +70,7 @@ export function useOrderWorkspace() {
   // Copy order number feedback
   const [copied, setCopied] = useState(false);
 
-  // Fetch Order details
+  // Fetch Order details (stop background polling once order reaches a settled terminal state)
   const {
     data: orderData,
     isLoading,
@@ -80,17 +80,34 @@ export function useOrderWorkspace() {
     queryKey: ['order-workspace', orderId],
     queryFn: () => ordersApi.getById(orderId),
     enabled: !isNaN(orderId),
-    refetchInterval: 10000,
+    refetchInterval: (query) => {
+      const ord = query.state.data?.data?.data as Order | undefined;
+      if (!ord) return 10000;
+      const st = ord.status?.toLowerCase();
+      const pendingRefund = ord.refundStatus === 'PENDING_STRIPE_REFUND';
+      if (
+        !pendingRefund &&
+        (st === 'cancelled' || st === 'paid_out' || st === 'released' || st === 'confirmed' || st === 'refunded')
+      ) {
+        return false;
+      }
+      return 10000;
+    },
   });
 
   const order: Order | undefined = orderData?.data?.data;
+  const isCompletedOrder =
+    order?.status === 'confirmed' || order?.status === 'released' || order?.status === 'paid_out';
 
-  // Fetch Double-Blind Review Status
+  // Fetch Double-Blind Review Status (only poll while awaiting mutual reveal on completed orders)
   const { data: reviewStatusData } = useQuery({
     queryKey: ['order-review-status', orderId],
     queryFn: () => reviewsApi.getOrderStatus(orderId),
-    enabled: !isNaN(orderId),
-    refetchInterval: 10000,
+    enabled: !isNaN(orderId) && Boolean(isCompletedOrder),
+    refetchInterval: (query) => {
+      const rs = query.state.data?.data?.data as OrderReviewStatus | undefined;
+      return rs?.isRevealed ? false : 10000;
+    },
   });
 
   const reviewStatus = reviewStatusData?.data?.data as OrderReviewStatus | undefined;
@@ -286,7 +303,7 @@ export function useOrderWorkspace() {
       if (token) {
         const link = `${window.location.origin}/api/v1/vault/download/${token}`;
         setVaultTokenLink(link);
-        navigator.clipboard.writeText(link);
+        navigator.clipboard?.writeText?.(link).catch(() => {});
         toast.success('Secure 60-minute signed vault link copied to clipboard!');
       }
     },
@@ -346,7 +363,7 @@ export function useOrderWorkspace() {
 
   const handleCopyOrderNumber = () => {
     if (order?.orderNumber) {
-      navigator.clipboard.writeText(order.orderNumber);
+      navigator.clipboard?.writeText?.(order.orderNumber).catch(() => {});
       setCopied(true);
       toast.success('Order number copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
