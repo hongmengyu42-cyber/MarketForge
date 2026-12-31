@@ -63,7 +63,21 @@ public class ListingService {
                 .orElseThrow(() -> new BusinessException("SELLER_ONLY", "You need a seller profile to create listings"));
         Category category = categoryRepository.findById(req.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category", req.getCategoryId()));
-        List<Skill> skills = req.getSkillIds() != null ? skillRepository.findAllById(req.getSkillIds()) : List.of();
+        List<Skill> skills;
+        if (req.getSkillIds() != null && !req.getSkillIds().isEmpty()) {
+            skills = skillRepository.findAllById(req.getSkillIds());
+        } else if (req.getSkills() != null && !req.getSkills().isEmpty()) {
+            java.util.Set<String> wanted = req.getSkills().stream()
+                    .filter(java.util.Objects::nonNull)
+                    .map(s -> s.trim().toLowerCase())
+                    .filter(s -> !s.isEmpty())
+                    .collect(java.util.stream.Collectors.toSet());
+            skills = skillRepository.findAll().stream()
+                    .filter(sk -> sk.getName() != null && wanted.contains(sk.getName().trim().toLowerCase()))
+                    .toList();
+        } else {
+            skills = List.of();
+        }
 
         String currency = MoneyMath.normalizeAndValidateUsd(req.getCurrency());
         Listing listing = Listing.builder()
@@ -73,6 +87,21 @@ public class ListingService {
                 .deliveryDays(req.getDeliveryDays())
                 .revisionsIncluded(req.getRevisionsIncluded() != null ? req.getRevisionsIncluded() : 1)
                 .status(Listing.ListingStatus.DRAFT).skills(skills).build();
+
+        if (req.getImageUrls() != null && !req.getImageUrls().isEmpty()) {
+            List<ListingImage> images = new java.util.ArrayList<>();
+            int idx = 0;
+            for (String rawUrl : req.getImageUrls()) {
+                if (rawUrl == null || rawUrl.isBlank()) continue;
+                images.add(ListingImage.builder()
+                        .listing(listing)
+                        .imageUrl(rawUrl.trim())
+                        .isPrimary(idx == 0)
+                        .displayOrder(idx++)
+                        .build());
+            }
+            listing.setImages(images);
+        }
         return ListingResponse.fromDetail(listingRepository.save(listing));
     }
 

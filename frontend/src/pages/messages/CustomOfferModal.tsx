@@ -75,11 +75,12 @@ export default function CustomOfferModal({ ctx }: { ctx: MessagesContext }) {
                     <input
                       type="number"
                       required
-                      min={5}
-                      step={5}
+                      min={10}
+                      max={1000}
+                      step="0.01"
                       value={offerPrice}
                       onChange={(e) => setOfferPrice(e.target.value ? Number(e.target.value) : '')}
-                      placeholder="150"
+                      placeholder="150.00"
                       className="input text-sm pl-7 py-2.5 w-full font-bold"
                     />
                   </div>

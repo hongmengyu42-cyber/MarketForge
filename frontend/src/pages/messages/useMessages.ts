@@ -14,10 +14,15 @@ export function useMessages() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
 
-  const [activeConversationId, setActiveConversationId] = useState<number | null>(() => {
-    const id = searchParams.get('conversationId');
-    return id ? Number(id) : null;
-  });
+  const parseValidConvId = (raw: string | null): number | null => {
+    if (!raw) return null;
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  };
+
+  const [activeConversationId, setActiveConversationId] = useState<number | null>(() =>
+    parseValidConvId(searchParams.get('conversationId'))
+  );
 
   const [searchFilter, setSearchFilter] = useState('');
   const [activeFilterTab, setActiveFilterTab] = useState<'all' | 'unread'>('all');
@@ -52,13 +57,16 @@ export function useMessages() {
 
   const conversations: Conversation[] = conversationsData?.data?.data || [];
 
-  // Auto-select first conversation if none selected
+  // Keep activeConversationId synchronized with ?conversationId= query changes and auto-select on desktop
   useEffect(() => {
+    const paramId = parseValidConvId(searchParams.get('conversationId'));
+    if (paramId && paramId !== activeConversationId) {
+      setActiveConversationId(paramId);
+      return;
+    }
     if (!activeConversationId && conversations.length > 0) {
-      const paramId = searchParams.get('conversationId');
-      if (paramId) {
-        setActiveConversationId(Number(paramId));
-      } else {
+      const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+      if (!isMobileViewport) {
         setActiveConversationId(conversations[0].id);
       }
     }
@@ -68,6 +76,15 @@ export function useMessages() {
   const selectConversation = (id: number) => {
     setActiveConversationId(id);
     setSearchParams({ conversationId: String(id) });
+  };
+
+  const clearActiveConversation = () => {
+    setActiveConversationId(null);
+    if (searchParams.has('conversationId')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('conversationId');
+      setSearchParams(next, { replace: true });
+    }
   };
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId);
@@ -99,10 +116,13 @@ export function useMessages() {
   // Mark conversation as read when active
   useEffect(() => {
     if (activeConversationId && activeConversation?.unreadCount && activeConversation.unreadCount > 0) {
-      messagingApi.markAsRead(activeConversationId).then(() => {
-        queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
-        queryClient.invalidateQueries({ queryKey: ['conversations'] });
-      });
+      messagingApi
+        .markAsRead(activeConversationId)
+        .then(() => {
+          queryClient.invalidateQueries({ queryKey: ['unread-messages-count'] });
+          queryClient.invalidateQueries({ queryKey: ['conversations'] });
+        })
+        .catch(() => {});
     }
   }, [activeConversationId, activeConversation?.unreadCount, queryClient]);
 
@@ -115,16 +135,20 @@ export function useMessages() {
 
     // 1. Live Chat Message Inflow
     const unsubMessages = wsService.subscribe(`/topic/conversations/${activeConversationId}`, (newMsg: Message) => {
+      const normalizedMsg: Message = {
+        ...newMsg,
+        isMine: user?.id != null ? newMsg.senderId === user.id : Boolean(newMsg.isMine),
+      };
       queryClient.setQueryData(['messages', activeConversationId], (oldData: any) => {
         const currentList: Message[] = oldData?.data?.data || [];
-        if (currentList.some((m) => m.id === newMsg.id)) {
+        if (currentList.some((m) => m.id === normalizedMsg.id)) {
           return oldData;
         }
         return {
           ...oldData,
           data: {
             ...oldData?.data,
-            data: [...currentList, newMsg],
+            data: [...currentList, normalizedMsg],
           },
         };
       });
@@ -133,7 +157,7 @@ export function useMessages() {
 
       // Auto mark read if from partner
       if (newMsg.senderId !== user?.id) {
-        messagingApi.markAsRead(activeConversationId);
+        messagingApi.markAsRead(activeConversationId).catch(() => {});
       }
     });
 
@@ -168,7 +192,7 @@ export function useMessages() {
 
   // Scroll to bottom on new messages
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
   }, [messages.length, partnerTyping]);
 
   // 4. Send Message Mutation
@@ -205,6 +229,7 @@ export function useMessages() {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
+    if (sendMessageMutation.isPending) return;
     if (!messageInput.trim() || !activeConversationId) return;
     sendMessageMutation.mutate(messageInput.trim());
   };
@@ -245,8 +270,12 @@ export function useMessages() {
       toast.error((err as Error).message);
       return;
     }
-    if (priceCents < 500) {
-      toast.error('Minimum offer price is $5.00');
+    if (priceCents < 1000) {
+      toast.error('Minimum offer price is $10.00');
+      return;
+    }
+    if (priceCents > 100000) {
+      toast.error('Maximum offer price is $1,000.00');
       return;
     }
     createOfferMutation.mutate({
@@ -319,6 +348,7 @@ export function useMessages() {
     navigate,
     activeConversationId,
     selectConversation,
+    clearActiveConversation,
     searchFilter,
     setSearchFilter,
     activeFilterTab,

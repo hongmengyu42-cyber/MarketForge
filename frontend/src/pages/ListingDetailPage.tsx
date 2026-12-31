@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { listingsApi, reviewsApi, ordersApi, messagingApi } from '@/api';
@@ -21,6 +21,12 @@ export default function ListingDetailPage() {
   const [messageOpen, setMessageOpen] = useState(false);
   const [messageBody, setMessageBody] = useState('');
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+
+  useEffect(() => {
+    setMessageOpen(false);
+    setMessageBody('');
+    setIsCheckoutOpen(false);
+  }, [slug]);
 
   // Fetch listing details
   const { data: listingData, isLoading, isError } = useQuery({
@@ -78,7 +84,8 @@ export default function ListingDetailPage() {
       openModal('auth');
       return;
     }
-    if (user?.id === listing?.seller?.id) {
+    const sellerUserId = listing?.seller?.userId;
+    if (sellerUserId != null && user?.id === sellerUserId) {
       toast.error('You cannot purchase your own service');
       return;
     }

@@ -1,4 +1,5 @@
 import { ArrowUpRight, ShieldCheck, CreditCard, Building, CheckCircle2, FileText, Printer, X, ExternalLink } from 'lucide-react';
+import { QueryErrorState } from '@/components/ui';
 import { formatCurrency } from './walletFormatters';
 import type { WalletContext } from './useWallet';
 
@@ -310,7 +311,13 @@ export default function WalletModals({ ctx }: { ctx: WalletContext }) {
 
             {/* Printable Invoice Sheet */}
             <div className="p-8 sm:p-10 space-y-8 bg-surface text-fg" id="printable-invoice">
-              {isInvoiceLoading || !invoice ? (
+              {ctx.isInvoiceError ? (
+                <QueryErrorState
+                  title="Unable to load invoice"
+                  description="The invoice document could not be loaded right now."
+                  onRetry={() => ctx.refetchInvoice()}
+                />
+              ) : isInvoiceLoading || !invoice ? (
                 <div className="py-16 text-center text-fg-muted">Loading invoice document...</div>
               ) : (
                 <>

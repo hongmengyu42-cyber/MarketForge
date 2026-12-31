@@ -42,6 +42,7 @@ public class ListingResponse {
     @Data @Builder
     public static class SellerInfo {
         private Long id;
+        private Long userId;
         private String name;
         private String displayName;
         private String avatarUrl;
@@ -92,7 +93,9 @@ public class ListingResponse {
                     .id(sp.getId()).displayName(sp.getDisplayName()).avatarUrl(sp.getAvatarUrl())
                     .averageRating(sp.getAverageRating()).reviewCount(sp.getReviewCount())
                     .completedOrdersCount(sp.getCompletedOrdersCount());
-            if (sp.getUser() != null) sb.name(sp.getUser().getName());
+            if (sp.getUser() != null) {
+                sb.userId(sp.getUser().getId()).name(sp.getUser().getName());
+            }
             b.seller(sb.build());
         }
         return b.build();

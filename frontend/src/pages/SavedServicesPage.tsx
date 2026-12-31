@@ -17,9 +17,10 @@ export default function SavedServicesPage() {
   const favorites: Listing[] = favoritesResp?.data?.data || [];
 
   const removeMutation = useMutation({
-    mutationFn: (listingId: number) => favoritesApi.toggle(listingId),
+    mutationFn: (listingId: number) => favoritesApi.remove(listingId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-services'] });
+      queryClient.invalidateQueries({ queryKey: ['favorites'] });
       queryClient.invalidateQueries({ queryKey: ['favorite-ids'] });
       toast.success('Removed from saved services');
     },
@@ -117,9 +118,11 @@ export default function SavedServicesPage() {
 
                     <button
                       type="button"
+                      disabled={removeMutation.isPending}
                       onClick={() => removeMutation.mutate(listing.id)}
-                      className="absolute top-3 right-3 p-2 rounded-full bg-surface/90 backdrop-blur-md text-rose-500 hover:text-rose-600 shadow-md transition-transform hover:scale-110 active:scale-95"
+                      className="absolute top-3 right-3 p-2 rounded-full bg-surface/90 backdrop-blur-md text-rose-500 hover:text-rose-600 disabled:opacity-50 shadow-md transition-transform hover:scale-110 active:scale-95"
                       title="Remove from saved services"
+                      aria-label="Remove from saved services"
                     >
                       <Heart className="w-4 h-4 fill-rose-500" />
                     </button>

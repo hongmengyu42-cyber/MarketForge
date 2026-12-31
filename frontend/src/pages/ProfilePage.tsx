@@ -233,11 +233,11 @@ export default function ProfilePage() {
         </div>
 
         {/* ──── TAB NAVIGATION PILLS ──── */}
-        <div className="border-t border-border-subtle px-6 sm:px-10 py-3 bg-surface-muted flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="border-t border-border-subtle px-4 sm:px-10 py-3 bg-surface-muted flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-0.5">
             <button type="button"
               onClick={() => setActiveTab('overview')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
                 activeTab === 'overview'
                   ? 'bg-primary-600 text-white shadow-sm'
                   : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
@@ -249,7 +249,7 @@ export default function ProfilePage() {
 
             <button type="button"
               onClick={() => setActiveTab('edit')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
                 activeTab === 'edit'
                   ? 'bg-primary-600 text-white shadow-sm'
                   : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
@@ -261,7 +261,7 @@ export default function ProfilePage() {
 
             <button type="button"
               onClick={() => setActiveTab('portfolio')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
                 activeTab === 'portfolio'
                   ? 'bg-primary-600 text-white shadow-sm'
                   : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
@@ -274,7 +274,7 @@ export default function ProfilePage() {
             {featureFlags.assessmentsEnabled && (
               <button type="button"
                 onClick={() => setActiveTab('badges')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
                   activeTab === 'badges'
                     ? 'bg-primary-600 text-white shadow-sm'
                     : 'text-fg-muted hover:text-fg hover:bg-surface-muted'
@@ -287,7 +287,7 @@ export default function ProfilePage() {
 
             <button type="button"
               onClick={() => setActiveTab('security')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap shrink-0 ${
                 activeTab === 'security'
                   ? 'bg-primary-600 text-white shadow-sm'
                   : 'text-fg-muted hover:text-fg hover:bg-surface-muted'

@@ -90,8 +90,10 @@ export default function SellerStudioPage() {
   const createListingMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => listingsApi.create(data),
     onSuccess: () => {
-      toast.success('New service listing published successfully!');
+      toast.success('Listing saved as draft — click Activate to publish!');
       queryClient.invalidateQueries({ queryKey: ['seller-listings'] });
+      queryClient.invalidateQueries({ queryKey: ['listings'] });
+      queryClient.invalidateQueries({ queryKey: ['seller-analytics'] });
       setCreateModalOpen(false);
       resetForm();
     },
@@ -102,11 +104,13 @@ export default function SellerStudioPage() {
   });
 
   const togglePauseMutation = useMutation({
-    mutationFn: ({ id, isPaused }: { id: number; isPaused: boolean }) =>
-      isPaused ? listingsApi.activate(id) : listingsApi.pause(id),
+    mutationFn: ({ id, shouldActivate }: { id: number; shouldActivate: boolean }) =>
+      shouldActivate ? listingsApi.activate(id) : listingsApi.pause(id),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['seller-listings'] });
-      toast.success(variables.isPaused ? 'Listing activated' : 'Listing paused');
+      queryClient.invalidateQueries({ queryKey: ['listings'] });
+      queryClient.invalidateQueries({ queryKey: ['seller-analytics'] });
+      toast.success(variables.shouldActivate ? 'Listing activated and live!' : 'Listing paused');
     },
     onError: (err: unknown) => {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Action failed';
@@ -118,6 +122,8 @@ export default function SellerStudioPage() {
     mutationFn: (id: number) => listingsApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['seller-listings'] });
+      queryClient.invalidateQueries({ queryKey: ['listings'] });
+      queryClient.invalidateQueries({ queryKey: ['seller-analytics'] });
       toast.success('Listing deleted');
     },
     onError: (err: unknown) => {
@@ -139,8 +145,18 @@ export default function SellerStudioPage() {
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !categoryId) {
+    const cleanTitle = title.trim();
+    const cleanDesc = description.trim();
+    if (!cleanTitle || !categoryId) {
       toast.error('Please enter title and select category');
+      return;
+    }
+    if (cleanTitle.length < 10 || cleanTitle.length > 200) {
+      toast.error('Listing title must be between 10 and 200 characters');
+      return;
+    }
+    if (cleanDesc.length < 50) {
+      toast.error('Listing description must be at least 50 characters');
       return;
     }
 
@@ -156,10 +172,18 @@ export default function SellerStudioPage() {
       toast.error((err as Error).message);
       return;
     }
+    if (priceCents < 1000) {
+      toast.error('Minimum listing price is $10.00');
+      return;
+    }
+    if (priceCents > 100000) {
+      toast.error('Maximum listing price is $1,000.00');
+      return;
+    }
 
     createListingMutation.mutate({
-      title: title.trim(),
-      description: description.trim(),
+      title: cleanTitle,
+      description: cleanDesc,
       categoryId: Number(categoryId),
       priceAmount: priceCents, // integer minor units (cents)
       currency: 'usd',
@@ -421,7 +445,9 @@ export default function SellerStudioPage() {
         ) : (
           <div className="divide-y divide-border-subtle">
             {listings.map((item) => {
-              const isPaused = item.status === 'paused';
+              const status = String(item.status || '').toLowerCase();
+              const isActive = status === 'active';
+              const shouldActivate = !isActive;
 
               return (
                 <div
@@ -434,22 +460,28 @@ export default function SellerStudioPage() {
                         <img src={item.imageUrls[0]} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center font-bold text-fg-muted">
-                          {item.title[0]}
+                          {item.title?.[0] || 'S'}
                         </div>
                       )}
                     </div>
 
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <Link
-                          to={`/listings/${item.slug}`}
-                          className="font-bold text-fg hover:text-primary-600 dark:hover:text-primary-400 transition-colors line-clamp-1"
-                        >
-                          {item.title}
-                        </Link>
+                        {isActive ? (
+                          <Link
+                            to={`/listings/${item.slug}`}
+                            className="font-bold text-fg hover:text-primary-600 dark:hover:text-primary-400 transition-colors line-clamp-1"
+                          >
+                            {item.title}
+                          </Link>
+                        ) : (
+                          <span className="font-bold text-fg line-clamp-1">{item.title}</span>
+                        )}
                         <span
                           className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full ${
-                            isPaused
+                            status === 'draft'
+                              ? 'bg-surface-muted text-fg-muted border border-border-subtle'
+                              : !isActive
                               ? 'bg-yellow-100 text-yellow-800 dark:bg-amber-950/60 dark:text-amber-400 dark:border dark:border-amber-800/40'
                               : 'bg-green-100 text-green-800 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border dark:border-emerald-800/40'
                           }`}
@@ -473,29 +505,33 @@ export default function SellerStudioPage() {
 
                   {/* Actions */}
                   <div className="flex items-center gap-2 self-end sm:self-auto">
-                    <Link
-                      to={`/listings/${item.slug}`}
-                      className="p-2 text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-surface-muted"
-                      title="View Public Page"
-                    >
-                      <Eye size={18} />
-                    </Link>
+                    {isActive && (
+                      <Link
+                        to={`/listings/${item.slug}`}
+                        className="p-2 text-fg-muted hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-surface-muted"
+                        title="View Public Page"
+                      >
+                        <Eye size={18} />
+                      </Link>
+                    )}
 
                     <button type="button"
-                      onClick={() => togglePauseMutation.mutate({ id: item.id, isPaused })}
-                      className="p-2 text-fg-muted hover:text-amber-600 dark:hover:text-amber-400 rounded-lg hover:bg-surface-muted"
-                      title={isPaused ? 'Activate Listing' : 'Pause Listing'}
+                      disabled={togglePauseMutation.isPending}
+                      onClick={() => togglePauseMutation.mutate({ id: item.id, shouldActivate })}
+                      className="p-2 text-fg-muted hover:text-amber-600 dark:hover:text-amber-400 disabled:opacity-50 rounded-lg hover:bg-surface-muted"
+                      title={shouldActivate ? 'Activate Listing' : 'Pause Listing'}
                     >
-                      {isPaused ? <PlayCircle size={18} /> : <PauseCircle size={18} />}
+                      {shouldActivate ? <PlayCircle size={18} /> : <PauseCircle size={18} />}
                     </button>
 
                     <button type="button"
+                      disabled={deleteMutation.isPending}
                       onClick={() => {
                         if (confirm('Are you sure you want to delete this listing?')) {
                           deleteMutation.mutate(item.id);
                         }
                       }}
-                      className="p-2 text-fg-muted hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-surface-muted"
+                      className="p-2 text-fg-muted hover:text-red-600 dark:hover:text-red-400 disabled:opacity-50 rounded-lg hover:bg-surface-muted"
                       title="Delete Listing"
                     >
                       <Trash2 size={18} />
@@ -557,7 +593,9 @@ export default function SellerStudioPage() {
                   <label className="label">Base Price ($ USD)</label>
                   <input
                     type="number"
-                    min={5}
+                    min={10}
+                    max={1000}
+                    step="0.01"
                     value={priceAmount}
                     onChange={(e) => setPriceAmount(Number(e.target.value))}
                     className="input text-sm"

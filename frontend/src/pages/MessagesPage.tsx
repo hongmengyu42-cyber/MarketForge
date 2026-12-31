@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import StripeEscrowCheckoutModal from '@/components/modals/StripeEscrowCheckoutModal';
-import { formatPrice, getInitials, formatDate } from '@/utils';
-import { MessageSquare, Send, Clock, Sparkles, CheckCircle2, FileText, DollarSign, ExternalLink } from 'lucide-react';
+import { formatPrice, getInitials, formatDate, getMediaUrl } from '@/utils';
+import { MessageSquare, Send, Clock, Sparkles, CheckCircle2, FileText, DollarSign, ExternalLink, ArrowLeft } from 'lucide-react';
 import { useMessages } from './messages/useMessages';
 import ConversationList from './messages/ConversationList';
 import CustomOfferModal from './messages/CustomOfferModal';
@@ -37,31 +37,39 @@ export default function MessagesPage() {
         <ConversationList ctx={ctx} />
         {/* ──── RIGHT PANE: ACTIVE CHAT THREAD ──── */}
         {activeConversation ? (
-          <div className="flex-1 flex flex-col bg-surface">
+          <div className="flex-1 flex flex-col min-w-0 bg-surface">
             {/* Chat Header */}
-            <div className="p-4 border-b border-border-subtle flex items-center justify-between bg-surface z-10 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="relative">
+            <div className="p-3 sm:p-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-2 bg-surface z-10 shadow-sm">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <button
+                  type="button"
+                  aria-label="Back to conversations"
+                  onClick={() => ctx.clearActiveConversation()}
+                  className="md:hidden p-2 -ml-1 rounded-xl text-fg-muted hover:text-fg hover:bg-surface-muted shrink-0"
+                >
+                  <ArrowLeft size={18} />
+                </button>
+                <div className="relative shrink-0">
                   {activeConversation.otherUserAvatar ? (
                     <img
-                      src={activeConversation.otherUserAvatar}
+                      src={getMediaUrl(activeConversation.otherUserAvatar)}
                       alt={activeConversation.otherUserName}
-                      className="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100 dark:ring-slate-700"
+                      className="w-10 h-10 rounded-full object-cover ring-2 ring-border-subtle"
                     />
                   ) : (
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-600 to-indigo-700 text-white flex items-center justify-center font-bold text-sm">
                       {getInitials(activeConversation.otherUserName)}
                     </div>
                   )}
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-800 absolute bottom-0 right-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-surface absolute bottom-0 right-0" />
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-base font-bold text-fg">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h2 className="text-base font-bold text-fg truncate">
                       {activeConversation.otherUserName}
                     </h2>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-surface-muted text-fg-muted border border-border-subtle">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-surface-muted text-fg-muted border border-border-subtle shrink-0">
                       {activeConversation.otherUserRole}
                     </span>
                   </div>
@@ -70,13 +78,13 @@ export default function MessagesPage() {
                     <Link
                       to={`/listings/${activeConversation.listingSlug}`}
                       target="_blank"
-                      className="text-xs text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1 font-medium mt-0.5"
+                      className="text-xs text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1 font-medium mt-0.5 truncate"
                     >
-                      <span>Gig: {activeConversation.listingTitle}</span>
+                      <span className="truncate">Gig: {activeConversation.listingTitle}</span>
                       {activeConversation.listingPrice && (
-                        <span className="font-bold">({formatPrice(activeConversation.listingPrice)})</span>
+                        <span className="font-bold shrink-0">({formatPrice(activeConversation.listingPrice)})</span>
                       )}
-                      <ExternalLink size={11} />
+                      <ExternalLink size={11} className="shrink-0" />
                     </Link>
                   ) : (
                     <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
@@ -86,18 +94,19 @@ export default function MessagesPage() {
                 </div>
               </div>
 
-              {/* Action Buttons in Header */}
-              <div className="flex items-center gap-2">
-                {/* Custom Offer Trigger */}
-                <button
-                  type="button"
-                  onClick={() => setIsOfferModalOpen(true)}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
-                >
-                  <Sparkles size={14} />
-                  <span>Create Custom Offer</span>
-                </button>
-              </div>
+              {/* Action Buttons in Header (Sellers proposing custom offers to Clients) */}
+              {activeConversation.otherUserRole?.toLowerCase() === 'client' && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsOfferModalOpen(true)}
+                    className="px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 active:scale-95"
+                  >
+                    <Sparkles size={14} />
+                    <span>Create Custom Offer</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Chat Thread Messages */}
@@ -192,7 +201,7 @@ export default function MessagesPage() {
                       <button
                         type="button"
                         onClick={() => acceptOfferMutation.mutate(offer.id)}
-                        disabled={acceptOfferMutation.isPending}
+                        disabled={acceptOfferMutation.isPending || declineOfferMutation.isPending}
                         className="btn-primary flex-1 py-2 text-xs font-bold bg-emerald-500 hover:bg-emerald-600 border-none shadow-md flex items-center justify-center gap-1.5"
                       >
                         <CheckCircle2 size={15} />
@@ -201,8 +210,8 @@ export default function MessagesPage() {
                       <button
                         type="button"
                         onClick={() => declineOfferMutation.mutate(offer.id)}
-                        disabled={declineOfferMutation.isPending}
-                        className="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors"
+                        disabled={declineOfferMutation.isPending || acceptOfferMutation.isPending}
+                        className="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors disabled:opacity-50"
                       >
                         Decline
                       </button>
@@ -232,10 +241,10 @@ export default function MessagesPage() {
                   {offer.status === 'accepted' && offer.orderId && (
                     <div className="text-center pt-1">
                       <Link
-                        to="/orders"
+                        to={`/orders/${offer.orderId}`}
                         className="text-xs font-bold text-emerald-300 hover:underline inline-flex items-center gap-1"
                       >
-                        <span>View Active Order in Orders Tab</span>
+                        <span>View Active Order #{offer.orderId}</span>
                         <ExternalLink size={12} />
                       </Link>
                     </div>
@@ -261,7 +270,7 @@ export default function MessagesPage() {
                     {!msg.isMine && (
                       <div className="w-8 h-8 rounded-full bg-surface-muted overflow-hidden flex-shrink-0">
                         {msg.senderAvatar ? (
-                          <img src={msg.senderAvatar} alt="" className="w-full h-full object-cover" />
+                          <img src={getMediaUrl(msg.senderAvatar)} alt="" className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full bg-primary-600 text-white flex items-center justify-center text-xs font-bold">
                             {getInitials(msg.senderName)}

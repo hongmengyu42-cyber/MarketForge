@@ -153,6 +153,77 @@ public class DeliverableVaultService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public String resolveSignedVaultDownloadUrl(String signedToken) {
+        if (signedToken == null || signedToken.isBlank()) {
+            throw new BusinessException("INVALID_VAULT_TOKEN", "Missing vault download token");
+        }
+        if (vaultSecret == null || vaultSecret.isBlank()) {
+            throw new IllegalStateException("Vault signing secret is not configured");
+        }
+
+        String decoded;
+        try {
+            decoded = new String(Base64.getUrlDecoder().decode(signedToken.trim()), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessException("INVALID_VAULT_TOKEN", "Malformed vault download token");
+        }
+
+        int lastPipe = decoded.lastIndexOf('|');
+        if (lastPipe <= 0 || lastPipe == decoded.length() - 1) {
+            throw new BusinessException("INVALID_VAULT_TOKEN", "Malformed vault download token");
+        }
+
+        String payload = decoded.substring(0, lastPipe);
+        String providedSig = decoded.substring(lastPipe + 1);
+        String expectedSig = computeHmacSha256(payload, vaultSecret);
+
+        if (!MessageDigest.isEqual(
+                expectedSig.getBytes(StandardCharsets.UTF_8),
+                providedSig.getBytes(StandardCharsets.UTF_8))) {
+            throw new BusinessException("INVALID_VAULT_TOKEN", "Invalid vault token signature");
+        }
+
+        String[] parts = payload.split("\\|", 4);
+        if (parts.length < 4) {
+            throw new BusinessException("INVALID_VAULT_TOKEN", "Malformed vault token payload");
+        }
+
+        long orderId;
+        long expiresAt;
+        try {
+            orderId = Long.parseLong(parts[0]);
+            expiresAt = Long.parseLong(parts[2]);
+        } catch (NumberFormatException ex) {
+            throw new BusinessException("INVALID_VAULT_TOKEN", "Malformed vault token metadata");
+        }
+
+        if (System.currentTimeMillis() > expiresAt) {
+            throw new BusinessException("VAULT_TOKEN_EXPIRED", "This 60-minute vault download link has expired");
+        }
+
+        String assetUrl = parts[3];
+        if (assetUrl == null || assetUrl.isBlank()) {
+            List<OrderDelivery> deliveries = deliveryRepository.findByOrderIdOrderByCreatedAtDesc(orderId);
+            for (OrderDelivery d : deliveries) {
+                if (d.getSourceUrl() != null && !d.getSourceUrl().isBlank()) {
+                    assetUrl = d.getSourceUrl().trim();
+                    break;
+                }
+            }
+        }
+
+        if (assetUrl == null || assetUrl.isBlank()) {
+            throw new ResourceNotFoundException("Deliverable asset for order", orderId);
+        }
+
+        if (!com.marketforge.validation.SafeUrlValidator.isSafeUrl(assetUrl)) {
+            throw new BusinessException("INVALID_ASSET_URL", "Deliverable URL failed safety validation");
+        }
+
+        return assetUrl.trim();
+    }
+
     private String computeHmacSha256(String data, String secret) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");

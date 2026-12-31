@@ -95,12 +95,26 @@ export function useOrderWorkspace() {
 
   const reviewStatus = reviewStatusData?.data?.data as OrderReviewStatus | undefined;
 
+  // Reset per-order draft/modal state when navigating between /orders/:id routes
+  useEffect(() => {
+    setRequirementsInput('');
+    setTimeRemaining('');
+    setIsOverdue(false);
+    setVaultTokenLink('');
+    setIsDeliverModalOpen(false);
+    setIsRevisionModalOpen(false);
+    setIsReviewModalOpen(false);
+    setIsDisputeModalOpen(false);
+    setIsMilestoneModalOpen(false);
+    setIsDeliverMilestoneModalOpen(false);
+    setIsMilestoneRevisionModalOpen(false);
+    setIsIpModalOpen(false);
+  }, [orderId]);
+
   // Initialize requirements input once order is loaded
   useEffect(() => {
-    if (order?.requirements) {
-      setRequirementsInput(order.requirements);
-    }
-  }, [order?.requirements]);
+    setRequirementsInput(order?.requirements || '');
+  }, [order?.id, order?.requirements]);
 
   // Who is viewing?
   const isBuyer = user?.id === order?.buyer?.id;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { sellerApi, messagingApi, portfolioApi, assessmentsApi, reviewsApi } from '@/api';
@@ -63,6 +63,14 @@ export default function PublicSellerProfilePage() {
   const [avatarLoadError, setAvatarLoadError] = useState(false);
   const [selectedPortfolio, setSelectedPortfolio] = useState<PortfolioItem | null>(null);
 
+  useEffect(() => {
+    setAvatarLoadError(false);
+    setSelectedPortfolio(null);
+    setMessageOpen(false);
+    setMessageBody('');
+    setIsAvatarViewerOpen(false);
+  }, [sellerId]);
+
   // Fetch public seller details
   const { data: sellerData, isLoading, isError } = useQuery({
     queryKey: ['public-seller', sellerId],
@@ -108,7 +116,7 @@ export default function PublicSellerProfilePage() {
     mutationFn: (body: string) => {
       const firstListingId = seller?.listings && seller.listings.length > 0 ? seller.listings[0].id : undefined;
       return messagingApi.startConversation({
-        sellerId: seller?.id,
+        sellerId: targetUserId,
         listingId: firstListingId,
         body
       });
@@ -136,7 +144,7 @@ export default function PublicSellerProfilePage() {
       openModal('auth');
       return;
     }
-    if (user?.id === seller?.id) {
+    if (targetUserId != null && user?.id === targetUserId) {
       toast.error('You cannot message yourself');
       return;
     }

@@ -64,6 +64,7 @@ export default function StripeEscrowCheckoutModal({
 
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isProcessing) return;
     if (!cardNumber || !expiry || !cvc) {
       toast.error('Please fill out all card payment fields');
       return;
@@ -100,6 +101,7 @@ export default function StripeEscrowCheckoutModal({
 
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       queryClient.invalidateQueries({ queryKey: ['order', targetOrderId] });
+      queryClient.invalidateQueries({ queryKey: ['order-workspace', targetOrderId] });
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
 
       toast.success('Escrow Payment Authorized & Secured!');
@@ -126,15 +128,18 @@ export default function StripeEscrowCheckoutModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="stripe-checkout-title"
-        className="relative w-full max-w-lg bg-surface rounded-3xl shadow-2xl border border-border-subtle overflow-hidden"
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-surface rounded-3xl shadow-2xl border border-border-subtle"
       >
         {/* Header Banner */}
         <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 relative">
           <button
             type="button"
             aria-label="Close escrow checkout dialog"
-            onClick={onClose}
-            className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors"
+            disabled={isProcessing}
+            onClick={() => {
+              if (!isProcessing) onClose();
+            }}
+            className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40 flex items-center justify-center text-white/80 hover:text-white transition-colors"
           >
             <X size={18} />
           </button>

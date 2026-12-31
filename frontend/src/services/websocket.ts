@@ -1,7 +1,29 @@
 import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
+import { useAuthStore } from '@/store';
 
 type MessageCallback = (data: any) => void;
 type ConnectionCallback = (connected: boolean) => void;
+
+function resolveBrokerUrl(): string {
+  if (import.meta.env.VITE_WS_URL) {
+    return import.meta.env.VITE_WS_URL;
+  }
+  const apiUrl: string = import.meta.env.VITE_API_URL || '';
+  if (apiUrl.startsWith('http://') || apiUrl.startsWith('https://')) {
+    const origin = apiUrl.replace(/\/api\/v1\/?$/, '').replace(/\/api\/?$/, '');
+    const wsOrigin = origin.replace(/^http/, 'ws');
+    return `${wsOrigin}/ws-raw`;
+  }
+  if (typeof window !== 'undefined') {
+    const isSecure = window.location.protocol === 'https:';
+    const proto = isSecure ? 'wss:' : 'ws:';
+    if (window.location.port === '5173') {
+      return `${proto}//${window.location.hostname}:8080/ws-raw`;
+    }
+    return `${proto}//${window.location.host}/ws-raw`;
+  }
+  return 'ws://localhost:8080/ws-raw';
+}
 
 class WebSocketService {
   private client: Client | null = null;
@@ -40,16 +62,22 @@ class WebSocketService {
 
     this.token = token;
 
-    // Build native WebSocket endpoint URL
-    const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
-    const host = (typeof window !== 'undefined' && window.location.hostname) || 'localhost';
-    const wsUrl = import.meta.env.VITE_WS_URL || `${isSecure ? 'wss:' : 'ws:'}//${host}:8080/ws-raw`;
+    const wsUrl = resolveBrokerUrl();
 
     try {
       this.client = new Client({
         brokerURL: wsUrl,
         connectHeaders: {
           Authorization: `Bearer ${token}`,
+        },
+        beforeConnect: () => {
+          const latestToken = useAuthStore.getState().token || this.token;
+          if (this.client && latestToken) {
+            this.token = latestToken;
+            this.client.connectHeaders = {
+              Authorization: `Bearer ${latestToken}`,
+            };
+          }
         },
         reconnectDelay: 5000,
         heartbeatIncoming: 10000,

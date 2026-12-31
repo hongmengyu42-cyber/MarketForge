@@ -42,4 +42,12 @@ public class DeliverableVaultController {
                 "Secure vault token generated",
                 vaultService.generateSecureVaultToken(currentUser, req.getOrderId(), req.getAssetUrl())));
     }
+
+    @GetMapping("/download/{token}")
+    public ResponseEntity<Void> downloadWithVaultToken(@PathVariable String token) {
+        String targetUrl = vaultService.resolveSignedVaultDownloadUrl(token);
+        return ResponseEntity.status(org.springframework.http.HttpStatus.FOUND)
+                .header(org.springframework.http.HttpHeaders.LOCATION, targetUrl)
+                .build();
+    }
 }

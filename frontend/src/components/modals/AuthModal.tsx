@@ -229,7 +229,7 @@ export default function AuthModal({ onClose, initialMode = 'login' }: AuthModalP
       title={headingText}
       description={descriptionText}
       hideHeader
-      className="max-w-md overflow-hidden"
+      className="max-w-md"
     >
       {/* Header */}
       <div className="modal-header pb-4 border-b border-border-subtle flex items-center justify-between">

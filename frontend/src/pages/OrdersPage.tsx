@@ -15,12 +15,14 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { Order } from '@/types';
+import StripeEscrowCheckoutModal from '@/components/modals/StripeEscrowCheckoutModal';
 
 export default function OrdersPage() {
   const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
   const queryClient = useQueryClient();
 
   // Modals state
+  const [resumePaymentOrder, setResumePaymentOrder] = useState<Order | null>(null);
   const [deliverModalOrder, setDeliverModalOrder] = useState<Order | null>(null);
   const [deliveryNotes, setDeliveryNotes] = useState('');
   const [deliverySourceUrl, setDeliverySourceUrl] = useState('');
@@ -251,10 +253,19 @@ export default function OrdersPage() {
                 <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t dark:border-slate-800">
                   <Link
                     to={`/orders/${order.id}`}
-                    className="btn-secondary btn-sm flex items-center gap-1.5 text-primary-600 border-primary-200 hover:bg-primary-50"
+                    className="btn-secondary btn-sm flex items-center gap-1.5 text-primary-600 dark:text-primary-400 border-primary-200 dark:border-primary-800/50 hover:bg-primary-50 dark:hover:bg-primary-950/40"
                   >
                     <span>Open Order Room</span> &rarr;
                   </Link>
+                  {order.status === 'pending_payment' && role === 'buyer' && (
+                    <button
+                      type="button"
+                      onClick={() => setResumePaymentOrder(order)}
+                      className="btn-primary btn-sm flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white"
+                    >
+                      <span>Complete Escrow Payment</span>
+                    </button>
+                  )}
                   {canDeliver && (
                     <button type="button"
                       onClick={() => setDeliverModalOrder(order)}
@@ -470,6 +481,20 @@ export default function OrdersPage() {
             </div>
           </div>
         </div>
+      )}
+      {resumePaymentOrder && (
+        <StripeEscrowCheckoutModal
+          isOpen={Boolean(resumePaymentOrder)}
+          onClose={() => setResumePaymentOrder(null)}
+          orderId={resumePaymentOrder.id}
+          title={resumePaymentOrder.listing?.title || `Order #${resumePaymentOrder.orderNumber}`}
+          amount={resumePaymentOrder.amountTotal}
+          currency={resumePaymentOrder.currency}
+          onSuccess={() => {
+            setResumePaymentOrder(null);
+            refetch();
+          }}
+        />
       )}
     </div>
   );

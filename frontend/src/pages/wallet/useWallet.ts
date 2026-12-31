@@ -45,7 +45,12 @@ export function useWallet() {
   };
 
   // Fetch invoice details when activeInvoiceOrder is set
-  const { data: invoiceResp, isLoading: isInvoiceLoading } = useQuery({
+  const {
+    data: invoiceResp,
+    isLoading: isInvoiceLoading,
+    isError: isInvoiceError,
+    refetch: refetchInvoice,
+  } = useQuery({
     queryKey: ['invoice', activeInvoiceOrder],
     queryFn: () => walletApi.getInvoice(activeInvoiceOrder!),
     enabled: activeInvoiceOrder != null,
@@ -198,6 +203,8 @@ export function useWallet() {
     wallet,
     invoice,
     isInvoiceLoading,
+    isInvoiceError,
+    refetchInvoice,
     payoutMutation,
     stripeConnectMutation,
     handleWithdrawSubmit,

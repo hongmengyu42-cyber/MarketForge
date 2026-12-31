@@ -1,5 +1,6 @@
 package com.marketforge.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,6 +28,7 @@ public class PaymentIntentResponse {
 
     private String publishableKey;
 
+    @JsonProperty("isMockMode")
     private boolean isMockMode;
 
     private Long orderId;

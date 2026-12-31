@@ -413,7 +413,7 @@ export default function JobDetailPage() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Action Box for Freelancer */}
-            {isFreelancer && !myProposal && !isHired && (
+            {isFreelancer && !myProposal && !isHired && String(job.status || '').toUpperCase() === 'OPEN' && (
               <div className="bg-surface border border-border-subtle rounded-3xl p-6 shadow-sm space-y-4">
                 <div>
                   <h3 className="text-base font-bold text-fg">Interested in this project?</h3>
@@ -579,7 +579,11 @@ export default function JobDetailPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <div className="flex items-center gap-2">
                       <button type="button"
-                        onClick={() => handleStartChat(proposal.freelancer.id)}
+                        onClick={() => {
+                          if (proposal.freelancer?.id) {
+                            handleStartChat(proposal.freelancer.id);
+                          }
+                        }}
                         className="btn-secondary btn-sm flex items-center gap-1.5"
                       >
                         <MessageSquare size={14} className="text-primary-600" />
@@ -588,13 +592,14 @@ export default function JobDetailPage() {
 
                       {proposal.status !== 'SHORTLISTED' && proposal.status !== 'ACCEPTED' && (
                         <button type="button"
+                          disabled={updateStatusMutation.isPending}
                           onClick={() =>
                             updateStatusMutation.mutate({
                               proposalId: proposal.id,
                               status: 'SHORTLISTED',
                             })
                           }
-                          className="btn-secondary btn-sm text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
+                          className="btn-secondary btn-sm text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40 disabled:opacity-50"
                         >
                           Shortlist
                         </button>
@@ -602,13 +607,14 @@ export default function JobDetailPage() {
 
                       {proposal.status !== 'DECLINED' && proposal.status !== 'ACCEPTED' && (
                         <button type="button"
+                          disabled={updateStatusMutation.isPending}
                           onClick={() =>
                             updateStatusMutation.mutate({
                               proposalId: proposal.id,
                               status: 'DECLINED',
                             })
                           }
-                          className="btn-secondary btn-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                          className="btn-secondary btn-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-50"
                         >
                           Decline
                         </button>

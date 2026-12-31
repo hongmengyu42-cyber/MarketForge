@@ -138,6 +138,7 @@ export default function MainLayout() {
         queryClient.invalidateQueries({ queryKey: ['conversations'] });
 
         if (!window.location.pathname.startsWith('/messages')) {
+          const senderLabel = msg.senderName || msg.sellerName || msg.sender?.name;
           toast(
             () => (
               <div
@@ -148,10 +149,10 @@ export default function MainLayout() {
                   💬
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="font-bold text-xs text-primary-600 block truncate">
-                    {msg.sender?.name ? `Message from ${msg.sender.name}` : 'New message in chat'}
+                  <span className="font-bold text-xs text-primary-300 block truncate">
+                    {senderLabel ? `Message from ${senderLabel}` : 'New message in chat'}
                   </span>
-                  <span className="text-xs text-fg-muted line-clamp-1">
+                  <span className="text-xs text-slate-300 line-clamp-1">
                     {msg.body || 'Proposed a custom offer'}
                   </span>
                 </div>
@@ -456,7 +457,7 @@ export default function MainLayout() {
                     </button>
 
                     {isNotificationsOpen && (
-                      <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface rounded-2xl shadow-2xl border border-border-subtle py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-surface rounded-2xl shadow-2xl border border-border-subtle py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
                         {/* Popover Header */}
                         <div className="flex items-center justify-between px-4 pb-3 border-b border-border-subtle">
                           <div className="flex items-center gap-2">

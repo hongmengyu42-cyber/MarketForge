@@ -63,6 +63,7 @@ export interface Listing {
   category: { id: number; name: string; slug: string };
   seller: {
     id: number;
+    userId?: number;
     name: string;
     displayName: string;
     avatarUrl: string;
@@ -185,6 +186,7 @@ export interface Order {
   };
   seller: {
     id: number;
+    userId?: number;
     name: string;
     displayName?: string;
     email: string;

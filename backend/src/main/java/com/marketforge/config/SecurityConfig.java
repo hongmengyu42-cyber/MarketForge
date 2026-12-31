@@ -93,6 +93,7 @@ public class SecurityConfig {
                     "/api/v1/reviews/listing/**", "/api/v1/reviews/seller/**",
                     "/api/v1/jobs", "/api/v1/jobs/*",
                     "/api/v1/portfolio/users/**",
+                    "/api/v1/vault/download/*",
                     "/api/v1/assessments", "/api/v1/assessments/badges/user/**"
                 ).permitAll()
                 // Stripe webhooks — public (Stripe signs with webhook secret instead of JWT)

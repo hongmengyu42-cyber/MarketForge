@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CheckCircle, XCircle, Loader2, Mail } from 'lucide-react';
 import { authApi } from '@/api';
@@ -13,19 +13,38 @@ export default function VerifyEmailPage() {
   const [resendEmail, setResendEmail] = useState('');
   const [resendSent, setResendSent] = useState(false);
   const [resending, setResending] = useState(false);
+  const verifiedTokenRef = useRef<string | null>(null);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (!token) { setStatus('no-token'); return; }
-    authApi.verifyEmail(token)
+    if (!token) {
+      setStatus('no-token');
+      return;
+    }
+    if (verifiedTokenRef.current === token) {
+      return;
+    }
+    verifiedTokenRef.current = token;
+
+    authApi
+      .verifyEmail(token)
       .then(() => {
         setStatus('success');
-        setTimeout(() => navigate('/'), 3000);
+        redirectTimerRef.current = setTimeout(() => navigate('/'), 3000);
       })
       .catch((err) => {
         setError(err?.response?.data?.message || 'Invalid or expired verification link.');
         setStatus('error');
       });
   }, [token, navigate]);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleResend = async (e: React.FormEvent) => {
     e.preventDefault();

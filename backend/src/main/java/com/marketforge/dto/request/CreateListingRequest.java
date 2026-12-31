@@ -2,6 +2,7 @@ package com.marketforge.dto.request;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.marketforge.money.StrictMinorUnitsDeserializer;
+import com.marketforge.validation.SafeUrl;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.util.List;
@@ -31,4 +32,8 @@ public class CreateListingRequest {
 
     private Integer revisionsIncluded;
     private List<Long> skillIds;
+    private List<String> skills;
+
+    @Size(max = 10, message = "Maximum 10 listing images allowed")
+    private List<@SafeUrl String> imageUrls;
 }

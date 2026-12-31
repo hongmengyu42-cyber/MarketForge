@@ -1,5 +1,5 @@
 import { QueryErrorState } from '@/components/ui';
-import { getInitials, formatDate } from '@/utils';
+import { getInitials, formatDate, getMediaUrl } from '@/utils';
 import { MessageSquare, Search, FileText, RefreshCw } from 'lucide-react';
 import type { MessagesContext } from './useMessages';
 
@@ -19,7 +19,11 @@ export default function ConversationList({ ctx }: { ctx: MessagesContext }) {
   } = ctx;
 
   return (
-    <div className="w-full md:w-80 lg:w-96 border-r border-border-subtle flex flex-col bg-surface-muted flex-shrink-0">
+    <div
+      className={`w-full md:w-80 lg:w-96 border-r border-border-subtle flex-col bg-surface-muted flex-shrink-0 ${
+        activeConversationId ? 'hidden md:flex' : 'flex'
+      }`}
+    >
           {/* Header & Search */}
           <div className="p-4 border-b border-border-subtle bg-surface space-y-3">
             <div className="flex items-center justify-between">
@@ -114,16 +118,16 @@ export default function ConversationList({ ctx }: { ctx: MessagesContext }) {
                     <div className="relative flex-shrink-0">
                       {conv.otherUserAvatar ? (
                         <img
-                          src={conv.otherUserAvatar}
+                          src={getMediaUrl(conv.otherUserAvatar)}
                           alt={conv.otherUserName}
-                          className="w-11 h-11 rounded-full object-cover ring-2 ring-gray-100 dark:ring-slate-700"
+                          className="w-11 h-11 rounded-full object-cover ring-2 ring-border-subtle"
                         />
                       ) : (
                         <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary-600 to-indigo-700 text-white flex items-center justify-center font-bold text-sm shadow-sm">
                           {getInitials(conv.otherUserName)}
                         </div>
                       )}
-                      <span className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-800 absolute bottom-0 right-0" />
+                      <span className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-surface absolute bottom-0 right-0" />
                     </div>
 
                     {/* Details */}
