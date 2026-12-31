@@ -22,6 +22,21 @@ api.interceptors.request.use((config) => {
 
 let refreshPromise: Promise<string | null> | null = null;
 
+const isPublicPathname = (pathname: string): boolean =>
+  pathname === '/' ||
+  pathname === '/home' ||
+  pathname === '/services' ||
+  pathname === '/explore' ||
+  pathname === '/contact' ||
+  pathname === '/about' ||
+  pathname === '/jobs' ||
+  (pathname.startsWith('/jobs/') && pathname !== '/jobs/new') ||
+  pathname.startsWith('/listings/') ||
+  pathname.startsWith('/sellers/') ||
+  pathname === '/verify-email' ||
+  pathname === '/forgot-password' ||
+  pathname === '/reset-password';
+
 // Response interceptor: attempt single silent HttpOnly-cookie refresh on 401
 api.interceptors.response.use(
   (response) => response,
@@ -35,7 +50,16 @@ api.interceptors.response.use(
       url.includes('/auth/refresh') ||
       url.includes('/auth/logout');
 
-    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthRoute) {
+    const { isAuthenticated, token, user } = useAuthStore.getState();
+    const hadSession = Boolean(isAuthenticated || token || user);
+
+    if (
+      error.response?.status === 401 &&
+      hadSession &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isAuthRoute
+    ) {
       originalRequest._retry = true;
       try {
         if (!refreshPromise) {
@@ -68,7 +92,7 @@ api.interceptors.response.use(
         // fall through to logout
       }
       useAuthStore.getState().logout();
-      if (window.location.pathname !== '/' && window.location.pathname !== '/explore') {
+      if (!isPublicPathname(window.location.pathname)) {
         window.location.href = '/';
       }
     }
@@ -92,7 +116,7 @@ export const authApi = {
   updatePassword: (data: { currentPassword: string; newPassword: string; newPasswordConfirmation: string }) =>
     api.post('/auth/me/password', data),
   // Phase 2 — Email verification & password reset
-  verifyEmail: (token: string) => api.get(`/auth/verify-email?token=${token}`),
+  verifyEmail: (token: string) => api.get('/auth/verify-email', { params: { token } }),
   resendVerification: (email: string) => api.post('/auth/resend-verification', { email }),
   forgotPassword: (email: string) => api.post('/auth/forgot-password', { email }),
   resetPassword: (token: string, newPassword: string) =>

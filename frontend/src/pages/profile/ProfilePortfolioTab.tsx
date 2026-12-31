@@ -1,4 +1,5 @@
 import { Edit3, ExternalLink, Trash2, Briefcase, Plus, Calendar } from 'lucide-react';
+import { toSafeExternalUrl } from '@/utils';
 import type { ProfileContext } from './useProfile';
 
 export default function ProfilePortfolioTab({ ctx }: { ctx: ProfileContext }) {
@@ -100,18 +101,21 @@ export default function ProfilePortfolioTab({ ctx }: { ctx: ProfileContext }) {
                   </div>
 
                   <div className="p-4 bg-surface-muted border-t border-border-subtle flex items-center justify-between">
-                    {item.projectUrl ? (
-                      <a
-                        href={item.projectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 flex items-center gap-1"
-                      >
-                        <ExternalLink size={13} /> View Demo
-                      </a>
-                    ) : (
-                      <span className="text-xs text-fg-muted">Internal Case Study</span>
-                    )}
+                    {(() => {
+                      const safeProjectUrl = toSafeExternalUrl(item.projectUrl);
+                      return safeProjectUrl ? (
+                        <a
+                          href={safeProjectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 flex items-center gap-1"
+                        >
+                          <ExternalLink size={13} /> View Demo
+                        </a>
+                      ) : (
+                        <span className="text-xs text-fg-muted">Internal Case Study</span>
+                      );
+                    })()}
 
                     <div className="flex items-center gap-2">
                       <button

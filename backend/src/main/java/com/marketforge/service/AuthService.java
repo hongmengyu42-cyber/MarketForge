@@ -242,9 +242,12 @@ public class AuthService {
      */
     @Transactional
     public UserResponse updateAvatar(User currentUser, String avatarUrl) {
+        String cleanUrl = (avatarUrl != null && !avatarUrl.trim().isEmpty()) ? avatarUrl.trim() : null;
+        if (cleanUrl != null && !com.marketforge.validation.SafeUrlValidator.isSafeUrl(cleanUrl)) {
+            throw new BusinessException("INVALID_URL", "Avatar URL must use http://, https://, or a local /uploads/ path");
+        }
         User user = userRepository.findByIdWithProfiles(currentUser.getId())
                 .orElse(currentUser);
-        String cleanUrl = (avatarUrl != null && !avatarUrl.trim().isEmpty()) ? avatarUrl.trim() : null;
         user.setAvatarUrl(cleanUrl);
         if (user.getSellerProfile() != null) {
             user.getSellerProfile().setAvatarUrl(cleanUrl);

@@ -135,6 +135,7 @@ export default function AdminEmailsTab({ ctx }: { ctx: AdminDashboardContext }) 
               {previewEmail.htmlBody ? (
                 <iframe
                   title="Email Body Preview"
+                  sandbox=""
                   srcDoc={previewEmail.htmlBody}
                   className="w-full h-96 rounded-lg bg-surface border-0"
                 />

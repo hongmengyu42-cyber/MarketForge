@@ -3,6 +3,7 @@ package com.marketforge.service;
 import com.marketforge.dto.response.EmailLogDto;
 import com.marketforge.entity.*;
 import com.marketforge.repository.EmailLogRepository;
+import com.marketforge.validation.SafeUrlValidator;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.HtmlUtils;
 
 import java.time.LocalDateTime;
 
@@ -85,6 +87,10 @@ public class EmailService {
         return emailLogRepository.findAllByOrderBySentAtDesc(pageable).map(EmailLogDto::from);
     }
 
+    private static String esc(String raw) {
+        return raw == null ? "" : HtmlUtils.htmlEscape(raw);
+    }
+
     // ─────────────────────────────────────────────────────────────
     // TRANSACTIONAL TEMPLATES
     // ─────────────────────────────────────────────────────────────
@@ -93,13 +99,17 @@ public class EmailService {
         String orderUrl = frontendUrl + "/orders/" + order.getId();
         double amount = (order.getAmountTotal() != null ? order.getAmountTotal() : 0) / 100.0;
         String title = order.getListing() != null ? order.getListing().getTitle() : "Custom Contract Project";
+        String sellerName = esc(order.getSeller().getName());
+        String buyerName = esc(order.getBuyer().getName());
+        String orderNumber = esc(order.getOrderNumber());
+        String safeTitle = esc(title);
 
         // 1. Email to Seller: Work Authorized & Escrow Secured
         String sellerHtml = wrapTemplate(
                 "Escrow Funded — Begin Project Work!",
-                "Hello " + order.getSeller().getName() + ",<br><br>" +
-                "Great news! Client <strong>" + order.getBuyer().getName() + "</strong> has officially deposited " +
-                "<strong>$" + String.format("%.2f", amount) + "</strong> into MarketForge Escrow for order <strong>#" + order.getOrderNumber() + "</strong> (" + title + ").<br><br>" +
+                "Hello " + sellerName + ",<br><br>" +
+                "Great news! Client <strong>" + buyerName + "</strong> has officially deposited " +
+                "<strong>$" + String.format("%.2f", amount) + "</strong> into MarketForge Escrow for order <strong>#" + orderNumber + "</strong> (" + safeTitle + ").<br><br>" +
                 "The funds are 100% secured in holding. You can now begin work with guaranteed payment upon completion.",
                 "Go to Order Workspace",
                 orderUrl
@@ -111,8 +121,8 @@ public class EmailService {
         // 2. Email to Buyer: Escrow Payment Receipt
         String buyerHtml = wrapTemplate(
                 "Payment Received & Funds Secured in Escrow",
-                "Hello " + order.getBuyer().getName() + ",<br><br>" +
-                "Thank you for your payment of <strong>$" + String.format("%.2f", amount) + "</strong> for order <strong>#" + order.getOrderNumber() + "</strong>.<br><br>" +
+                "Hello " + buyerName + ",<br><br>" +
+                "Thank you for your payment of <strong>$" + String.format("%.2f", amount) + "</strong> for order <strong>#" + orderNumber + "</strong>.<br><br>" +
                 "<strong>100% Escrow Protection:</strong> Your funds will remain held safely in escrow until you review and confirm the milestones or final deliverables.",
                 "View Your Order Room",
                 orderUrl
@@ -125,14 +135,24 @@ public class EmailService {
     public void sendMilestoneDelivered(Order order, OrderMilestone milestone) {
         String orderUrl = frontendUrl + "/orders/" + order.getId();
         double amount = (milestone.getAmountTotal() != null ? milestone.getAmountTotal() : 0) / 100.0;
+        String rawDeliverableUrl = milestone.getDeliverableUrl();
+        String assetLinkLine = "<br>";
+        if (rawDeliverableUrl != null && !rawDeliverableUrl.isBlank()) {
+            String escapedUrl = esc(rawDeliverableUrl.trim());
+            if (SafeUrlValidator.isSafeExternalHttpUrl(rawDeliverableUrl)) {
+                assetLinkLine = "<strong>Asset Link:</strong> <a href='" + escapedUrl + "'>" + escapedUrl + "</a><br><br>";
+            } else {
+                assetLinkLine = "<strong>Asset Link:</strong> " + escapedUrl + "<br><br>";
+            }
+        }
 
         String buyerHtml = wrapTemplate(
                 "Deliverable Submitted for Milestone #" + milestone.getMilestoneIndex(),
-                "Hello " + order.getBuyer().getName() + ",<br><br>" +
-                "Freelancer <strong>" + order.getSeller().getName() + "</strong> has submitted deliverables for Phase #" + milestone.getMilestoneIndex() + " (" + milestone.getTitle() + ").<br><br>" +
+                "Hello " + esc(order.getBuyer().getName()) + ",<br><br>" +
+                "Freelancer <strong>" + esc(order.getSeller().getName()) + "</strong> has submitted deliverables for Phase #" + milestone.getMilestoneIndex() + " (" + esc(milestone.getTitle()) + ").<br><br>" +
                 "<strong>Allocated Escrow:</strong> $" + String.format("%.2f", amount) + "<br>" +
-                (milestone.getDeliverableNotes() != null ? "<strong>Notes:</strong> " + milestone.getDeliverableNotes() + "<br>" : "") +
-                (milestone.getDeliverableUrl() != null ? "<strong>Asset Link:</strong> <a href='" + milestone.getDeliverableUrl() + "'>" + milestone.getDeliverableUrl() + "</a><br><br>" : "<br>") +
+                (milestone.getDeliverableNotes() != null ? "<strong>Notes:</strong> " + esc(milestone.getDeliverableNotes()) + "<br>" : "") +
+                assetLinkLine +
                 "Please inspect the work in your Order Room. You can approve the deliverable to disburse the milestone payment, or request adjustments.",
                 "Review Milestone Deliverable",
                 orderUrl
@@ -147,11 +167,11 @@ public class EmailService {
 
         String sellerHtml = wrapTemplate(
                 "Revision Requested: Milestone #" + milestone.getMilestoneIndex(),
-                "Hello " + order.getSeller().getName() + ",<br><br>" +
-                "Client <strong>" + order.getBuyer().getName() + "</strong> has requested revisions for Phase #" + milestone.getMilestoneIndex() + " (" + milestone.getTitle() + ").<br><br>" +
+                "Hello " + esc(order.getSeller().getName()) + ",<br><br>" +
+                "Client <strong>" + esc(order.getBuyer().getName()) + "</strong> has requested revisions for Phase #" + milestone.getMilestoneIndex() + " (" + esc(milestone.getTitle()) + ").<br><br>" +
                 "<strong>Client Feedback:</strong><br>" +
                 "<blockquote style='border-left: 3px solid #e11d48; margin: 10px 0; padding-left: 12px; color: #475569; font-style: italic;'>" +
-                notes + "</blockquote><br>" +
+                esc(notes) + "</blockquote><br>" +
                 "Please review the feedback and submit an updated deliverable when ready.",
                 "View Revision Details",
                 orderUrl
@@ -162,13 +182,12 @@ public class EmailService {
     }
 
     public void sendMilestoneApproved(Order order, OrderMilestone milestone) {
-        String orderUrl = frontendUrl + "/orders/" + order.getId();
         double payout = (milestone.getSellerPayoutAmount() != null ? milestone.getSellerPayoutAmount() : 0) / 100.0;
 
         String sellerHtml = wrapTemplate(
                 "Milestone Approved — Funds Released!",
-                "Hello " + order.getSeller().getName() + ",<br><br>" +
-                "Congratulations! Client <strong>" + order.getBuyer().getName() + "</strong> has approved Phase #" + milestone.getMilestoneIndex() + " (" + milestone.getTitle() + ").<br><br>" +
+                "Hello " + esc(order.getSeller().getName()) + ",<br><br>" +
+                "Congratulations! Client <strong>" + esc(order.getBuyer().getName()) + "</strong> has approved Phase #" + milestone.getMilestoneIndex() + " (" + esc(milestone.getTitle()) + ").<br><br>" +
                 "<strong>Escrow Released:</strong> $" + String.format("%.2f", payout) + " has been added to your Available Balance in your MarketForge Wallet.<br><br>" +
                 "You may withdraw your earnings immediately via Stripe Connect Express or ACH bank wire.",
                 "Go to Wallet & View Earnings",
@@ -196,8 +215,8 @@ public class EmailService {
 
         String buyerHtml = wrapTemplate(
                 "Order Completed & Escrow Settled",
-                "Hello " + order.getBuyer().getName() + ",<br><br>" +
-                "Your order <strong>#" + order.getOrderNumber() + "</strong> is officially complete and escrow has settled.<br><br>" +
+                "Hello " + esc(order.getBuyer().getName()) + ",<br><br>" +
+                "Your order <strong>#" + esc(order.getOrderNumber()) + "</strong> is officially complete and escrow has settled.<br><br>" +
                 ipNotice,
                 ctaLabel,
                 orderUrl
@@ -210,14 +229,15 @@ public class EmailService {
     public void sendPayoutCompleted(User user, PayoutRequest payout) {
         double amount = (payout.getAmount() != null ? payout.getAmount() : 0) / 100.0;
         String walletUrl = frontendUrl + "/wallet";
+        String method = payout.getPayoutMethod() != null ? payout.getPayoutMethod().replace('_', ' ') : "";
 
         String html = wrapTemplate(
                 "Withdrawal Payout Processed Successfully",
-                "Hello " + user.getName() + ",<br><br>" +
+                "Hello " + esc(user.getName()) + ",<br><br>" +
                 "Your withdrawal request for <strong>$" + String.format("%.2f", amount) + "</strong> has been processed via " +
-                "<strong>" + payout.getPayoutMethod().replace('_', ' ') + "</strong>.<br><br>" +
-                "<strong>Reference:</strong> " + payout.getTransactionReference() + "<br>" +
-                "<strong>Destination:</strong> " + payout.getDestinationDetails() + "<br><br>" +
+                "<strong>" + esc(method) + "</strong>.<br><br>" +
+                "<strong>Reference:</strong> " + esc(payout.getTransactionReference()) + "<br>" +
+                "<strong>Destination:</strong> " + esc(payout.getDestinationDetails()) + "<br><br>" +
                 "Funds are typically available within 30 minutes for Stripe Express Instant Deposits, or 1-2 business days for standard ACH wires.",
                 "Review Wallet Statement",
                 walletUrl
@@ -236,7 +256,7 @@ public class EmailService {
         String verifyUrl = frontendUrl + "/verify-email?token=" + token;
         String html = wrapTemplate(
                 "Verify Your Email Address",
-                "Hello " + user.getName() + ",<br><br>" +
+                "Hello " + esc(user.getName()) + ",<br><br>" +
                 "Welcome to MarketForge! Please verify your email address to activate your account " +
                 "and start browsing top freelancers.<br><br>" +
                 "<strong>This link expires in 24 hours.</strong>",
@@ -252,7 +272,7 @@ public class EmailService {
         String resetUrl = frontendUrl + "/reset-password?token=" + token;
         String html = wrapTemplate(
                 "Reset Your Password",
-                "Hello " + user.getName() + ",<br><br>" +
+                "Hello " + esc(user.getName()) + ",<br><br>" +
                 "We received a request to reset the password for your MarketForge account.<br><br>" +
                 "<strong>This link expires in 1 hour.</strong> If you did not request a password reset, " +
                 "you can safely ignore this email — your account is secure.",
@@ -264,6 +284,9 @@ public class EmailService {
                 "PASSWORD_RESET", html, null);
     }
     private String wrapTemplate(String headline, String bodyText, String ctaText, String ctaUrl) {
+        String safeHeadline = esc(headline);
+        String safeCtaText = esc(ctaText);
+        String safeCtaUrl = esc(ctaUrl);
         return "<!DOCTYPE html>" +
                 "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'>" +
                 "<style>" +
@@ -280,12 +303,12 @@ public class EmailService {
                 "<div class='container'>" +
                 "<div class='header'>" +
                 "<div class='logo'>Market<span>Forge</span><div style='font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: #a5b4fc; margin-top: 2px;'>Build • Sell • Grow</div></div>" +
-                "<h1 class='headline'>" + headline + "</h1>" +
+                "<h1 class='headline'>" + safeHeadline + "</h1>" +
                 "</div>" +
                 "<div class='content'>" +
                 bodyText +
                 "<div style='text-align: center; margin-top: 15px;'>" +
-                "<a href='" + ctaUrl + "' class='btn'>" + ctaText + "</a>" +
+                "<a href='" + safeCtaUrl + "' class='btn'>" + safeCtaText + "</a>" +
                 "</div>" +
                 "</div>" +
                 "<div class='footer'>" +

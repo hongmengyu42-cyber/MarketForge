@@ -136,24 +136,59 @@ export function getInitials(name: string): string {
   return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
+const SAFE_DATA_IMAGE_RE = /^data:image\/(png|jpe?g|webp|gif|avif);base64,[a-z0-9+/=\s]+$/i;
+const UNSAFE_CHAR_RE = /[\u0000-\u001F\u007F<>"'\\]/;
+
+/**
+ * Validates user-supplied external or uploaded URLs before rendering in <a href>.
+ * Strictly allows http://, https://, and local /uploads/... paths; rejects javascript:, data:, vbscript:, etc.
+ */
+export function toSafeExternalUrl(raw?: string | null): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || UNSAFE_CHAR_RE.test(trimmed)) return null;
+
+  if (trimmed.startsWith('/uploads/')) {
+    if (trimmed.startsWith('//') || trimmed.includes('..')) return null;
+    return getMediaUrl(trimmed) || null;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    if (!parsed.hostname) return null;
+    return trimmed;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Normalizes an uploaded or remote media URL.
  * Converts relative paths like /uploads/avatars/... into absolute URLs pointing to the backend.
+ * Rejects dangerous schemes (javascript:, vbscript:, data:text/html, data:image/svg+xml, //evil).
  */
 export function getMediaUrl(path?: string | null): string {
-  if (!path) return '';
-  if (
-    path.startsWith('http://') ||
-    path.startsWith('https://') ||
-    path.startsWith('data:') ||
-    path.startsWith('blob:')
-  ) {
-    return path;
+  if (!path || typeof path !== 'string') return '';
+  const trimmed = path.trim();
+  if (!trimmed || UNSAFE_CHAR_RE.test(trimmed)) return '';
+
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('blob:')) {
+    return trimmed;
   }
+  if (trimmed.startsWith('data:')) {
+    return SAFE_DATA_IMAGE_RE.test(trimmed) ? trimmed : '';
+  }
+  if (trimmed.startsWith('//') || /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) {
+    return '';
+  }
+
   const apiUrl = import.meta.env.VITE_API_URL || '';
   if (apiUrl && apiUrl.startsWith('http')) {
     const backendOrigin = apiUrl.replace(/\/api\/v1\/?$/, '').replace(/\/api\/?$/, '');
-    return `${backendOrigin}${path.startsWith('/') ? '' : '/'}${path}`;
+    return `${backendOrigin}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
   }
-  return path;
+  return trimmed;
 }

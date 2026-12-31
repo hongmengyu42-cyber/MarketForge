@@ -283,8 +283,17 @@ export default function MainLayout() {
     ? userAvatar
     : (!cachedAvatarError && cachedLocalAvatar ? cachedLocalAvatar : null);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    setIsProfileMenuOpen(false);
+    setIsMobileMenuOpen(false);
+    try {
+      await authApi.logout();
+    } catch {
+      // Proceed with local teardown even if server logout fails
+    }
+    wsService.disconnect();
     logout();
+    queryClient.clear();
     navigate('/');
   };
 

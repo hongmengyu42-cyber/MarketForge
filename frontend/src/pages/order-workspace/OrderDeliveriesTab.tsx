@@ -1,4 +1,4 @@
-import { formatDate } from '@/utils';
+import { formatDate, toSafeExternalUrl } from '@/utils';
 import { Upload, ExternalLink, ShieldCheck, Package, Link as LinkIcon, Lock, Award } from 'lucide-react';
 import type { OrderWorkspaceContext } from './useOrderWorkspace';
 
@@ -132,37 +132,57 @@ export default function OrderDeliveriesTab({ ws }: { ws: OrderWorkspaceContext }
                         </div>
                       )}
 
-                      {del.sourceUrl && (
-                        <div className="pt-1">
-                          <a
-                            href={del.sourceUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl transition-colors border border-primary-100 dark:bg-primary-950/60 dark:text-primary-300 dark:hover:text-primary-200 dark:border-primary-800/50"
-                          >
-                            <ExternalLink size={13} />
-                            <span>Open Source Deliverable: {del.sourceUrl}</span>
-                          </a>
-                        </div>
-                      )}
+                      {del.sourceUrl && (() => {
+                        const safeSourceUrl = toSafeExternalUrl(del.sourceUrl);
+                        return (
+                          <div className="pt-1">
+                            {safeSourceUrl ? (
+                              <a
+                                href={safeSourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl transition-colors border border-primary-100 break-all dark:bg-primary-950/60 dark:text-primary-300 dark:hover:text-primary-200 dark:border-primary-800/50"
+                              >
+                                <ExternalLink size={13} className="shrink-0" />
+                                <span>Open Source Deliverable: {del.sourceUrl}</span>
+                              </a>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted bg-surface-muted px-3 py-1.5 rounded-xl border border-border-subtle break-all">
+                                {del.sourceUrl}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {del.attachments && (
                         <div className="pt-2 flex flex-wrap gap-2">
                           {(() => {
                             try {
                               const files: string[] = JSON.parse(del.attachments);
-                              return files.map((file, fileIdx) => (
-                                <a
-                                  key={fileIdx}
-                                  href={file}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-xs bg-surface-muted hover:bg-surface-muted text-fg px-3 py-1 rounded-lg font-medium transition-colors flex items-center gap-1.5"
-                                >
-                                  <LinkIcon size={12} />
-                                  <span>Attachment #{fileIdx + 1}</span>
-                                </a>
-                              ));
+                              return files.map((file, fileIdx) => {
+                                const safeFileUrl = toSafeExternalUrl(file);
+                                return safeFileUrl ? (
+                                  <a
+                                    key={fileIdx}
+                                    href={safeFileUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs bg-surface-muted hover:bg-surface-muted text-fg px-3 py-1 rounded-lg font-medium transition-colors flex items-center gap-1.5"
+                                  >
+                                    <LinkIcon size={12} />
+                                    <span>Attachment #{fileIdx + 1}</span>
+                                  </a>
+                                ) : (
+                                  <span
+                                    key={fileIdx}
+                                    className="text-xs bg-surface-muted text-fg-muted px-3 py-1 rounded-lg font-medium flex items-center gap-1.5"
+                                  >
+                                    <LinkIcon size={12} />
+                                    <span>Attachment #{fileIdx + 1} (blocked URL)</span>
+                                  </span>
+                                );
+                              });
                             } catch {
                               return (
                                 <span className="text-xs text-fg-muted">

@@ -1,5 +1,6 @@
 package com.marketforge.dto.request;
 
+import com.marketforge.validation.SafeUrl;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
@@ -11,9 +12,14 @@ public class PortfolioItemRequest {
     private String title;
 
     private String description;
+
+    @SafeUrl
     private String projectUrl;
+
+    @SafeUrl
     private String thumbnailUrl;
-    private List<String> imageUrls;
+
+    private List<@SafeUrl String> imageUrls;
     private List<String> skills;
     private String completionDate;
 }

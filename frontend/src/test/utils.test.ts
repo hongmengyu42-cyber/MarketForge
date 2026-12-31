@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatPrice, parseUsdInputToCentsStrict, getInitials, getStatusColor, formatRelativeTime, cn, getMediaUrl } from '../utils';
+import { formatPrice, parseUsdInputToCentsStrict, getInitials, getStatusColor, formatRelativeTime, cn, getMediaUrl, toSafeExternalUrl } from '../utils';
 
 describe('Utility Functions', () => {
   describe('cn (Tailwind class merger)', () => {
@@ -124,6 +124,33 @@ describe('Utility Functions', () => {
     it('resolves relative path correctly', () => {
       const res = getMediaUrl('/uploads/avatars/avatar_1.png');
       expect(res).toContain('/uploads/avatars/avatar_1.png');
+    });
+
+    it('rejects javascript:, non-image data:, svg data:, and protocol-relative URLs', () => {
+      expect(getMediaUrl('javascript:alert(1)')).toBe('');
+      expect(getMediaUrl('data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==')).toBe('');
+      expect(getMediaUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBe('');
+      expect(getMediaUrl('//evil.example/avatar.png')).toBe('');
+    });
+  });
+
+  describe('toSafeExternalUrl', () => {
+    it('allows valid http, https, and local /uploads/ links', () => {
+      expect(toSafeExternalUrl('https://github.com/org/repo')).toBe('https://github.com/org/repo');
+      expect(toSafeExternalUrl('http://example.com/demo')).toBe('http://example.com/demo');
+      expect(toSafeExternalUrl('/uploads/deliverables/build.zip')).toContain('/uploads/deliverables/build.zip');
+    });
+
+    it('rejects javascript:, data:, vbscript:, file:, path-traversal, and protocol-relative URLs', () => {
+      expect(toSafeExternalUrl('javascript:alert(document.domain)')).toBeNull();
+      expect(toSafeExternalUrl('  JAVASCRIPT:alert(1) ')).toBeNull();
+      expect(toSafeExternalUrl('data:text/html,<script>alert(1)</script>')).toBeNull();
+      expect(toSafeExternalUrl('vbscript:msgbox(1)')).toBeNull();
+      expect(toSafeExternalUrl('file:///etc/passwd')).toBeNull();
+      expect(toSafeExternalUrl('//evil.example/payload')).toBeNull();
+      expect(toSafeExternalUrl('/uploads/../secret')).toBeNull();
+      expect(toSafeExternalUrl('')).toBeNull();
+      expect(toSafeExternalUrl(null)).toBeNull();
     });
   });
 });

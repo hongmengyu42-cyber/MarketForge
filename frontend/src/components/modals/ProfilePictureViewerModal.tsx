@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ZoomIn, ZoomOut, Download, Camera, RotateCcw, Maximize2, User as UserIcon } from 'lucide-react';
-import { getInitials } from '@/utils';
+import { getInitials, getMediaUrl } from '@/utils';
 
 interface ProfilePictureViewerModalProps {
   isOpen: boolean;
@@ -85,11 +85,13 @@ export default function ProfilePictureViewerModal({
   };
 
   const handleDownload = () => {
-    if (!imageUrl) return;
+    const safeUrl = getMediaUrl(imageUrl);
+    if (!safeUrl) return;
     const link = document.createElement('a');
-    link.href = imageUrl;
+    link.href = safeUrl;
     link.download = `${userName.toLowerCase().replace(/\s+/g, '_')}_profile.png`;
     link.target = '_blank';
+    link.rel = 'noopener noreferrer';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

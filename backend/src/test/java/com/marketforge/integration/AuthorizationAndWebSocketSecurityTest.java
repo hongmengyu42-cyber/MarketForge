@@ -45,7 +45,7 @@ class AuthorizationAndWebSocketSecurityTest extends CharacterizationHttpTestSupp
     @Autowired @Qualifier("clientInboundChannel") private AbstractSubscribableChannel clientInboundChannel;
 
     @Test
-    @DisplayName("Unauthenticated requests to /api/v1/seller/{listings,profile,dashboard,analytics} are rejected (401/403)")
+    @DisplayName("Unauthenticated requests to /api/v1/seller/{listings,profile,dashboard,analytics} return 401 Unauthorized")
     void sellerPrivateRoutesRequireAuthentication() {
         for (String path : List.of(
                 "/api/v1/seller/listings",
@@ -54,9 +54,55 @@ class AuthorizationAndWebSocketSecurityTest extends CharacterizationHttpTestSupp
                 "/api/v1/seller/analytics")) {
             ResponseEntity<String> resp = restTemplate.getForEntity(path, String.class);
             assertThat(resp.getStatusCode())
-                    .as("Expected 401/403 for unauthenticated GET %s", path)
-                    .isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
+                    .as("Expected 401 UNAUTHORIZED for unauthenticated GET %s", path)
+                    .isEqualTo(HttpStatus.UNAUTHORIZED);
         }
+    }
+
+    @Test
+    @DisplayName("Public listing & seller review endpoints permit unauthenticated GET while unsafe javascript: URLs are rejected")
+    void publicReviewsPermittedAndUnsafeUrlsRejected() throws Exception {
+        User buyer = createBuyer("b1-sec-b");
+        User seller = createSeller("b1-sec-s");
+        Listing listing = createActiveListing(seller, 10_000L, 3);
+
+        // Public review & reputation endpoints allow unauthenticated visitors (200 OK)
+        for (String publicPath : List.of(
+                "/api/v1/reviews/listing/" + listing.getId(),
+                "/api/v1/reviews/seller/" + seller.getId(),
+                "/api/v1/reviews/seller/" + seller.getId() + "/reputation")) {
+            ResponseEntity<String> resp = restTemplate.getForEntity(publicPath, String.class);
+            assertThat(resp.getStatusCode())
+                    .as("Expected 200 OK for anonymous GET %s", publicPath)
+                    .isEqualTo(HttpStatus.OK);
+        }
+
+        // Unsafe javascript: URLs are rejected across portfolio (@Valid -> 422), deliverables (@Valid -> 422), and avatar update (400)
+        assertThat(postJson("/api/v1/portfolio", seller, Map.of(
+                "title", "XSS Demo",
+                "projectUrl", "javascript:alert(1)"
+        )).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+
+        assertThat(postJson("/api/v1/orders/999999/deliver", seller, Map.of(
+                "notes", "Done",
+                "sourceUrl", "javascript:alert(document.cookie)"
+        )).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+
+        java.net.http.HttpClient httpClient = java.net.http.HttpClient.newHttpClient();
+        java.net.http.HttpRequest patchReq = java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create(restTemplate.getRootUri() + "/api/v1/auth/me/avatar"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + jwtTokenProvider.generateToken(seller))
+                .method("PATCH", java.net.http.HttpRequest.BodyPublishers.ofString("{\"avatarUrl\":\"javascript:alert(1)\"}"))
+                .build();
+        java.net.http.HttpResponse<String> avatarResp =
+                httpClient.send(patchReq, java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertThat(avatarResp.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+
+        // Authenticated non-admin calling admin route receives 403 FORBIDDEN (not 401), while anonymous receives 401
+        assertThat(getJson("/api/v1/admin/dashboard/stats", buyer).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(restTemplate.getForEntity("/api/v1/admin/dashboard/stats", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test

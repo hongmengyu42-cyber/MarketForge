@@ -1,4 +1,4 @@
-import { formatPrice } from '@/utils';
+import { formatPrice, toSafeExternalUrl } from '@/utils';
 import { CheckCircle2, Upload, ExternalLink, Layers, Plus } from 'lucide-react';
 import type { OrderWorkspaceContext } from './useOrderWorkspace';
 
@@ -140,17 +140,20 @@ export default function OrderMilestonesTab({ ws }: { ws: OrderWorkspaceContext }
                               </div>
                             )}
 
-                            {m.deliverableUrl && (
-                              <a
-                                href={m.deliverableUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline pt-0.5"
-                              >
-                                <span>Inspect Milestone Deliverable Link</span>
-                                <ExternalLink size={13} />
-                              </a>
-                            )}
+                            {(() => {
+                              const safeDeliverableUrl = toSafeExternalUrl(m.deliverableUrl);
+                              return safeDeliverableUrl ? (
+                                <a
+                                  href={safeDeliverableUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline pt-0.5"
+                                >
+                                  <span>Inspect Milestone Deliverable Link</span>
+                                  <ExternalLink size={13} />
+                                </a>
+                              ) : null;
+                            })()}
 
                             {/* Revision Feedback Notes */}
                             {m.revisionNotes && (

@@ -3,12 +3,15 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import AuthModal from '@/components/modals/AuthModal';
+import { authApi } from '@/api';
+import { useAuthStore } from '@/store';
 
 vi.mock('@/api', () => ({
   authApi: {
     login: vi.fn(),
     register: vi.fn(),
     googleLogin: vi.fn(),
+    resendVerification: vi.fn(),
   },
 }));
 
@@ -20,6 +23,7 @@ describe('AuthModal (Batch B UX & accessibility)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.removeItem('mf_google_client_id');
+    useAuthStore.getState().logout();
   });
 
   it('opens in login mode by default with Forgot password link and closes on Escape', async () => {
@@ -74,5 +78,38 @@ describe('AuthModal (Batch B UX & accessibility)', () => {
     );
 
     expect(screen.getByText(/^or$/i)).toBeInTheDocument();
+  });
+
+  it('keeps unverified new registrants logged out and shows email verification prompt when token is null', async () => {
+    const onClose = vi.fn();
+    vi.mocked(authApi.register).mockResolvedValueOnce({
+      data: {
+        message: 'Please verify your email',
+        data: {
+          token: null,
+          user: { id: 77, name: 'New User', email: 'new@marketforge.dev' },
+        },
+      },
+    } as never);
+    vi.mocked(authApi.resendVerification).mockResolvedValueOnce({ data: { success: true } } as never);
+
+    render(
+      <MemoryRouter>
+        <AuthModal onClose={onClose} initialMode="register" />
+      </MemoryRouter>
+    );
+
+    await userEvent.type(screen.getByLabelText(/Full Name/i), 'New User');
+    await userEvent.type(screen.getByLabelText(/Email Address/i), 'new@marketforge.dev');
+    await userEvent.type(screen.getByLabelText(/^Password$/i), 'Password123!');
+    await userEvent.click(screen.getByRole('button', { name: /Create Account/i }));
+
+    expect(await screen.findByRole('heading', { name: /Verify Your Email Address/i })).toBeInTheDocument();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: /Resend Verification Email/i }));
+    expect(authApi.resendVerification).toHaveBeenCalledWith('new@marketforge.dev');
   });
 });

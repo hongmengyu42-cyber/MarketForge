@@ -2,6 +2,7 @@ package com.marketforge.dto.request;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.marketforge.money.StrictMinorUnitsDeserializer;
+import com.marketforge.validation.SafeUrl;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -28,5 +29,5 @@ public class SubmitProposalRequest {
     @Size(min = 20, max = 5000, message = "Cover letter must be between 20 and 5000 characters")
     private String coverLetter;
 
-    private List<String> attachments;
+    private List<@SafeUrl String> attachments;
 }

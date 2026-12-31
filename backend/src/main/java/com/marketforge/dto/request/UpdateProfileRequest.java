@@ -2,6 +2,7 @@ package com.marketforge.dto.request;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.marketforge.money.StrictMinorUnitsDeserializer;
+import com.marketforge.validation.SafeUrl;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -20,6 +21,7 @@ public class UpdateProfileRequest {
     @Size(max = 2000, message = "Bio must not exceed 2000 characters")
     private String bio;
 
+    @SafeUrl
     private String avatarUrl;
 
     @Min(value = 0, message = "Hourly rate must be non-negative")

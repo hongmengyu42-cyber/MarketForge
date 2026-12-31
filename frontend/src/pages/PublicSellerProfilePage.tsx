@@ -4,7 +4,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { sellerApi, messagingApi, portfolioApi, assessmentsApi, reviewsApi } from '@/api';
 import { useAuthStore, useUIStore } from '@/store';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
-import { formatPrice, formatDate, getInitials, getMediaUrl } from '@/utils';
+import { formatPrice, formatDate, getInitials, getMediaUrl, toSafeExternalUrl } from '@/utils';
 import {
   Star,
   Clock,
@@ -787,16 +787,19 @@ export default function PublicSellerProfilePage() {
                   <span className="text-xs font-semibold text-fg-muted">
                     Completed: {selectedPortfolio.completionDate || 'Recent'}
                   </span>
-                  {selectedPortfolio.projectUrl && (
-                    <a
-                      href={selectedPortfolio.projectUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl border border-primary-100 dark:bg-primary-950/60 dark:text-primary-300 dark:hover:text-primary-200 dark:border-primary-800/50"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" /> Visit Live Demonstration
-                    </a>
-                  )}
+                  {(() => {
+                    const safeProjectUrl = toSafeExternalUrl(selectedPortfolio.projectUrl);
+                    return safeProjectUrl ? (
+                      <a
+                        href={safeProjectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50 px-3 py-1.5 rounded-xl border border-primary-100 dark:bg-primary-950/60 dark:text-primary-300 dark:hover:text-primary-200 dark:border-primary-800/50"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" /> Visit Live Demonstration
+                      </a>
+                    ) : null;
+                  })()}
                 </div>
 
                 <h4 className="text-sm font-bold text-fg uppercase tracking-wider">Project Challenge & Solution</h4>

@@ -59,6 +59,15 @@ describe('Zustand Global State Stores', () => {
       expect(localStorage.getItem('token')).toBeNull();
       expect(localStorage.getItem('user')).toBeNull();
     });
+
+    it('refuses to mark user authenticated when setAuth receives a null/empty token', () => {
+      useAuthStore.getState().setAuth(mockUser, null as unknown as string);
+      const state = useAuthStore.getState();
+      expect(state.isAuthenticated).toBe(false);
+      expect(state.user).toBeNull();
+      expect(state.token).toBeNull();
+      expect(localStorage.getItem('user')).toBeNull();
+    });
   });
 
   describe('useUIStore', () => {

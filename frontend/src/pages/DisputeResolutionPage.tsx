@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { disputesApi } from '@/api';
 import { useAuthStore } from '@/store';
-import { formatPrice, formatDate, getInitials, getRefundStatusMeta } from '@/utils';
+import { formatPrice, formatDate, getInitials, getRefundStatusMeta, toSafeExternalUrl } from '@/utils';
 import type { Dispute } from '@/types';
 import {
   Shield,
@@ -597,20 +597,23 @@ export default function DisputeResolutionPage() {
                     >
                       <p className="whitespace-pre-line">{m.body}</p>
 
-                      {m.attachmentUrl && (
-                        <div className="mt-2 pt-2 border-t border-white/20">
-                          <a
-                            href={m.attachmentUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`inline-flex items-center gap-1.5 font-bold underline ${
-                              isMe ? 'text-white' : 'text-primary-600'
-                            }`}
-                          >
-                            <Paperclip size={12} /> {m.attachmentName || 'View Attachment'}
-                          </a>
-                        </div>
-                      )}
+                      {(() => {
+                        const safeAttachmentUrl = toSafeExternalUrl(m.attachmentUrl);
+                        return safeAttachmentUrl ? (
+                          <div className="mt-2 pt-2 border-t border-white/20">
+                            <a
+                              href={safeAttachmentUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex items-center gap-1.5 font-bold underline ${
+                                isMe ? 'text-white' : 'text-primary-600'
+                              }`}
+                            >
+                              <Paperclip size={12} /> {m.attachmentName || 'View Attachment'}
+                            </a>
+                          </div>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
                 </div>

@@ -43,6 +43,8 @@ const GSI_MAX_ATTEMPTS = 40; // ~10 seconds
 export default function AuthModal({ onClose, initialMode = 'login' }: AuthModalProps) {
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [loading, setLoading] = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [googleReady, setGoogleReady] = useState(false);
   const [showClientIdConfig, setShowClientIdConfig] = useState(false);
 
@@ -153,7 +155,19 @@ export default function AuthModal({ onClose, initialMode = 'login' }: AuthModalP
           ? await authApi.login({ email: data.email, password: data.password })
           : await authApi.register({ name: data.name, email: data.email, password: data.password });
 
-      const { token, user } = res.data.data;
+      const payload = res.data?.data;
+      const token: string | null | undefined = payload?.token;
+      const user = payload?.user;
+
+      if (!token) {
+        const targetEmail = user?.email || data.email;
+        setPendingVerificationEmail(targetEmail);
+        toast.success(
+          res.data?.message || 'Account created! Please check your email to verify your account.'
+        );
+        return;
+      }
+
       setAuth(user, token);
       toast.success(mode === 'login' ? 'Welcome back!' : 'Account created successfully!');
       onClose();
@@ -167,19 +181,40 @@ export default function AuthModal({ onClose, initialMode = 'login' }: AuthModalP
     }
   };
 
+  const handleResendVerification = async () => {
+    if (!pendingVerificationEmail || resendingVerification) return;
+    setResendingVerification(true);
+    try {
+      await authApi.resendVerification(pendingVerificationEmail);
+      toast.success('Verification email resent! Please check your inbox.');
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Could not resend verification email. Please try again shortly.';
+      toast.error(msg);
+    } finally {
+      setResendingVerification(false);
+    }
+  };
+
   const switchMode = () => {
+    setPendingVerificationEmail(null);
     setMode(mode === 'login' ? 'register' : 'login');
     reset();
     setShowClientIdConfig(false);
   };
 
-  const headingText = showClientIdConfig
+  const headingText = pendingVerificationEmail
+    ? 'Verify Your Email Address'
+    : showClientIdConfig
     ? 'Configure Google OAuth'
     : mode === 'login'
     ? 'Welcome Back to MarketForge'
     : 'Create your MarketForge Account';
 
-  const descriptionText = showClientIdConfig
+  const descriptionText = pendingVerificationEmail
+    ? 'Activate your account before signing in'
+    : showClientIdConfig
     ? 'Developer-only: connect Google Cloud Console credentials'
     : mode === 'login'
     ? 'Sign in to access your dashboard and orders'
@@ -233,7 +268,37 @@ export default function AuthModal({ onClose, initialMode = 'login' }: AuthModalP
 
       {/* Body */}
       <div className="modal-body py-5 space-y-4">
-        {showClientIdConfig ? (
+        {pendingVerificationEmail ? (
+          <div className="space-y-4 text-center py-2">
+            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1.5 dark:bg-emerald-950/40 dark:border-emerald-800/40 dark:text-emerald-200">
+              <p className="font-bold text-sm">Check your inbox</p>
+              <p>
+                We sent an activation link to <strong className="font-semibold break-all">{pendingVerificationEmail}</strong>.
+                Verify your email address, then return here to sign in.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={resendingVerification}
+                onClick={handleResendVerification}
+                className="btn-secondary w-full py-2.5 text-xs font-semibold"
+              >
+                {resendingVerification ? 'Sending...' : 'Resend Verification Email'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingVerificationEmail(null);
+                  setMode('login');
+                }}
+                className="btn-primary w-full py-2.5 text-xs font-semibold"
+              >
+                Back to Sign In
+              </button>
+            </div>
+          </div>
+        ) : showClientIdConfig ? (
           /* Developer-only: configure Google OAuth Client ID */
           <form onSubmit={handleSaveClientId} className="space-y-4">
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 space-y-1 dark:bg-blue-950/35 dark:text-blue-300 dark:border-blue-800/40">
