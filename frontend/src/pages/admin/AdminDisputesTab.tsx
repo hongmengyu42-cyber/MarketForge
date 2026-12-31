@@ -49,56 +49,65 @@ export default function AdminDisputesTab({ ctx }: { ctx: AdminDashboardContext }
             </div>
           ) : (
             <div className="divide-y divide-border-subtle">
-              {disputes.map((d) => (
-                <div key={d.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-xs bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border border-red-200/50 dark:border-red-800/40 px-2 py-0.5 rounded">
-                        Dispute #{d.id}
+              {disputes.map((d) => {
+                const orderNumber = d.orderNumber ?? d.order?.orderNumber ?? '—';
+                const orderAmount = d.orderAmount ?? d.order?.amountTotal ?? 0;
+                const raisedByName = d.raisedByName ?? d.raisedBy?.name ?? 'Participant';
+                const isUnresolved = !String(d.status || '').toLowerCase().startsWith('resolved');
+                const evidenceHref = `/disputes/${d.id}`;
+
+                return (
+                  <div key={d.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-xs bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border border-red-200/50 dark:border-red-800/40 px-2 py-0.5 rounded">
+                          Dispute #{d.id}
+                        </span>
+                        <span className="text-xs text-fg-muted">Order #{orderNumber}</span>
+                      </div>
+                      <span className="text-xs font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/50 dark:border-amber-800/40">
+                        {d.status}
                       </span>
-                      <span className="text-xs text-fg-muted">Order #{d.order?.orderNumber}</span>
-                    </div>
-                    <span className="text-xs font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/50 dark:border-amber-800/40">
-                      {d.status}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    <div>
-                      <p className="text-fg-muted">Reason: <span className="font-bold text-fg">{d.reason}</span></p>
-                      <p className="text-fg mt-1">{d.description || 'No detailed description provided.'}</p>
                     </div>
 
-                    <div className="md:text-right space-y-1">
-                      <p className="text-fg-muted">Raised by: <span className="font-semibold text-fg">{d.raisedBy?.name}</span></p>
-                      <p className="font-bold text-fg text-sm">Escrow Hold: {formatPrice(d.order?.amountTotal || 0)}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <p className="text-fg-muted">Reason: <span className="font-bold text-fg">{d.reason}</span></p>
+                        <p className="text-fg mt-1">{d.description || 'No detailed description provided.'}</p>
+                      </div>
+
+                      <div className="md:text-right space-y-1">
+                        <p className="text-fg-muted">Raised by: <span className="font-semibold text-fg">{raisedByName}</span></p>
+                        <p className="font-bold text-fg text-sm">Escrow Hold: {formatPrice(orderAmount, d.currency)}</p>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border-subtle">
-                    <Link
-                      to={`/orders/${d.order?.id || d.id}/dispute`}
-                      className="btn-secondary btn-sm flex items-center gap-1.5 text-xs text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-slate-800"
-                    >
-                      <Scale size={14} /> Case & Evidence Room
-                    </Link>
-
-                    {d.status === 'open' && (
-                      <button type="button"
-                        onClick={() => {
-                          setResolvingDispute(d);
-                          const total = (d.order?.amountTotal || 0) / 100;
-                          setCustomBuyerRefund(Math.round(total / 2));
-                          setCustomSellerPayout(total - Math.round(total / 2));
-                        }}
-                        className="btn-primary btn-sm flex items-center gap-1.5"
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+                      <Link
+                        to={evidenceHref}
+                        className="btn-secondary btn-sm flex items-center gap-1.5 text-xs text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-slate-800"
                       >
-                        <Scale size={14} /> Resolve & Settle Funds
-                      </button>
-                    )}
+                        <Scale size={14} /> Case & Evidence Room
+                      </Link>
+
+                      {isUnresolved && (
+                        <button type="button"
+                          onClick={() => {
+                            setResolvingDispute(d);
+                            const totalDollars = orderAmount / 100;
+                            const halfDollars = Math.round((orderAmount / 2)) / 100;
+                            setCustomBuyerRefund(halfDollars);
+                            setCustomSellerPayout(Number((totalDollars - halfDollars).toFixed(2)));
+                          }}
+                          className="btn-primary btn-sm flex items-center gap-1.5"
+                        >
+                          <Scale size={14} /> Resolve & Settle Funds
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

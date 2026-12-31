@@ -241,6 +241,12 @@ public class WalletPayoutTxService {
 
         Page<Order> buyerOrders = orderRepository.findByBuyerId(user.getId(), pageable);
         for (Order o : buyerOrders.getContent()) {
+            if (o.getStatus() == Order.OrderStatus.PENDING_PAYMENT
+                    || o.getStatus() == Order.OrderStatus.FAILED
+                    || (o.getStatus() == Order.OrderStatus.CANCELLED
+                        && (o.getRefundStatus() == null || o.getRefundStatus() == Order.RefundStatus.NONE))) {
+                continue;
+            }
             transactions.add(WalletTransactionResponse.builder()
                     .id("TXN-" + o.getOrderNumber() + "-PAY")
                     .type("ESCROW_CAPTURE")

@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -27,6 +28,7 @@ import java.util.*;
 
 @RestController
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class SellerController {
 
     private final SellerProfileRepository sellerProfileRepository;
@@ -63,6 +65,7 @@ public class SellerController {
     }
 
     @PostMapping("/api/v1/seller/onboard")
+    @Transactional
     public ResponseEntity<ApiResponse<SellerProfile>> onboard(@AuthenticationPrincipal User currentUser) {
         if (sellerProfileRepository.existsByUserId(currentUser.getId()))
             throw new BusinessException("ALREADY_SELLER", "You already have a seller profile");

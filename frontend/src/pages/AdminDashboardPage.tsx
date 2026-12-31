@@ -3,6 +3,7 @@ import { Shield, Wallet } from 'lucide-react';
 import { useAdminDashboard } from './admin/useAdminDashboard';
 import AdminOverviewTab from './admin/AdminOverviewTab';
 import AdminOrderActionModal from './admin/AdminOrderActionModal';
+import AdminDisputeResolveModal from './admin/AdminDisputeResolveModal';
 
 const AdminUsersTab = lazy(() => import('./admin/AdminUsersTab'));
 const AdminListingsTab = lazy(() => import('./admin/AdminListingsTab'));
@@ -139,6 +140,7 @@ export default function AdminDashboardPage() {
         </Suspense>
       )}
       <AdminOrderActionModal ctx={ctx} />
+      <AdminDisputeResolveModal ctx={ctx} />
     </div>
   );
 }

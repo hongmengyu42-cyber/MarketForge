@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -24,6 +25,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/v1/admin")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class AdminController {
 
     private final UserRepository userRepository;
@@ -45,6 +47,7 @@ public class AdminController {
     }
 
     @PostMapping("/controls/payments-pause")
+    @Transactional
     public ResponseEntity<ApiResponse<Map<String, Object>>> togglePaymentsPause(
             @AuthenticationPrincipal User admin,
             @RequestBody Map<String, Object> body) {
@@ -119,6 +122,7 @@ public class AdminController {
     }
 
     @PostMapping("/users/{id}/toggle-role")
+    @Transactional
     public ResponseEntity<ApiResponse<Map<String, Object>>> toggleRole(
             @AuthenticationPrincipal User admin, @PathVariable Long id,
             @RequestBody Map<String, String> body) {
@@ -157,6 +161,7 @@ public class AdminController {
     }
 
     @PostMapping("/listings/{id}/moderate")
+    @Transactional
     public ResponseEntity<ApiResponse<Map<String, Object>>> moderateListing(
             @PathVariable Long id, @RequestBody Map<String, String> body) {
         Listing listing = listingRepository.findById(id)
@@ -218,6 +223,7 @@ public class AdminController {
     }
 
     @PostMapping("/orders/{id}/action")
+    @Transactional
     public ResponseEntity<ApiResponse<Map<String, Object>>> adminOrderAction(
             @AuthenticationPrincipal User admin,
             @PathVariable Long id,
@@ -255,6 +261,7 @@ public class AdminController {
     }
 
     @PostMapping("/payouts/{id}/action")
+    @Transactional
     public ResponseEntity<ApiResponse<PayoutRequestResponse>> payoutAction(
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {

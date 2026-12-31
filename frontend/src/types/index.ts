@@ -335,6 +335,7 @@ export interface Dispute {
   orderNumber?: string;
   orderAmount?: number;
   currency?: string;
+  orderRefundStatus?: RefundStatus;
   listingTitle?: string;
   listingSlug?: string;
   buyerId?: number;

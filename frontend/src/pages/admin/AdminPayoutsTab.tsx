@@ -132,7 +132,9 @@ export default function AdminPayoutsTab({ ctx }: { ctx: AdminDashboardContext })
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    const notes = prompt('Enter rejection reason:') || undefined;
+                                    const rawNotes = window.prompt('Enter rejection reason:');
+                                    if (rawNotes === null) return;
+                                    const notes = rawNotes.trim() || undefined;
                                     payoutActionMutation.mutate({ id: p.id, action: 'reject', notes });
                                   }}
                                   disabled={payoutActionMutation.isPending}

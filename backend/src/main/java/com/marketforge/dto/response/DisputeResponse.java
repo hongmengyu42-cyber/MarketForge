@@ -17,6 +17,7 @@ public class DisputeResponse {
     private String orderNumber;
     private Long orderAmount;
     private String currency;
+    private String orderRefundStatus;
     private String listingTitle;
     private String listingSlug;
 
@@ -98,6 +99,7 @@ public class DisputeResponse {
                 .orderNumber(order != null ? order.getOrderNumber() : null)
                 .orderAmount(order != null ? order.getAmountTotal() : 0L)
                 .currency(order != null ? order.getCurrency() : "usd")
+                .orderRefundStatus(order != null && order.getRefundStatus() != null ? order.getRefundStatus().name() : null)
                 .listingTitle(order != null && order.getListing() != null ? order.getListing().getTitle() : null)
                 .listingSlug(order != null && order.getListing() != null ? order.getListing().getSlug() : null)
                 .buyerId(buyerId)

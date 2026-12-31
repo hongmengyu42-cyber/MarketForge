@@ -103,6 +103,21 @@ class AuthorizationAndWebSocketSecurityTest extends CharacterizationHttpTestSupp
         assertThat(getJson("/api/v1/admin/dashboard/stats", buyer).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(restTemplate.getForEntity("/api/v1/admin/dashboard/stats", String.class).getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        // C6: Under spring.jpa.open-in-view=false, public seller profile & Admin endpoints serialize lazy associations without 500
+        User admin = createAdmin("b2-osiv-a");
+        Long sellerProfileId = seller.getSellerProfile().getId();
+        assertThat(restTemplate.getForEntity("/api/v1/sellers/" + sellerProfileId, String.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        for (String adminPath : List.of(
+                "/api/v1/admin/users",
+                "/api/v1/admin/listings",
+                "/api/v1/admin/orders",
+                "/api/v1/admin/payouts")) {
+            assertThat(getJson(adminPath, admin).getStatusCode())
+                    .as("Expected 200 OK under open-in-view=false for %s", adminPath)
+                    .isEqualTo(HttpStatus.OK);
+        }
     }
 
     @Test

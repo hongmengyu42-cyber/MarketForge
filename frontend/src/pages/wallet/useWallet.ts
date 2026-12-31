@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { walletApi } from '@/api';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
@@ -70,7 +70,19 @@ export function useWallet() {
   });
 
   const stripeConnectMutation = useMutation({
-    mutationFn: (accountId?: string) => walletApi.connectStripe(accountId),
+    mutationFn: async (accountId?: string) => {
+      const trimmed = accountId?.trim();
+      if (trimmed) {
+        return walletApi.connectStripe(trimmed);
+      }
+      const linkRes = await walletApi.getStripeConnectLink();
+      const linkData = linkRes?.data?.data as { url?: string; status?: string; accountId?: string } | undefined;
+      if (linkData?.url && linkData.status !== 'active') {
+        window.location.assign(linkData.url);
+        return linkRes;
+      }
+      return walletApi.connectStripe(linkData?.accountId);
+    },
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
       toast.success(res?.data?.message || 'Stripe account linked successfully!');
@@ -81,6 +93,35 @@ export function useWallet() {
       toast.error(msg);
     },
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const isReturn = params.get('stripe_return') === 'true';
+    const isRefresh = params.get('stripe_refresh') === 'true';
+    if (!isReturn && !isRefresh) return;
+
+    params.delete('stripe_return');
+    params.delete('stripe_refresh');
+    const cleanSearch = params.toString();
+    const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', cleanUrl);
+
+    if (isReturn) {
+      walletApi
+        .connectStripe()
+        .then(() => {
+          queryClient.invalidateQueries({ queryKey: ['wallet'] });
+          toast.success('Stripe Connect Express onboarding verified!');
+        })
+        .catch(() => {
+          queryClient.invalidateQueries({ queryKey: ['wallet'] });
+        });
+    } else if (isRefresh) {
+      setIsStripeModalOpen(true);
+      toast('Please complete your Stripe Connect onboarding.', { icon: 'ℹ️' });
+    }
+  }, [queryClient]);
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +159,7 @@ export function useWallet() {
   // Filtered transactions
   const filteredTransactions = (wallet.transactions || []).filter((tx: WalletTransaction) => {
     if (filterType === 'EARNINGS' && tx.type !== 'ESCROW_RELEASE' && tx.type !== 'MILESTONE_RELEASE') return false;
-    if (filterType === 'ESCROW' && tx.type !== 'ESCROW_CAPTURE') return false;
+    if (filterType === 'ESCROW' && tx.type !== 'ESCROW_CAPTURE' && tx.type !== 'HELD_IN_ESCROW') return false;
     if (filterType === 'WITHDRAWAL' && tx.type !== 'WITHDRAWAL') return false;
 
     if (searchQuery.trim()) {

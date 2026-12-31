@@ -1,29 +1,17 @@
 import { QueryErrorState } from '@/components/ui';
-import { formatPrice, formatDate } from '@/utils';
-import { Scale, X, Mail, Eye } from 'lucide-react';
+import { formatDate } from '@/utils';
+import { X, Mail, Eye } from 'lucide-react';
 import type { AdminDashboardContext } from './useAdminDashboard';
 
 export default function AdminEmailsTab({ ctx }: { ctx: AdminDashboardContext }) {
   const {
-    featureFlags,
     activeTab,
     previewEmail,
     setPreviewEmail,
-    resolvingDispute,
-    setResolvingDispute,
-    verdict,
-    setVerdict,
-    rulingNotes,
-    setRulingNotes,
-    customBuyerRefund,
-    setCustomBuyerRefund,
-    customSellerPayout,
-    setCustomSellerPayout,
     emailsLoading,
     emailsError,
     refetchEmails,
     emailLogs,
-    resolveDisputeMutation,
   } = ctx;
 
   return (
@@ -147,115 +135,6 @@ export default function AdminEmailsTab({ ctx }: { ctx: AdminDashboardContext }) 
             <div className="flex justify-end pt-2 border-t border-border-subtle">
               <button type="button" onClick={() => setPreviewEmail(null)} className="btn-secondary btn-sm">
                 Close Preview
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Dispute Resolution Modal */}
-      {resolvingDispute && (
-        <div className="modal-overlay" onClick={() => setResolvingDispute(null)}>
-          <div className="modal-content max-w-lg" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="font-bold text-lg flex items-center gap-2">
-                <Scale size={20} className="text-primary-600 dark:text-primary-400" /> Arbitrate Dispute #{resolvingDispute.id}
-              </h3>
-              <button type="button" onClick={() => setResolvingDispute(null)}><X size={20} /></button>
-            </div>
-
-            <div className="modal-body space-y-4">
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-300 flex justify-between items-center">
-                <span>Escrow at Stake:</span>
-                <strong className="text-sm font-bold text-fg">
-                  {formatPrice(resolvingDispute.order?.amountTotal || 0)}
-                </strong>
-              </div>
-
-              <div>
-                <label className="label">Arbitration Verdict</label>
-                <select
-                  value={verdict}
-                  onChange={(e) => setVerdict(e.target.value)}
-                  className="input text-sm"
-                >
-                  <option value="refund_buyer">Refund Buyer (100% refund from Escrow)</option>
-                  <option value="payout_seller">Payout Seller (100% release deliverable)</option>
-                  {featureFlags.customSplitDisputesEnabled && (
-                    <>
-                      <option value="split_50_50">Split 50 / 50 (Fair compromise)</option>
-                      <option value="custom_split">Custom Split ($X Refund / $Y Payout)</option>
-                    </>
-                  )}
-                </select>
-              </div>
-
-              {featureFlags.customSplitDisputesEnabled && verdict === 'custom_split' && (
-                <div className="grid grid-cols-2 gap-3 p-3 bg-surface-muted rounded-2xl border border-border-subtle">
-                  <div>
-                    <label className="block text-[11px] font-bold text-fg mb-1">
-                      Buyer Refund ($)
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={customBuyerRefund}
-                      onChange={(e) => setCustomBuyerRefund(Number(e.target.value))}
-                      className="input text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-fg mb-1">
-                      Seller Payout ($)
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={customSellerPayout}
-                      onChange={(e) => setCustomSellerPayout(Number(e.target.value))}
-                      className="input text-xs"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <label className="label">Official Ruling Notes (Permanent record)</label>
-                <textarea
-                  value={rulingNotes}
-                  onChange={(e) => setRulingNotes(e.target.value)}
-                  rows={4}
-                  placeholder="State the findings, contractual terms evaluated, and reason for the ruling..."
-                  className="input text-sm"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="modal-footer">
-              <button type="button" onClick={() => setResolvingDispute(null)} className="btn-secondary btn-sm">
-                Cancel
-              </button>
-              <button type="button"
-                onClick={() =>
-                  resolveDisputeMutation.mutate({
-                    id: resolvingDispute.id,
-                    data: {
-                      verdict,
-                      rulingNotes,
-                      customBuyerRefundAmount:
-                        verdict === 'custom_split' ? Math.round(customBuyerRefund * 100) : undefined,
-                      customSellerPayoutAmount:
-                        verdict === 'custom_split' ? Math.round(customSellerPayout * 100) : undefined,
-                    },
-                  })
-                }
-                disabled={resolveDisputeMutation.isPending || !rulingNotes.trim()}
-                className="btn-primary btn-sm"
-              >
-                {resolveDisputeMutation.isPending ? 'Executing Ledger Settle...' : 'Execute Binding Verdict'}
               </button>
             </div>
           </div>

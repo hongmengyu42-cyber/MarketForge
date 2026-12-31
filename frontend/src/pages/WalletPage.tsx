@@ -303,7 +303,7 @@ export default function WalletPage() {
                   filteredTransactions.map((tx) => {
                     const isPositive = tx.type === 'ESCROW_RELEASE' || tx.type === 'MILESTONE_RELEASE';
                     const isWithdrawal = tx.type === 'WITHDRAWAL';
-                    const isEscrow = tx.type === 'ESCROW_CAPTURE';
+                    const isEscrow = tx.type === 'ESCROW_CAPTURE' || tx.type === 'HELD_IN_ESCROW';
 
                     return (
                       <tr key={tx.id} className="hover:bg-surface-muted dark:hover:bg-slate-800/40 transition-colors">
@@ -312,14 +312,18 @@ export default function WalletPage() {
                         </td>
                         <td className="px-6 py-4">
                           <div className="font-semibold text-fg">{tx.title}</div>
-                          {tx.orderNumber && (
+                          {tx.orderId != null && tx.orderNumber ? (
                             <Link
                               to={`/orders/${tx.orderId}`}
                               className="text-xs text-primary-600 hover:text-primary-700 flex items-center gap-1 mt-0.5"
                             >
                               Order #{tx.orderNumber} <ExternalLink className="w-3 h-3" />
                             </Link>
-                          )}
+                          ) : tx.orderNumber ? (
+                            <div className="text-xs text-fg-muted font-mono mt-0.5">
+                              Ref: {tx.orderNumber}
+                            </div>
+                          ) : null}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           {tx.type === 'ESCROW_RELEASE' && (
@@ -332,7 +336,7 @@ export default function WalletPage() {
                               Milestone Released
                             </span>
                           )}
-                          {tx.type === 'ESCROW_CAPTURE' && (
+                          {(tx.type === 'ESCROW_CAPTURE' || tx.type === 'HELD_IN_ESCROW') && (
                             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950/35 dark:text-blue-300 dark:border-blue-800/40">
                               Escrow Hold
                             </span>

@@ -1,5 +1,6 @@
 package com.marketforge.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,5 +40,7 @@ public class IpCertificateResponse {
     private String sha256VerificationHash;
     private String legalDeedTitle;
     private String legalTerms;
+
+    @JsonProperty("isFullyExecuted")
     private boolean isFullyExecuted;
 }

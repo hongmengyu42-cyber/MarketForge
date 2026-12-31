@@ -26,6 +26,7 @@ const MIGRATED_TOKEN_FILES: string[] = [
   'pages/AboutPage.tsx',
   'pages/AdminDashboardPage.tsx',
   'pages/admin/AdminDisputesTab.tsx',
+  'pages/admin/AdminDisputeResolveModal.tsx',
   'pages/admin/AdminEmailsTab.tsx',
   'pages/admin/AdminListingsTab.tsx',
   'pages/admin/AdminOrderActionModal.tsx',

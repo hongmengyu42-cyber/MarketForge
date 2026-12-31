@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { disputesApi } from '@/api';
 import { useAuthStore } from '@/store';
@@ -23,6 +23,8 @@ import toast from 'react-hot-toast';
 
 export default function DisputeResolutionPage() {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const isOrderLookup = location.pathname.startsWith('/orders/');
   const disputeOrOrderId = Number(id);
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
@@ -36,22 +38,17 @@ export default function DisputeResolutionPage() {
   const [releaseOffer, setReleaseOffer] = useState<number>(0);
   const [offerMessage, setOfferMessage] = useState('');
 
-  // Fetch dispute data (supports both disputeId or orderId)
+  // Fetch dispute data strictly matching the active route (/orders/:id/dispute vs /disputes/:id)
   const {
     data: disputeData,
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ['dispute-case', disputeOrOrderId],
-    queryFn: async () => {
-      try {
-        const res = await disputesApi.getById(disputeOrOrderId);
-        return res;
-      } catch {
-        // Fallback to lookup by orderId
-        return await disputesApi.getByOrderId(disputeOrOrderId);
-      }
-    },
+    queryKey: ['dispute-case', isOrderLookup ? 'order' : 'dispute', disputeOrOrderId],
+    queryFn: () =>
+      isOrderLookup
+        ? disputesApi.getByOrderId(disputeOrOrderId)
+        : disputesApi.getById(disputeOrOrderId),
     enabled: !isNaN(disputeOrOrderId),
     refetchInterval: 8000,
   });
@@ -369,7 +366,7 @@ export default function DisputeResolutionPage() {
               {(() => {
                 const refundMeta =
                   dispute.refundAmount > 0
-                    ? getRefundStatusMeta(dispute.order?.refundStatus)
+                    ? getRefundStatusMeta(dispute.orderRefundStatus ?? dispute.order?.refundStatus)
                     : null;
                 return (
                   <>
@@ -459,7 +456,7 @@ export default function DisputeResolutionPage() {
               )}
 
               {/* Action Buttons */}
-              {user?.id !== activeOffer.proposedById && (
+              {(isBuyer || isSeller) && user?.id !== activeOffer.proposedById && (
                 <div className="flex justify-end gap-3 pt-2">
                   <button type="button"
                     onClick={() =>
@@ -710,10 +707,10 @@ export default function DisputeResolutionPage() {
                   type="range"
                   min={0}
                   max={orderTotalCents}
-                  step={100}
+                  step={orderTotalCents % 100 === 0 ? 100 : 1}
                   value={refundOffer}
                   onChange={(e) => handleSliderChange(Number(e.target.value))}
-                  className="w-full h-2 bg-surface-muted rounded-lg appearance-none cursor-pointer accent-primary-600"
+                  className="w-full h-2 bg-border-subtle rounded-lg appearance-none cursor-pointer accent-primary-600"
                 />
 
                 <div className="flex justify-between text-[10px] text-fg-muted">

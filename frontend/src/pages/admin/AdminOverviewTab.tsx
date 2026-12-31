@@ -22,7 +22,7 @@ export default function AdminOverviewTab({ ctx }: { ctx: AdminDashboardContext }
                 <DollarSign size={16} className="text-green-600" />
               </div>
               <div className="text-2xl font-black text-fg">
-                {statsLoading ? '...' : `$${Number(stats.totalRevenue).toLocaleString()}`}
+                {statsLoading ? '...' : formatPrice(Number(stats.totalRevenue || 0))}
               </div>
               <p className="text-[11px] text-fg-muted">Processed through Escrow</p>
             </div>
@@ -192,7 +192,7 @@ export default function AdminOverviewTab({ ctx }: { ctx: AdminDashboardContext }
                     </div>
                     <div className="text-sm font-semibold text-fg">{acc.name}</div>
                     <div className="text-xl font-bold text-fg">
-                      ${Number(acc.balance).toFixed(2)}
+                      {formatPrice(Number(acc.balance || 0))}
                     </div>
                   </div>
                 ))
@@ -239,7 +239,7 @@ export default function AdminOverviewTab({ ctx }: { ctx: AdminDashboardContext }
                             {e.entryType}
                           </span>
                         </td>
-                        <td className="py-2.5 font-bold text-fg">${Number(e.amount).toFixed(2)}</td>
+                        <td className="py-2.5 font-bold text-fg">{formatPrice(Number(e.amount || 0))}</td>
                         <td className="py-2.5 text-fg-muted truncate max-w-xs">{e.description}</td>
                         <td className="py-2.5 text-fg-muted">{formatDate(e.createdAt)}</td>
                       </tr>

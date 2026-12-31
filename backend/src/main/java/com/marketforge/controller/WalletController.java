@@ -35,9 +35,13 @@ public class WalletController {
     @PostMapping("/connect-stripe")
     public ResponseEntity<ApiResponse<WalletResponse>> connectStripe(
             @AuthenticationPrincipal User currentUser,
-            @RequestParam(required = false) String accountId) {
+            @RequestParam(required = false) String accountId,
+            @RequestBody(required = false) java.util.Map<String, String> body) {
+        String resolvedId = (accountId != null && !accountId.isBlank())
+                ? accountId
+                : (body != null ? body.getOrDefault("stripeAccountId", body.get("accountId")) : null);
         return ResponseEntity.ok(ApiResponse.success("Stripe account connected",
-                walletService.connectStripe(currentUser, accountId)));
+                walletService.connectStripe(currentUser, resolvedId)));
     }
 
     @PostMapping("/stripe-connect-link")

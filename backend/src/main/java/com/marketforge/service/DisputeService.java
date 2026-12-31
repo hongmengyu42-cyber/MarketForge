@@ -256,6 +256,15 @@ public class DisputeService {
             throw new BusinessException("OFFER_NOT_PENDING", "Offer is no longer active (status: " + offer.getStatus() + ")");
         }
 
+        Order disputeOrder = dispute.getOrder();
+        boolean isBuyer = disputeOrder != null && disputeOrder.getBuyer() != null
+                && disputeOrder.getBuyer().getId().equals(user.getId());
+        boolean isSeller = disputeOrder != null && disputeOrder.getSeller() != null
+                && disputeOrder.getSeller().getId().equals(user.getId());
+        if (!isBuyer && !isSeller) {
+            throw new BusinessException("FORBIDDEN", "Only the buyer or seller can respond to a mutual settlement offer");
+        }
+
         if (offer.getProposedBy().getId().equals(user.getId())) {
             throw new BusinessException("FORBIDDEN", "You cannot accept or reject your own settlement offer");
         }
